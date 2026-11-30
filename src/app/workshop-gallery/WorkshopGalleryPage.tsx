@@ -118,6 +118,15 @@ export default function WorkshopGalleryPage() {
               >
                 EV Society
               </a>
+              <a
+                href="https://www.evsociety.org/programs/inspace-model-rocketry-cansat/2026/gallery"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-secondary"
+                data-track-event="gallery_inspace_click"
+              >
+                IN-SPACe
+              </a>
             </div>
           </div>
 

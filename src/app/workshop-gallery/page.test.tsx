@@ -157,6 +157,20 @@ describe("/workshop-gallery — Factory Visit & Customer Interaction", () => {
   });
 });
 
+describe("/workshop-gallery — header CTAs", () => {
+  it("links IN-SPACe to the 2026 model rocketry & CanSat gallery in a new tab, after EV Society", () => {
+    render(<WorkshopGalleryPage />);
+    const link = screen.getByRole("link", { name: "IN-SPACe" });
+    expect(link).toHaveAttribute(
+      "href",
+      "https://www.evsociety.org/programs/inspace-model-rocketry-cansat/2026/gallery",
+    );
+    expect(link).toHaveAttribute("target", "_blank");
+    expect(link).toHaveAttribute("rel", "noopener noreferrer");
+    expect(screen.getByRole("link", { name: "EV Society" }).nextElementSibling).toBe(link);
+  });
+});
+
 describe("/workshop-gallery — existing sections", () => {
   it("still opens a workshop photo in the original viewer and closes it", async () => {
     const user = userEvent.setup();
