@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useId, useState, type CSSProperties } from "react";
-import { CalendarDays, Maximize2 } from "lucide-react";
+import { CalendarDays, Images, Maximize2 } from "lucide-react";
 import PhotoLightbox from "./PhotoLightbox";
 import styles from "./FeaturedGallerySection.module.css";
 
@@ -12,6 +12,8 @@ export type FeaturedPhoto = {
   /** Pixel size of the file, used to reserve the right shape before it loads. */
   width: number;
   height: number;
+  /** Tiny blurred copy shown while the photo loads. */
+  blurDataURL?: string;
   /** Shown as a large tile. */
   featured?: boolean;
 };
@@ -69,10 +71,16 @@ export default function FeaturedGallerySection({ gallery }: { gallery: FeaturedG
         <h2 id={headingId} className={styles.title}>
           {gallery.sectionName}
         </h2>
-        <p className={styles.date}>
-          <CalendarDays size={15} aria-hidden="true" />
-          <time dateTime={gallery.date}>{eventDate}</time>
-        </p>
+        <div className={styles.chips}>
+          <p className={styles.chip}>
+            <CalendarDays size={15} aria-hidden="true" />
+            <time dateTime={gallery.date}>{eventDate}</time>
+          </p>
+          <p className={styles.chip}>
+            <Images size={15} aria-hidden="true" />
+            {photos.length} photos
+          </p>
+        </div>
         <p className={styles.description}>{gallery.description}</p>
       </header>
 
@@ -100,7 +108,15 @@ export default function FeaturedGallerySection({ gallery }: { gallery: FeaturedG
                   data-track-event="gallery_photo_click"
                   data-track-label={photo.label}
                 >
-                  <Image src={photo.src} alt={photo.label} fill sizes={SIZES[kind]} className={styles.image} />
+                  <Image
+                    src={photo.src}
+                    alt={photo.label}
+                    fill
+                    sizes={SIZES[kind]}
+                    {...(photo.blurDataURL ? { placeholder: "blur" as const, blurDataURL: photo.blurDataURL } : {})}
+                    className={styles.image}
+                  />
+                  <span className={styles.shade} aria-hidden="true" />
                   <span className={styles.zoom} aria-hidden="true">
                     <Maximize2 size={16} />
                   </span>

@@ -142,6 +142,40 @@ describe("/workshop-gallery — Factory Visit & Customer Interaction", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
+  it("shows the photo count beside the date", () => {
+    render(<WorkshopGalleryPage />);
+    expect(factoryVisit().getByText("9 photos")).toBeInTheDocument();
+  });
+
+  it("shows the original file in the viewer, not a resized copy", async () => {
+    const user = userEvent.setup();
+    render(<WorkshopGalleryPage />);
+    await user.click(factoryVisit().getByRole("button", { name: altFor(2) }));
+
+    const shown = within(screen.getByRole("dialog")).getByRole("img", { name: altFor(2) });
+    expect(shown).toHaveAttribute("src", fileFor(2));
+    expect(shown).not.toHaveAttribute("srcset");
+  });
+
+  it("jumps to any photo from the thumbnail strip and marks the current one", async () => {
+    const user = userEvent.setup();
+    render(<WorkshopGalleryPage />);
+    await user.click(factoryVisit().getByRole("button", { name: altFor(2) }));
+    const dialog = within(screen.getByRole("dialog"));
+    const strip = within(dialog.getByRole("list", { name: "All photos" }));
+
+    const thumbs = strip.getAllByRole("button");
+    expect(thumbs.map((b) => b.getAttribute("aria-label"))).toEqual(NUMBERS.map((n) => `Show photo ${n}`));
+    expect(strip.getByRole("button", { name: "Show photo 2" })).toHaveAttribute("aria-current", "true");
+
+    await user.click(strip.getByRole("button", { name: "Show photo 7" }));
+
+    expect(dialog.getByText("Photo 7 of 9")).toBeInTheDocument();
+    expect(dialog.getByRole("img", { name: altFor(7) })).toHaveAttribute("src", fileFor(7));
+    expect(strip.getByRole("button", { name: "Show photo 7" })).toHaveAttribute("aria-current", "true");
+    expect(strip.getByRole("button", { name: "Show photo 2" })).not.toHaveAttribute("aria-current");
+  });
+
   it("keeps Tab inside the viewer", async () => {
     const user = userEvent.setup();
     render(<WorkshopGalleryPage />);

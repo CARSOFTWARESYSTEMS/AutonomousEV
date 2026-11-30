@@ -1,9 +1,9 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
-import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Expand, Shrink, X } from "lucide-react";
 import styles from "./PhotoLightbox.module.css";
 
 export type LightboxPhoto = {
@@ -11,6 +11,8 @@ export type LightboxPhoto = {
   label: string;
   width: number;
   height: number;
+  /** Tiny blurred copy shown while the photo loads. */
+  blurDataURL?: string;
 };
 
 type Props = {
@@ -19,9 +21,9 @@ type Props = {
   index: number;
   onIndexChange: (index: number) => void;
   onClose: () => void;
-  /** Names the dialog for assistive technology and heads the caption. */
+  /** Names the dialog for assistive technology and heads the viewer. */
   title: string;
-  /** Second caption line, e.g. the event date and place. */
+  /** Second line, e.g. the event date and place. */
   subtitle?: string;
 };
 
@@ -29,15 +31,38 @@ const FOCUSABLE = "button:not([disabled]), a[href]";
 /** Horizontal travel, in CSS pixels, that counts as a swipe. */
 const SWIPE_DISTANCE = 48;
 
-/** Full-screen viewer for a set of photos, with previous/next navigation. */
+function blurProps(photo: LightboxPhoto) {
+  return photo.blurDataURL ? ({ placeholder: "blur", blurDataURL: photo.blurDataURL } as const) : {};
+}
+
+/**
+ * Full-screen viewer for a set of photos: the photo is drawn as large as the
+ * window allows, with previous/next, a thumbnail strip, swipe and keyboard
+ * navigation, and a true full-screen mode where the browser offers one.
+ */
 export default function PhotoLightbox({ photos, index, onIndexChange, onClose, title, subtitle }: Props) {
   const dialog = useRef<HTMLDivElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
+  const strip = useRef<HTMLUListElement>(null);
   const swipeStart = useRef<{ x: number; y: number } | null>(null);
+  // Which way the last move went, so the next photo slides in from that side.
+  const [direction, setDirection] = useState<-1 | 0 | 1>(0);
+  const [canFullscreen] = useState(() => typeof document !== "undefined" && document.fullscreenEnabled === true);
+  const [isFullscreen, setIsFullscreen] = useState(false);
 
   const count = photos.length;
   const hasSiblings = count > 1;
-  const step = (delta: number) => onIndexChange((index + delta + count) % count);
+
+  const go = (target: number, dir: -1 | 1) => {
+    setDirection(dir);
+    onIndexChange((target + count) % count);
+  };
+  const step = (delta: -1 | 1) => go(index + delta, delta);
+
+  const toggleFullscreen = () => {
+    if (document.fullscreenElement) void document.exitFullscreen();
+    else void dialog.current?.requestFullscreen?.().catch(() => {});
+  };
 
   // The key handler is bound once, so it reaches the current props through a ref.
   const actions = useRef({ step, onClose, hasSiblings });
@@ -49,6 +74,7 @@ export default function PhotoLightbox({ photos, index, onIndexChange, onClose, t
   useEffect(() => {
     const previous = document.activeElement as HTMLElement | null;
     const { overflow } = document.body.style;
+    const node = dialog.current;
     document.body.style.overflow = "hidden";
     closeButton.current?.focus();
 
@@ -80,13 +106,30 @@ export default function PhotoLightbox({ photos, index, onIndexChange, onClose, t
         }
       }
     };
+    const onFullscreenChange = () => setIsFullscreen(document.fullscreenElement === node);
+
     document.addEventListener("keydown", onKey);
+    document.addEventListener("fullscreenchange", onFullscreenChange);
     return () => {
       document.removeEventListener("keydown", onKey);
+      document.removeEventListener("fullscreenchange", onFullscreenChange);
+      if (node && document.fullscreenElement === node) void document.exitFullscreen().catch(() => {});
       document.body.style.overflow = overflow;
       previous?.focus?.();
     };
   }, []);
+
+  // Keep the current thumbnail centred in the strip.
+  const firstScroll = useRef(true);
+  useEffect(() => {
+    const list = strip.current;
+    const thumb = list?.children[index] as HTMLElement | undefined;
+    if (!list || !thumb) return;
+    const left = thumb.offsetLeft - (list.clientWidth - thumb.offsetWidth) / 2;
+    const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    list.scrollTo?.({ left, behavior: firstScroll.current || reduce ? "auto" : "smooth" });
+    firstScroll.current = false;
+  }, [index]);
 
   if (typeof document === "undefined" || count === 0) return null;
 
@@ -106,34 +149,45 @@ export default function PhotoLightbox({ photos, index, onIndexChange, onClose, t
       onClick={onClose}
     >
       <div className={styles.bar} onClick={(e) => e.stopPropagation()}>
-        <p className={styles.counter} aria-live="polite" aria-atomic="true">
-          Photo {index + 1} of {count}
-        </p>
-        <button
-          ref={closeButton}
-          type="button"
-          className={styles.control}
-          onClick={onClose}
-          aria-label="Close photo viewer"
-          data-track-event="gallery_lightbox_close"
-        >
-          <X size={22} aria-hidden="true" />
-        </button>
+        <div className={styles.heading}>
+          <p className={styles.title}>{title}</p>
+          <p className={styles.meta}>
+            <span className={styles.counter} aria-live="polite" aria-atomic="true">
+              Photo {index + 1} of {count}
+            </span>
+            {subtitle && (
+              <>
+                <span className={styles.dot} aria-hidden="true" />
+                <span>{subtitle}</span>
+              </>
+            )}
+          </p>
+        </div>
+        <div className={styles.actions}>
+          {canFullscreen && (
+            <button
+              type="button"
+              className={styles.control}
+              onClick={toggleFullscreen}
+              aria-label={isFullscreen ? "Exit full screen" : "Full screen"}
+              aria-pressed={isFullscreen}
+              data-track-event="gallery_lightbox_fullscreen"
+            >
+              {isFullscreen ? <Shrink size={18} aria-hidden="true" /> : <Expand size={18} aria-hidden="true" />}
+            </button>
+          )}
+          <button
+            ref={closeButton}
+            type="button"
+            className={styles.control}
+            onClick={onClose}
+            aria-label="Close photo viewer"
+            data-track-event="gallery_lightbox_close"
+          >
+            <X size={20} aria-hidden="true" />
+          </button>
+        </div>
       </div>
-
-      {hasSiblings && (
-        <button
-          type="button"
-          className={`${styles.control} ${styles.prev}`}
-          onClick={(e) => {
-            e.stopPropagation();
-            step(-1);
-          }}
-          aria-label="Previous photo"
-        >
-          <ChevronLeft size={26} aria-hidden="true" />
-        </button>
-      )}
 
       {/* Swipe left or right to step through the photos on a touch screen. */}
       <div
@@ -153,40 +207,66 @@ export default function PhotoLightbox({ photos, index, onIndexChange, onClose, t
           swipeStart.current = null;
         }}
       >
+        {/* The original file, drawn as large as the stage allows at its own shape. */}
         <Image
           key={photo.src}
           src={photo.src}
           alt={photo.label}
           width={photo.width}
           height={photo.height}
-          sizes="100vw"
+          unoptimized
           loading="eager"
           draggable={false}
+          {...blurProps(photo)}
           className={styles.image}
-          // Never drawn larger than the file itself.
-          style={{ maxWidth: `min(100%, ${photo.width}px)`, maxHeight: `min(100%, ${photo.height}px)` }}
+          data-direction={direction}
+          style={{ "--ratio": `${photo.width / photo.height}` } as CSSProperties}
           onClick={(e) => e.stopPropagation()}
         />
       </div>
 
       {hasSiblings && (
-        <button
-          type="button"
-          className={`${styles.control} ${styles.next}`}
-          onClick={(e) => {
-            e.stopPropagation();
-            step(1);
-          }}
-          aria-label="Next photo"
-        >
-          <ChevronRight size={26} aria-hidden="true" />
-        </button>
-      )}
+        <>
+          <button
+            type="button"
+            className={`${styles.control} ${styles.step} ${styles.prev}`}
+            onClick={(e) => {
+              e.stopPropagation();
+              step(-1);
+            }}
+            aria-label="Previous photo"
+          >
+            <ChevronLeft size={24} aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            className={`${styles.control} ${styles.step} ${styles.next}`}
+            onClick={(e) => {
+              e.stopPropagation();
+              step(1);
+            }}
+            aria-label="Next photo"
+          >
+            <ChevronRight size={24} aria-hidden="true" />
+          </button>
 
-      <div className={styles.caption} onClick={(e) => e.stopPropagation()}>
-        <p className={styles.captionTitle}>{title}</p>
-        {subtitle && <p className={styles.captionSubtitle}>{subtitle}</p>}
-      </div>
+          <ul ref={strip} className={styles.strip} role="list" aria-label="All photos" onClick={(e) => e.stopPropagation()}>
+            {photos.map((thumb, i) => (
+              <li key={thumb.src}>
+                <button
+                  type="button"
+                  className={styles.thumb}
+                  onClick={() => i !== index && go(i, i > index ? 1 : -1)}
+                  aria-label={`Show photo ${i + 1}`}
+                  aria-current={i === index ? "true" : undefined}
+                >
+                  <Image src={thumb.src} alt="" fill sizes="72px" {...blurProps(thumb)} className={styles.thumbImage} />
+                </button>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
 
       {neighbours.map((i) => (
         <Image
@@ -196,7 +276,7 @@ export default function PhotoLightbox({ photos, index, onIndexChange, onClose, t
           aria-hidden="true"
           width={photos[i].width}
           height={photos[i].height}
-          sizes="100vw"
+          unoptimized
           loading="eager"
           className={styles.preload}
         />

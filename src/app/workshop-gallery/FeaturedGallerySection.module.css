@@ -19,7 +19,13 @@
   text-wrap: balance;
 }
 
-.date {
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -31,11 +37,12 @@
   font-weight: 600;
   line-height: 1.4;
   letter-spacing: 0.14em;
+  text-transform: uppercase;
   font-variant-numeric: tabular-nums;
   color: var(--text-primary);
 }
 
-.date svg {
+.chip svg {
   flex: none;
   color: var(--accent-primary);
 }
@@ -97,6 +104,20 @@
   transition: transform 0.5s ease;
 }
 
+/* A soft shade from the bottom on hover, so the photo reads as something to open. */
+.shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(2, 10, 6, 0.55), rgba(2, 10, 6, 0) 45%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+.photo:focus-visible .shade {
+  opacity: 1;
+}
+
 /* "Opens larger" cue: appears on hover and keyboard focus, stays on for touch. */
 .zoom {
   position: absolute;
@@ -131,7 +152,8 @@
     transform: scale(1.04);
   }
 
-  .photo:hover .zoom {
+  .photo:hover .zoom,
+  .photo:hover .shade {
     opacity: 1;
     transform: none;
   }
@@ -179,6 +201,7 @@
 @media (prefers-reduced-motion: reduce) {
   .photo,
   .image,
+  .shade,
   .zoom {
     transition: none;
   }
