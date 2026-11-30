@@ -75,6 +75,25 @@
     "search": { "indexable": true }
   },
   {
+    "id": "linkedin-7532992190348926977",
+    "type": "social-post",
+    "title": "IN-SPACe Model Rocketry & CanSat Competition 2026",
+    "source": "linkedin",
+    "sourceLabel": "LinkedIn",
+    "sourceUrl": "https://www.linkedin.com/posts/sudarshanakarkala_inspace-isro-spaceengineering-activity-7532992190348926977-lYb2/",
+    "embedUrl": "https://www.linkedin.com/embed/feed/update/urn:li:activity:7532992190348926977?collapsed=1",
+    "media": { "type": "iframe", "width": 504, "height": 1241 },
+    "author": { "name": "Sudarshana Karkala" },
+    "featured": false,
+    "enabled": true,
+    "verificationStatus": "externally-published",
+    "tags": ["linkedin", "community", "engineering", "aerospace", "space-education"],
+    "audiences": [],
+    "products": [],
+    "domains": [],
+    "search": { "indexable": true }
+  },
+  {
     "id": "linkedin-7516389862820769792",
     "type": "social-post",
     "title": "Internship Completion",
