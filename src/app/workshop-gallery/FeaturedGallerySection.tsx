@@ -4,33 +4,8 @@ import Image from "next/image";
 import { useId, useState, type CSSProperties } from "react";
 import { CalendarDays, Images, Maximize2 } from "lucide-react";
 import PhotoLightbox from "./PhotoLightbox";
+import type { FeaturedGallery, FeaturedPhoto } from "./galleryTypes";
 import styles from "./FeaturedGallerySection.module.css";
-
-export type FeaturedPhoto = {
-  src: string;
-  label: string;
-  /** Pixel size of the file, used to reserve the right shape before it loads. */
-  width: number;
-  height: number;
-  /** Tiny blurred copy shown while the photo loads. */
-  blurDataURL?: string;
-  /** Shown as a large tile. */
-  featured?: boolean;
-};
-
-export type FeaturedGallery = {
-  sectionName: string;
-  layout: string;
-  /** ISO date, e.g. "2026-10-07". */
-  date: string;
-  description: string;
-  items: FeaturedPhoto[];
-};
-
-/** A section of workshop-gallery.json opts into this layout with `"layout": "featured"`. */
-export function isFeaturedGallery(section: { sectionName: string; layout?: string }): section is FeaturedGallery {
-  return section.layout === "featured";
-}
 
 const MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
 
@@ -135,6 +110,7 @@ export default function FeaturedGallerySection({ gallery }: { gallery: FeaturedG
           onClose={() => setOpenIndex(null)}
           title={gallery.sectionName}
           subtitle={`${eventDate} · ${gallery.description}`}
+          originals
         />
       )}
     </section>

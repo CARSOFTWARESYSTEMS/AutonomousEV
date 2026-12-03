@@ -57,8 +57,9 @@ interface Engineer {
 /**
  * Names, roles, summaries and focus areas restate what the entity registry
  * already publishes: Bhavya's from the AegisCAN page, Saisiddi's from the EV
- * Society candidate record, webinar listing and GitHub, Pranay's from the
- * profile EV.ENGINEER supplied (25 Nov 2026). Bhavya's EV Society
+ * Society candidate record, webinar listing and GitHub (role as updated by
+ * EV.ENGINEER on 3 Dec 2026), Pranay's from the profile EV.ENGINEER supplied
+ * (25 Nov 2026). Bhavya's EV Society
  * profile is not linked yet: add it to her `links` as
  * `{ label: "EV Society Profile", href, type: "ev_society" }`.
  */
@@ -82,11 +83,11 @@ const ENGINEERS: readonly Engineer[] = [
     id: "kalmadi-saisiddi",
     name: KALMADI_SAISIDDI.name,
     trackName: "Kalmadi Saisiddi",
-    role: "Cybersecurity Intern · EV.ENGINEER™",
+    role: "Cybersecurity Researcher · EV.ENGINEER™",
     summary: "Contributes to the Battery Cybersecurity Platform on EV.ENGINEER, building SIM-006, the Detection Rule Simulator: eight detection rules that check each battery event — telemetry, identity, firmware or cyber — and return PASS, WARN or HARD_FAIL.",
     focus: ["Battery Cybersecurity", "Detection Engineering", "Ethical Hacking"],
     image: SAISIDDI_IMAGE,
-    imageAlt: `${KALMADI_SAISIDDI.name} — Cybersecurity Intern`,
+    imageAlt: `${KALMADI_SAISIDDI.name} — Cybersecurity Researcher`,
     links: [
       { label: "LinkedIn", href: "https://www.linkedin.com/in/saisiddi-kalmadi-172672382/", type: "linkedin" },
       { label: "GitHub", href: "https://github.com/saisiddi", type: "github" },

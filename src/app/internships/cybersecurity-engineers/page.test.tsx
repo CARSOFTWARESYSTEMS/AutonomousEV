@@ -78,11 +78,11 @@ describe("Cybersecurity Engineers page", () => {
     expect(fs.existsSync(path.join(process.cwd(), "public/team/grandhipranay.jpg"))).toBe(true);
   });
 
-  it("gives Kalmadi Saisiddi a portrait, the published intern role, focus areas and LinkedIn, GitHub and EV Society links", () => {
+  it("gives Kalmadi Saisiddi a portrait, the Cybersecurity Researcher role, focus areas and LinkedIn, GitHub and EV Society links", () => {
     render(<CybersecurityEngineersPage />);
     const saisiddi = card(SAISIDDI);
-    expect(within(saisiddi).getByRole("img", { name: `${SAISIDDI} — Cybersecurity Intern` }).getAttribute("src")).toContain("kalmadisaisiddi.jpg");
-    expect(within(saisiddi).getByText("Cybersecurity Intern · EV.ENGINEER™")).toBeInTheDocument();
+    expect(within(saisiddi).getByRole("img", { name: `${SAISIDDI} — Cybersecurity Researcher` }).getAttribute("src")).toContain("kalmadisaisiddi.jpg");
+    expect(within(saisiddi).getByText("Cybersecurity Researcher · EV.ENGINEER™")).toBeInTheDocument();
     expect(within(saisiddi).getByText(/SIM-006, the Detection Rule Simulator/)).toBeInTheDocument();
     expect(within(saisiddi).getAllByRole("listitem").slice(0, 3).map((li) => li.textContent)).toEqual(["Battery Cybersecurity", "Detection Engineering", "Ethical Hacking"]);
     expect(hrefs(saisiddi)).toEqual(SAISIDDI_LINKS);

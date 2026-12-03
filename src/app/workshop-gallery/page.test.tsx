@@ -205,20 +205,74 @@ describe("/workshop-gallery — header CTAs", () => {
   });
 });
 
-describe("/workshop-gallery — existing sections", () => {
-  it("still opens a workshop photo in the original viewer and closes it", async () => {
+describe("/workshop-gallery — other sections", () => {
+  const WEBINAR = "Mar 2026 EV Webinar";
+
+  function certificates() {
+    return within(screen.getByRole("region", { name: "Certificate distribution" }));
+  }
+
+  it("shows every photo as a resized copy, loaded only when scrolled to", () => {
+    render(<WorkshopGalleryPage />);
+    const regions = screen.getAllByRole("region").filter((r) => !within(r).queryByText(TITLE));
+    const images = regions.flatMap((r) => within(r).getAllByRole("img"));
+    expect(images).toHaveLength(69);
+    images.forEach((img) => {
+      expect(img.getAttribute("src")).toMatch(/^\/_next\/image\?url=/);
+      expect(img).toHaveAttribute("srcset");
+      expect(img).toHaveAttribute("loading", "lazy");
+      expect(img.getAttribute("sizes")).toBeTruthy();
+    });
+  });
+
+  it("makes each card a button named by its label and described by its date and details", () => {
+    render(<WorkshopGalleryPage />);
+    const card = certificates().getByRole("button", { name: WEBINAR });
+    expect(card).toHaveAttribute("aria-haspopup", "dialog");
+    expect(card).toHaveAccessibleDescription(expect.stringContaining("11 March 2026"));
+    expect(card).toHaveAccessibleDescription(expect.stringContaining("Shilajit Das, EV Battery, NITK Surathkal, Mangalore"));
+  });
+
+  it("opens the photo in the shared viewer with its own caption, steps, and returns focus on close", async () => {
     const user = userEvent.setup();
     render(<WorkshopGalleryPage />);
-    expect(screen.getAllByRole("img", { name: "Mar 2026 EV Webinar" })).toHaveLength(1);
+    const card = certificates().getByRole("button", { name: WEBINAR });
 
-    await user.click(screen.getByRole("img", { name: "Mar 2026 EV Webinar" }));
+    await user.click(card);
 
-    // The card's photo plus the enlarged copy.
-    const copies = screen.getAllByRole("img", { name: "Mar 2026 EV Webinar" });
-    expect(copies).toHaveLength(2);
-    expect(copies[0]).toHaveAttribute("src", "/workshops/evsociety2026_webinar3.jpeg");
+    const dialog = within(screen.getByRole("dialog", { name: "Certificate distribution — photo viewer" }));
+    expect(dialog.getByText("Photo 1 of 11")).toBeInTheDocument();
+    expect(dialog.getByText(WEBINAR)).toBeInTheDocument();
+    expect(dialog.getByText("11 March 2026 · Shilajit Das, EV Battery, NITK Surathkal, Mangalore")).toBeInTheDocument();
+    const shown = dialog.getByRole("img", { name: WEBINAR });
+    expect(decodeURIComponent(shown.getAttribute("src") ?? "")).toContain("/workshops/evsociety2026_webinar3.jpeg");
+    expect(within(dialog.getByRole("list", { name: "All photos" })).getAllByRole("button")).toHaveLength(11);
 
-    await user.click(screen.getByRole("button", { name: "Close" }));
-    expect(screen.getAllByRole("img", { name: "Mar 2026 EV Webinar" })).toHaveLength(1);
+    await user.click(dialog.getByRole("button", { name: "Next photo" }));
+    expect(dialog.getByText("Photo 2 of 11")).toBeInTheDocument();
+    expect(dialog.getByText("25 February 2026 · Shreelakshmi Hegde, AI ML, Canara Engineering College, Mangalore")).toBeInTheDocument();
+
+    await user.click(dialog.getByRole("button", { name: "Close photo viewer" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(card).toHaveFocus();
+  });
+
+  it("leaves the date out of the caption when the data has only a year", async () => {
+    const user = userEvent.setup();
+    render(<WorkshopGalleryPage />);
+    const gallery = within(screen.getByRole("region", { name: "Gallery" }));
+
+    await user.click(gallery.getByRole("button", { name: "Rajiv Talreja PACE Program" }));
+
+    const dialog = within(screen.getByRole("dialog"));
+    expect(dialog.getByText("EV ENGINEER - 2026")).toBeInTheDocument();
+  });
+
+  it("does not turn a bare year into 1 January", () => {
+    render(<WorkshopGalleryPage />);
+    const gallery = within(screen.getByRole("region", { name: "Gallery" }));
+    const card = gallery.getByRole("button", { name: "Constituent College of VTU" });
+    expect(card).toHaveAccessibleDescription("EV.ENGINEER");
+    expect(screen.queryByText(/^1 January/)).not.toBeInTheDocument();
   });
 });

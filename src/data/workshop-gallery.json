@@ -7,77 +7,99 @@
         "date": "2026-03-11",
         "label": "Mar 2026 EV Webinar",
         "label2": "Shilajit Das, EV Battery, NITK Surathkal, Mangalore",
-        "src": "/workshops/evsociety2026_webinar3.jpeg"
+        "src": "/workshops/evsociety2026_webinar3.jpeg",
+        "width": 2048,
+        "height": 1536
       },
       {
         "filename": "evsociety2026_webinar2.jpeg",
         "date": "2026-02-25",
         "label": "Feb 2026 Webinar & EV Internship",
         "label2": "Shreelakshmi Hegde, AI ML, Canara Engineering College, Mangalore",
-        "src": "/workshops/evsociety2026_webinar2.jpeg"
+        "src": "/workshops/evsociety2026_webinar2.jpeg",
+        "width": 4160,
+        "height": 1874
       },
       {
         "filename": "evsociety2026_webinar1.jpeg",
         "date": "2026-02-11",
         "label": "Feb 2026 Webinar & EV Internship",
         "label2": "Sreenath Asha, ECE, AJ Engineering College, Mangalore",
-        "src": "/workshops/evsociety2026_webinar1.jpeg"
+        "src": "/workshops/evsociety2026_webinar1.jpeg",
+        "width": 4096,
+        "height": 2304
       },
       {
         "filename": "evend-lab.jpg",
         "date": "2026-03-21",
         "label": "Electric Vehicle Engineering & Development (Session 2)",
         "label2": "IIT Madras EV Lab - CODE 2026",
-        "src": "/workshops/evend-lab.jpg"
+        "src": "/workshops/evend-lab.jpg",
+        "width": 843,
+        "height": 562
       },
       {
         "filename": "evend.jpg",
         "date": "2025-04-19",
         "label": "Electric Vehicle Engineering & Development (Session 1)",
         "label2": "IIT Madras EV Lab - CODE 2025",
-        "src": "/workshops/evend.jpg"
+        "src": "/workshops/evend.jpg",
+        "width": 2048,
+        "height": 2048
       },
       {
         "filename": "evbattery_ieee_paper.png",
         "date": "2026-07-23",
         "label": "AI-Powered Battery Health Prediction and Failure Detection System in Electric Vehicle",
         "label2": "IEEE ECWITE 2026",
-        "src": "/workshops/evbattery_ieee_paper.png"
+        "src": "/workshops/evbattery_ieee_paper.png",
+        "width": 2420,
+        "height": 1662
       },
       {
         "filename": "InSpace-ModelRocketry-0.jpeg",
         "date": "2026-08-30",
         "label": "IN-SPACe- CanSat Model Rocketry Workshop",
         "label2": "INSPACe-ROCKETRY-059 | EV.ENGINEER | EV Society | Uflight",
-        "src": "/space/InSpace-ModelRocketry-0.jpeg"
+        "src": "/space/InSpace-ModelRocketry-0.jpeg",
+        "width": 6240,
+        "height": 4160
       },
       {
         "filename": "InSpace-ModelRocketry-1.JPG",
         "date": "2026-08-30",
         "label": "IN-SPACe- CanSat Model Rocketry Workshop",
         "label2": "INSPACe-ROCKETRY-059 | EV.ENGINEER | EV Society | Uflight",
-        "src": "/space/InSpace-ModelRocketry-1.JPG"
+        "src": "/space/InSpace-ModelRocketry-1.JPG",
+        "width": 6240,
+        "height": 4160
       },
       {
         "filename": "InSpace-ModelRocketry-2.jpeg",
         "date": "2026-08-30",
         "label": "IN-SPACe- CanSat Model Rocketry Workshop",
         "label2": "INSPACe-ROCKETRY-059 | EV.ENGINEER | EV Society | Uflight",
-        "src": "/space/InSpace-ModelRocketry-2.jpeg"
+        "src": "/space/InSpace-ModelRocketry-2.jpeg",
+        "width": 6240,
+        "height": 4160
       },
       {
         "filename": "InSpace-ModelRocketry-3.jpeg",
         "date": "2026-08-30",
         "label": "IN-SPACe- CanSat Model Rocketry Workshop",
         "label2": "INSPACe-ROCKETRY-059 | EV.ENGINEER | EV Society | Uflight",
-        "src": "/space/InSpace-ModelRocketry-3.jpeg"
+        "src": "/space/InSpace-ModelRocketry-3.jpeg",
+        "width": 6240,
+        "height": 4160
       },
       {
         "filename": "InSpace-ModelRocketry-4.jpg",
         "date": "2026-08-30",
         "label": "IN-SPACe- CanSat Model Rocketry Workshop",
         "label2": "INSPACe-ROCKETRY-059 | EV.ENGINEER | EV Society | Uflight",
-        "src": "/space/InSpace-ModelRocketry-4.jpg"
+        "src": "/space/InSpace-ModelRocketry-4.jpg",
+        "width": 4032,
+        "height": 3024
       }
     ]
   },
@@ -89,7 +111,9 @@
         "date": "2026-07-30",
         "label": "TANUJA OS – Human Resource Operating System",
         "label2": "Human Resource Management and Career Development in Electric Vehicle Industry",
-        "src": "/workshops/tanujaos.jpeg"
+        "src": "/workshops/tanujaos.jpeg",
+        "width": 1024,
+        "height": 1536
       }
       
     ]
@@ -102,21 +126,27 @@
         "date": "2026-02-21",
         "label": "NITKonnect 2026 - EV Panel Discussion",
         "label2": "Expert Panel Discussion on the Future of Electric Vehicles",
-        "src": "/workshops/nitkonnect2026.jpg"
+        "src": "/workshops/nitkonnect2026.jpg",
+        "width": 1920,
+        "height": 1280
       },
       {
         "filename": "nitkonnect2026-1.jpg",
         "date": "2026-02-21",
         "label": "NITKonnect 2026 - EV Panel Discussion",
         "label2": "Expert Panel Discussion on the Future of Electric Vehicles",
-        "src": "/workshops/nitkonnect2026-1.jpg"
+        "src": "/workshops/nitkonnect2026-1.jpg",
+        "width": 800,
+        "height": 800
       },
       {
         "filename": "19022026.jpg",
         "date": "2026-02-21",
         "label": "NITKonnect 2026 - EV Panel Discussion",
         "label2": "Expert Panel Discussion on the Future of Electric Vehicles",
-        "src": "/workshops/21022026.jpg"
+        "src": "/workshops/21022026.jpg",
+        "width": 800,
+        "height": 800
       }
     ]
   },
@@ -128,217 +158,279 @@
         "date": "2025-26",
         "label": "Rajiv Talreja PACE Program",
         "label2": "EV ENGINEER - 2026",
-        "src": "/workshops/rajiv_paceprogram.jpg"
+        "src": "/workshops/rajiv_paceprogram.jpg",
+        "width": 2048,
+        "height": 1536
       },
       {
         "filename": "evend-lab-1.jpg",
         "date": "2026-03-21",
         "label": "Electric Vehicle Engineering & Development (Session 2)",
         "label2": "IIT Madras EV Lab - CODE 2026",
-        "src": "/workshops/evend-lab-1.jpg"
+        "src": "/workshops/evend-lab-1.jpg",
+        "width": 2048,
+        "height": 1365
       },
       {
         "filename": "schaeffler-india.jpg",
         "date": "2025-26",
         "label": "Schaeffler India",
         "label2": "Gen AI workshop",
-        "src": "/workshops/schaeffler-india.jpg"
+        "src": "/workshops/schaeffler-india.jpg",
+        "width": 1600,
+        "height": 1200
       },
       {
         "filename": "schaeffler-india2.jpg",
         "date": "2025-26",
         "label": "Schaeffler India",
         "label2": "Gen AI workshop",
-        "src": "/workshops/schaeffler-india2.jpg"
+        "src": "/workshops/schaeffler-india2.jpg",
+        "width": 2048,
+        "height": 1152
       },
       {
         "filename": "crompton.jpg",
         "date": "2025-26",
         "label": "Crompton Electricals, Mumbai",
         "label2": "iOS - IoT & Sensors for Automation Workshop",
-        "src": "/workshops/crompton.jpg"
+        "src": "/workshops/crompton.jpg",
+        "width": 1280,
+        "height": 717
       },
       {
         "filename": "crompton-2.jpg",
         "date": "2025-26",
         "label": "Crompton Electricals, Mumbai",
         "label2": "iOS - IoT & Sensors for Automation Workshop",
-        "src": "/workshops/crompton-2.jpg"
+        "src": "/workshops/crompton-2.jpg",
+        "width": 1280,
+        "height": 960
       },
       {
         "filename": "evend-1.jpg",
         "date": "2025-04-19",
         "label": "Electric Vehicle Engineering & Development (Session 1)",
         "label2": "IIT Madras EV Lab - CODE 2025",
-        "src": "/workshops/evend-1.jpg"
+        "src": "/workshops/evend-1.jpg",
+        "width": 2048,
+        "height": 1152
       },
       {
         "filename": "aj-1.jpg",
         "date": "2026-26",
         "label": "AJ College of Engineering and Management",
         "label2": "IIT Madras EV Lab - CODE 2026",
-        "src": "/workshops/aj-1.jpg"
+        "src": "/workshops/aj-1.jpg",
+        "width": 1280,
+        "height": 851
       },
       {
         "filename": "aj-2.jpg",
         "date": "2025-26",
         "label": "Signing MOU with AJ College of Engineering and Management",
         "label2": "IIT Madras EV Lab - CODE 2025",
-        "src": "/workshops/aj-2.jpg"
+        "src": "/workshops/aj-2.jpg",
+        "width": 2048,
+        "height": 1365
       },
       {
         "filename": "srinivasa-1.jpg",
         "date": "2025-26",
         "label": "Srinivasa College of Engineering and Management",
         "label2": "IIT Madras EV Lab - CODE 2025",
-        "src": "/workshops/srinivasa-1.jpg"
+        "src": "/workshops/srinivasa-1.jpg",
+        "width": 1280,
+        "height": 720
       },
       {
         "filename": "canara1.jpg",
         "date": "2025-26",
         "label": "Canara Engineering College, Mangalore",
         "label2": "EV ENGINEER - 2026",
-        "src": "/workshops/canara1.jpg"
+        "src": "/workshops/canara1.jpg",
+        "width": 2048,
+        "height": 1536
       },
       {
         "filename": "aj-3.jpg",
         "date": "2025-26",
         "label": "AJ College of Engineering and Management",
         "label2": "EV ENGINEER - 2026",
-        "src": "/workshops/aj-3.jpg"
+        "src": "/workshops/aj-3.jpg",
+        "width": 2048,
+        "height": 1365
       },
       {
         "filename": "iitmcode.jpg",
         "date": "2025-26",
         "label": "IITM CODE 2025",
         "label2": "Electric Vehicle Engineering & Development",
-        "src": "/workshops/iitmcode.jpg"
+        "src": "/workshops/iitmcode.jpg",
+        "width": 2048,
+        "height": 1152
       },
       {
         "filename": "iitmcode2.jpg",
         "date": "2026-03-21",
         "label": "IITM CODE 2026 (Lab Session)",
         "label2": "Electric Vehicle Engineering & Development",
-        "src": "/workshops/iitmcode2.jpg"
+        "src": "/workshops/iitmcode2.jpg",
+        "width": 2048,
+        "height": 1365
       },
       {
         "filename": "mite1.jpg",
         "date": "201X",
         "label": "Mangalore Institute of Technology and Engineering, Mangalore",
         "label2": "EV ENGINEER - 2026",
-        "src": "/workshops/mite1.jpg"
+        "src": "/workshops/mite1.jpg",
+        "width": 2048,
+        "height": 1365
       },
       {
         "filename": "mite2.jpg",
         "date": "201X",
         "label": "Mangalore Institute of Technology and Engineering, Mangalore",
         "label2": "EV ENGINEER - 2026",
-        "src": "/workshops/mite2.jpg"
+        "src": "/workshops/mite2.jpg",
+        "width": 2040,
+        "height": 1530
       },
       {
         "filename": "mite3.jpg",
         "date": "201X",
         "label": "Mangalore Institute of Technology and Engineering, Mangalore",
         "label2": "EV ENGINEER - 2026",
-        "src": "/workshops/mite3.jpg"
+        "src": "/workshops/mite3.jpg",
+        "width": 2048,
+        "height": 1311
       },
       {
         "filename": "nitkmba1.jpg",
         "date": "2026-05-15",
         "label": "NITK Surathkal - MBA 2026",
         "label2": "",
-        "src": "/workshops/nitkmba1.jpg"
+        "src": "/workshops/nitkmba1.jpg",
+        "width": 2048,
+        "height": 1536
       },
       {
         "filename": "nitkmba2.jpg",
         "date": "2026-05-15",
         "label": "NITK Surathkal - MBA 2026",
         "label2": "",
-        "src": "/workshops/nitkmba2.jpg"
+        "src": "/workshops/nitkmba2.jpg",
+        "width": 2048,
+        "height": 1536
       },
       {
         "filename": "pccegoa.jpg",
         "date": "2016",
         "label": "Pardesi College of Engineering and Management, Goa",
         "label2": "EV Workshop",
-        "src": "/workshops/pccegoa.jpg"
+        "src": "/workshops/pccegoa.jpg",
+        "width": 2048,
+        "height": 1536
       },
       {
         "filename": "sdm1.jpg",
         "date": "2026",
         "label": "SDM College of Engineering and Technology, Ujire",
         "label2": "EV Battery Workshop",
-        "src": "/workshops/sdm1.jpg"
+        "src": "/workshops/sdm1.jpg",
+        "width": 1600,
+        "height": 1066
       },
       {
         "filename": "sdm2.jpg",
         "date": "2025",
         "label": "SDM College of Engineering and Technology, Ujire",
         "label2": "EV Battery Workshop",
-        "src": "/workshops/sdm2.jpg"
+        "src": "/workshops/sdm2.jpg",
+        "width": 1280,
+        "height": 960
       },
       {
         "filename": "sdm3.jpg",
         "date": "2026",
         "label": "SDM College of Engineering and Technology, Ujire",
         "label2": "EV Battery Workshop",
-        "src": "/workshops/sdm3.jpg"
+        "src": "/workshops/sdm3.jpg",
+        "width": 2048,
+        "height": 1536
       },
       {
         "filename": "sdm4.jpg",
         "date": "2026",
         "label": "SDM College of Engineering and Technology, Ujire",
         "label2": "EV Battery Workshop",
-        "src": "/workshops/sdm4.jpg"
+        "src": "/workshops/sdm4.jpg",
+        "width": 1280,
+        "height": 720
       },
       {
         "filename": "vtu1.jpg",
         "date": "2025",
         "label": "Constituent College of VTU",
         "label2": "EV.ENGINEER",
-        "src": "/workshops/vtu1.jpg"
+        "src": "/workshops/vtu1.jpg",
+        "width": 2048,
+        "height": 1536
       },
     {
         "filename": "asha_ieee.jpg",
         "date": "2025-07-23",
         "label": "IEEE ECWITE 2026",
         "label2": "EV.ENGINEER",
-        "src": "/workshops/asha_ieee.jpg"
+        "src": "/workshops/asha_ieee.jpg",
+        "width": 843,
+        "height": 1600
       },
       {
         "filename": "shreelakshmi_ieee.jpg",
         "date": "2025-07-23",
         "label": "IEEE ECWITE 2026",
         "label2": "EV.ENGINEER",
-        "src": "/workshops/shreelakshmi_ieee.jpg"
+        "src": "/workshops/shreelakshmi_ieee.jpg",
+        "width": 1536,
+        "height": 2048
       },
       {
         "filename": "InSpace-ModelRocketry-5.jpg",
         "date": "2026-08-30",
         "label": "IN-SPACe- CanSat Model Rocketry Workshop",
         "label2": "INSPACe-ROCKETRY-059 | EV.ENGINEER | EV Society | Uflight",
-        "src": "/space/InSpace-ModelRocketry-5.jpg"
+        "src": "/space/InSpace-ModelRocketry-5.jpg",
+        "width": 3024,
+        "height": 3240
       },
       {
         "filename": "InSpace-ModelRocketry-6.jpg",
         "date": "2026-08-30",
         "label": "IN-SPACe- CanSat Model Rocketry Workshop",
         "label2": "INSPACe-ROCKETRY-059 | EV.ENGINEER | EV Society | Uflight",
-        "src": "/space/InSpace-ModelRocketry-6.jpg"
+        "src": "/space/InSpace-ModelRocketry-6.jpg",
+        "width": 4032,
+        "height": 3024
       },
       {
         "filename": "InSpace-ModelRocketry-7.jpg",
         "date": "2026-08-30",
         "label": "IN-SPACe- CanSat Model Rocketry Workshop",
         "label2": "INSPACe-ROCKETRY-059 | EV.ENGINEER | EV Society | Uflight",
-        "src": "/space/InSpace-ModelRocketry-7.jpg"
+        "src": "/space/InSpace-ModelRocketry-7.jpg",
+        "width": 4032,
+        "height": 3024
       },
       {
         "filename": "InSpace-ModelRocketry-8.jpg",
         "date": "2026-08-30",
         "label": "IN-SPACe- CanSat Model Rocketry Workshop",
         "label2": "INSPACe-ROCKETRY-059 | EV.ENGINEER | EV Society | Uflight",
-        "src": "/space/InSpace-ModelRocketry-8.jpg"
+        "src": "/space/InSpace-ModelRocketry-8.jpg",
+        "width": 4032,
+        "height": 3024
       }
     ]
   },
@@ -441,84 +533,108 @@
         "date": "2026-09-09",
         "label": "September 2026 Workshop",
         "label2": "Tanuja Jadhav – HR Operating System Poster Presentation",
-        "src": "/workshops/ms-tanuja-jadhav_hr-operating-system_poster.png"
+        "src": "/workshops/ms-tanuja-jadhav_hr-operating-system_poster.png",
+        "width": 1614,
+        "height": 1616
       },
       {
         "filename": "prateek-dangwal_battery-pack-simulator_poster.png",
         "date": "2026-08-19",
         "label": "August 2026 Workshop",
         "label2": "Prateek Dangwal – Battery Pack Simulator Poster Presentation",
-        "src": "/workshops/prateek-dangwal_battery-pack-simulator_poster.png"
+        "src": "/workshops/prateek-dangwal_battery-pack-simulator_poster.png",
+        "width": 1612,
+        "height": 1608
       },
       {
         "filename": "ritesh_s_shetty_aaa.jpeg",
         "date": "2026-07-23",
         "label": "July 2026 Workshop",
         "label2": "Accessibility, Availability, and Affordability in Electricity",
-        "src": "/workshops/ritesh_s_shetty_aaa.jpeg"
+        "src": "/workshops/ritesh_s_shetty_aaa.jpeg",
+        "width": 810,
+        "height": 807
       },
       {
         "filename": "30052026.png",
         "date": "2026-05-30",
         "label": "May 2026 Workshop",
         "label2": "Hands-on EV Engineering and Autonomous Systems Workshop",
-        "src": "/workshops/30052026.png"
+        "src": "/workshops/30052026.png",
+        "width": 1610,
+        "height": 1608
       },
       {
         "filename": "30052026.jpg",
         "date": "2026-05-15",
         "label": "May 2026 - Business Workshop",
         "label2": "MBA Students @ NITK Surathkal, Mangalore",
-        "src": "/workshops/30052026.jpg"
+        "src": "/workshops/30052026.jpg",
+        "width": 1606,
+        "height": 1608
       },
       {
         "filename": "23042026.jpg",
         "date": "2026-04-23",
         "label": "April 2026 Workshop",
         "label2": "EV Powertrain and Battery Management System Training",
-        "src": "/workshops/23042026.jpg"
+        "src": "/workshops/23042026.jpg",
+        "width": 1616,
+        "height": 1612
       },
       {
         "filename": "11032026.jpg",
         "date": "2026-03-11",
         "label": "March 2026 Workshop",
         "label2": "Electric Vehicle Architecture and Control Systems",
-        "src": "/workshops/11032026.jpg"
+        "src": "/workshops/11032026.jpg",
+        "width": 1080,
+        "height": 1081
       },
       {
         "filename": "06032026-2.jpg",
         "date": "2026-03-06",
         "label": "March 2026 Workshop (Session 2)",
         "label2": "Advanced Autonomous Vehicle Concepts and Testing",
-        "src": "/workshops/06032026-2.jpg"
+        "src": "/workshops/06032026-2.jpg",
+        "width": 1080,
+        "height": 1081
       },
       {
         "filename": "25022026.jpg",
         "date": "2026-02-25",
         "label": "February 2026 Workshop",
         "label2": "Battery Safety and Thermal Management Seminar",
-        "src": "/workshops/25022026.jpg"
+        "src": "/workshops/25022026.jpg",
+        "width": 1604,
+        "height": 1610
       },
       {
         "filename": "11022026.jpg",
         "date": "2026-02-11",
         "label": "February 2026 Workshop",
         "label2": "Introduction to EV Hardware and Software Integration",
-        "src": "/workshops/11022026.jpg"
+        "src": "/workshops/11022026.jpg",
+        "width": 1618,
+        "height": 1622
       },
       {
         "filename": "11122025.png",
         "date": "2025-12-11",
         "label": "December 2025 Workshop",
         "label2": "End-of-Year EV Society Technology Recap",
-        "src": "/workshops/11122025.png"
+        "src": "/workshops/11122025.png",
+        "width": 1614,
+        "height": 1612
       },
       {
         "filename": "03112025.png",
         "date": "2025-11-03",
         "label": "November 2025 Workshop",
         "label2": "Fundamentals of EV Motor Controllers",
-        "src": "/workshops/03112025.png"
+        "src": "/workshops/03112025.png",
+        "width": 1608,
+        "height": 1610
       }
     ]
   },
@@ -530,56 +646,72 @@
         "date": "2026-04-02",
         "label": "April 2026 Workshop (Day 2)",
         "label2": "External Partner Training on Advanced Diagnostics",
-        "src": "/workshops/02042026-2.jpg"
+        "src": "/workshops/02042026-2.jpg",
+        "width": 1928,
+        "height": 1046
       },
       {
         "filename": "02042026.jpg",
         "date": "2026-04-02",
         "label": "April 2026 Workshop (Day 1)",
         "label2": "External Partner Training on System Calibration",
-        "src": "/workshops/02042026.jpg"
+        "src": "/workshops/02042026.jpg",
+        "width": 1080,
+        "height": 1447
       },
       {
         "filename": "06032026.jpg",
         "date": "2026-03-06",
         "label": "March 2026 Workshop (Session 1)",
         "label2": "Collaborative EV Research and Prototyping Session",
-        "src": "/workshops/06032026.jpg"
+        "src": "/workshops/06032026.jpg",
+        "width": 1080,
+        "height": 1439
       },
       {
         "filename": "08082025.jpg",
         "date": "2025-08-08",
         "label": "August 2025 Workshop",
         "label2": "Industry Insights and Next-Gen Battery Technologies",
-        "src": "/workshops/08082025.jpg"
+        "src": "/workshops/08082025.jpg",
+        "width": 1236,
+        "height": 1600
       },
       {
         "filename": "07052025.jpg",
         "date": "2025-05-07",
         "label": "May 2025 Workshop",
         "label2": "Electric Mobility Trends and Development",
-        "src": "/workshops/07052025.jpg"
+        "src": "/workshops/07052025.jpg",
+        "width": 1131,
+        "height": 1600
       },
       {
         "filename": "07042025.jpg",
         "date": "2025-04-07",
         "label": "April 2025 Workshop",
         "label2": "Autonomous Systems Navigation Workshop",
-        "src": "/workshops/07042025.jpg"
+        "src": "/workshops/07042025.jpg",
+        "width": 904,
+        "height": 1280
       },
       {
         "filename": "02042025.jpg",
         "date": "2025-04-02",
         "label": "April 2025 Workshop",
         "label2": "EV Safety Protocols and Regulations",
-        "src": "/workshops/02042025.jpg"
+        "src": "/workshops/02042025.jpg",
+        "width": 1023,
+        "height": 1280
       },
       {
         "filename": "indranil_roy.jpeg",
         "date": "2025-07-18",
         "label": "July 2026 Alumni Sessions",
         "label2": "Interactive Career session with Indranil Roy, NIT Agartala",
-        "src": "/workshops/indranil_roy.jpeg"
+        "src": "/workshops/indranil_roy.jpeg",
+        "width": 853,
+        "height": 1280
       }
     ]
   },
@@ -591,21 +723,27 @@
         "date": "2026-04-02",
         "label": "EV ENGINEER",
         "label2": "EV Battery Intelligence Platform",
-        "src": "/workshops/EV ENGINEER Sudarshana Karkala.png"
+        "src": "/workshops/EV ENGINEER Sudarshana Karkala.png",
+        "width": 1024,
+        "height": 1536
       },
       {
         "filename": "ev engneer sk.png",
         "date": "2026-04-02",
         "label": "EV ENGINEER",
         "label2": "EV Battery Intelligence Platform",
-        "src": "/workshops/ev engneer sk.png"
+        "src": "/workshops/ev engneer sk.png",
+        "width": 1024,
+        "height": 1536
       },
       {
         "filename": "MarcellinusNtumi.jpeg",
         "date": "2026-07-31",
         "label": "EV ENGINEER",
         "label2": "EV Battery Health Diagnostics",
-        "src": "/workshops/MarcellinusNtumi.jpeg"
+        "src": "/workshops/MarcellinusNtumi.jpeg",
+        "width": 853,
+        "height": 1280
       }
     ]
   }

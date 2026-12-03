@@ -13,6 +13,10 @@ export type LightboxPhoto = {
   height: number;
   /** Tiny blurred copy shown while the photo loads. */
   blurDataURL?: string;
+  /** This photo's own heading, in place of the gallery's title. */
+  caption?: string;
+  /** This photo's own second line, in place of the gallery's subtitle. */
+  details?: string;
 };
 
 type Props = {
@@ -25,11 +29,27 @@ type Props = {
   title: string;
   /** Second line, e.g. the event date and place. */
   subtitle?: string;
+  /**
+   * Show the original files rather than resized copies. Right for galleries of
+   * modest files (about 1,280px); large camera originals should be resized.
+   */
+  originals?: boolean;
 };
 
 const FOCUSABLE = "button:not([disabled]), a[href]";
 /** Horizontal travel, in CSS pixels, that counts as a swipe. */
 const SWIPE_DISTANCE = 48;
+
+/**
+ * How the viewer fetches a photo: the file itself, or a copy resized to the width
+ * it is drawn at (the window's width, or less when its height is the limit;
+ * 40px and 170px are the viewer's padding, bar and thumbnail strip).
+ */
+function delivery(photo: LightboxPhoto, originals: boolean) {
+  if (originals) return { unoptimized: true } as const;
+  const ratio = (photo.width / photo.height).toFixed(4);
+  return { sizes: `min(100vw - 40px, (100vh - 170px) * ${ratio})` } as const;
+}
 
 function blurProps(photo: LightboxPhoto) {
   return photo.blurDataURL ? ({ placeholder: "blur", blurDataURL: photo.blurDataURL } as const) : {};
@@ -40,7 +60,7 @@ function blurProps(photo: LightboxPhoto) {
  * window allows, with previous/next, a thumbnail strip, swipe and keyboard
  * navigation, and a true full-screen mode where the browser offers one.
  */
-export default function PhotoLightbox({ photos, index, onIndexChange, onClose, title, subtitle }: Props) {
+export default function PhotoLightbox({ photos, index, onIndexChange, onClose, title, subtitle, originals = false }: Props) {
   const dialog = useRef<HTMLDivElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
   const strip = useRef<HTMLUListElement>(null);
@@ -134,6 +154,8 @@ export default function PhotoLightbox({ photos, index, onIndexChange, onClose, t
   if (typeof document === "undefined" || count === 0) return null;
 
   const photo = photos[index];
+  const heading = photo.caption ?? title;
+  const details = photo.details ?? subtitle;
   // Fetch the neighbours ahead of time so stepping does not wait on the network.
   const neighbours = hasSiblings
     ? Array.from(new Set([(index + 1) % count, (index - 1 + count) % count])).filter((i) => i !== index)
@@ -150,15 +172,19 @@ export default function PhotoLightbox({ photos, index, onIndexChange, onClose, t
     >
       <div className={styles.bar} onClick={(e) => e.stopPropagation()}>
         <div className={styles.heading}>
-          <p className={styles.title}>{title}</p>
+          <p className={styles.title} title={heading}>
+            {heading}
+          </p>
           <p className={styles.meta}>
             <span className={styles.counter} aria-live="polite" aria-atomic="true">
               Photo {index + 1} of {count}
             </span>
-            {subtitle && (
+            {details && (
               <>
                 <span className={styles.dot} aria-hidden="true" />
-                <span>{subtitle}</span>
+                <span className={styles.details} title={details}>
+                  {details}
+                </span>
               </>
             )}
           </p>
@@ -207,14 +233,14 @@ export default function PhotoLightbox({ photos, index, onIndexChange, onClose, t
           swipeStart.current = null;
         }}
       >
-        {/* The original file, drawn as large as the stage allows at its own shape. */}
+        {/* Drawn as large as the stage allows, at the photo's own shape. */}
         <Image
           key={photo.src}
           src={photo.src}
           alt={photo.label}
           width={photo.width}
           height={photo.height}
-          unoptimized
+          {...delivery(photo, originals)}
           loading="eager"
           draggable={false}
           {...blurProps(photo)}
@@ -276,7 +302,7 @@ export default function PhotoLightbox({ photos, index, onIndexChange, onClose, t
           aria-hidden="true"
           width={photos[i].width}
           height={photos[i].height}
-          unoptimized
+          {...delivery(photos[i], originals)}
           loading="eager"
           className={styles.preload}
         />

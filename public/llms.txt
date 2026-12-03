@@ -103,7 +103,7 @@ link below points to a canonical public page already listed in
 - [Cybersecurity Engineers](https://autonomous.ev.engineer/internships/cybersecurity-engineers):
   Profiles of engineers and researchers contributing to cybersecurity research
   at EV.ENGINEER — Bhavya Naga Sai Parvathi Kshatri (Cybersecurity Researcher ·
-  EV.ENGINEER™), Kalmadi Saisiddi (Cybersecurity Intern · EV.ENGINEER™,
+  EV.ENGINEER™), Kalmadi Saisiddi (Cybersecurity Researcher · EV.ENGINEER™,
   SIM-006 Detection Rule Simulator) and Grandhi Pranay (Cybersecurity
   Researcher · EV.ENGINEER™, SIM-005 Cyber Attack Simulator) — with links to
   public profiles and to the related cybersecurity programs.

@@ -1,0 +1,152 @@
+/* A titled grid of captioned photo cards. Same look as before the cards became
+   buttons: a glass card, the photo on top, then the label, date and details. */
+
+.title {
+  margin-bottom: 24px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: clamp(1.4rem, 4vw, 1.8rem);
+  font-weight: 600;
+  color: var(--accent-primary);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 20px;
+}
+
+.grid > li {
+  display: flex;
+  min-width: 0;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  background: var(--glass-bg);
+  box-shadow: var(--glass-shadow);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: zoom-in;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.card:focus-visible {
+  outline: 2px solid var(--success);
+  outline-offset: 3px;
+}
+
+.frame {
+  position: relative;
+  display: block;
+  padding-bottom: 66%;
+  overflow: hidden;
+  background: var(--bg-deep);
+}
+
+.image {
+  object-fit: cover;
+  transition: transform 0.4s ease;
+}
+
+/* "Opens larger" cue: on hover and keyboard focus, and always on touch screens. */
+.zoom {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 50%;
+  background: rgba(4, 20, 14, 0.78);
+  color: #fff;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.card:focus-visible .zoom {
+  opacity: 1;
+  transform: none;
+}
+
+.body {
+  display: block;
+  padding: 14px 16px;
+}
+
+.label {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.details {
+  display: block;
+}
+
+.date {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--accent-primary);
+}
+
+.label2 {
+  display: block;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: var(--text-secondary);
+}
+
+.date + .label2 {
+  margin-top: 6px;
+}
+
+@media (hover: hover) {
+  .card:hover {
+    border-color: var(--accent-primary);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+    transform: translateY(-4px);
+  }
+
+  .card:hover .image {
+    transform: scale(1.04);
+  }
+
+  .card:hover .zoom {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (hover: none) {
+  .zoom {
+    opacity: 0.9;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .image,
+  .zoom {
+    transition: none;
+  }
+
+  .card:hover,
+  .card:hover .image {
+    transform: none;
+  }
+}
