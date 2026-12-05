@@ -16,6 +16,8 @@ export const LibraryContext = createContext<Library | null>(null);
 export const DriversContext = createContext<Drivers | null>(null);
 export const ExplodeContext = createContext<Explode | null>(null);
 export const ShadowsContext = createContext(false);
+/** False inside subtrees that should receive but not cast shadows (the hangar shell under diffuse roof lighting). */
+export const CastShadowContext = createContext(true);
 
 export interface ViewState {
   selected: string | null;
@@ -74,6 +76,7 @@ function Joint({ node, children }: { node: PartNode; children: React.ReactNode }
 function Instanced({ node, material, onPick, onHover }: { node: PartNode; material: import("three").Material } & Pick) {
   const lib = useContext(LibraryContext)!;
   const shadows = useContext(ShadowsContext);
+  const cast = useContext(CastShadowContext);
   const ref = useRef<InstancedMesh>(null);
   const geometry = lib.geometry(node.shape!);
   const positions = node.instances as V3[];
@@ -84,7 +87,7 @@ function Instanced({ node, material, onPick, onHover }: { node: PartNode; materi
     <instancedMesh
       ref={ref}
       args={[geometry, material, positions.length]}
-      castShadow={shadows}
+      castShadow={shadows && cast}
       receiveShadow={shadows}
       onClick={(e) => {
         if (!onPick || e.delta > 6) return;
@@ -113,6 +116,7 @@ interface PartProps extends Pick {
 export const PartView = memo(function PartView({ node, state, inSelected = false, inIsolate = false, inInternal = false, onPick, onHover }: PartProps) {
   const lib = useContext(LibraryContext)!;
   const shadows = useContext(ShadowsContext);
+  const cast = useContext(CastShadowContext);
   if (state.hidden.has(node.id) || state.skip?.has(node.id)) return null;
   const selected = inSelected || state.selected === node.id;
   const isolated = inIsolate || state.isolate === node.id;
@@ -127,7 +131,7 @@ export const PartView = memo(function PartView({ node, state, inSelected = false
         <mesh
           geometry={lib.geometry(node.shape)}
           material={lib.material(node.mat, variant, node.shape.kind === "lathe" || (node.shape.kind === "cyl" && !!node.shape.open))}
-          castShadow={shadows}
+          castShadow={shadows && cast}
           receiveShadow={shadows}
           onClick={(e) => {
             if (!onPick || e.delta > 6) return;

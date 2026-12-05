@@ -1,4 +1,4 @@
-// The flagship cinematic: eight scenes, each with a camera shot, the EoI systems it shows,
+// The flagship cinematic: ten scenes, facility first, each with a camera shot, the EoI systems it shows,
 // narration, the joint values it drives from the engineering models, and the readouts it displays.
 // Every moving part and every number traces to a model in the registry; time is compressed and
 // the captions say so.
@@ -13,6 +13,7 @@ import { operatingPoint } from "@/lib/mission-antariksh/models/pumpSystem";
 import { SUITED_SUBJECT, ballastToNeutral, hydrostatic } from "@/lib/mission-antariksh/models/buoyancy";
 import { eclipseFraction, period } from "@/lib/mission-antariksh/models/orbitView";
 import { checkLayout, AIM_ENVELOPES } from "@/lib/mission-antariksh/models/crfLayout";
+import { analyse } from "@/lib/mission-antariksh/models/trussBeam";
 import { PHASES, MISSION_END, cuesAt, phaseAt } from "@/lib/mission-antariksh/scenario";
 import { simulate as torsoRun } from "@/lib/mission-antariksh/models/torsoCompression";
 import { MODELS } from "@/data/mission-antariksh/models";
@@ -42,64 +43,75 @@ export interface SceneDef {
   honesty: string;
   systems: string[];
   env: "orbit" | "facility";
+  /** Shells drawn transparent so internal hardware shows (the "inside" scene). */
+  xray?: boolean;
+  /** Roof structure and high services cut away (wide shots of the whole facility). */
+  cutaway?: boolean;
+  /** A section box (facility frame, metres) whose contents are cut away, revealing interiors. */
+  section?: { min: V3; max: V3 };
   from: Shot;
   to: Shot;
   duration: number;
   narration: string;
 }
 
+/** Facility nodes removed in cut-away shots: the roof structure and the services hung from it. */
+export const ROOF_CUTAWAY = ["CRF.TRUSS.TOP", "CRF.TRUSS.BOTTOM", "CRF.TRUSS.WEB", "CRF.TRUSS.DIAG.A", "CRF.TRUSS.DIAG.B", "CRF.PURLINS", "CRF.VENT", "CRF.DUCT", "CRF.SPRINKLER"];
+
 export const SCENES: SceneDef[] = [
   {
-    id: "environment",
-    number: "01",
-    title: "Human Spaceflight Mission Environment",
-    caption: "Representative Gaganyaan crew and service modules approach a representative Bharatiya Antariksh Station stack in low Earth orbit.",
-    honesty: "Simulated orbital environment. Representative configurations, not official geometry. The approach follows the Clohessy–Wiltshire model, time compressed.",
-    systems: ["gaganyaan-crew-module", "gaganyaan-service-module", "bas-lab-module", "bas-node-module", "docking-simulation-kit"],
-    env: "orbit",
-    from: { pos: [44, 16, 58], target: [-4, -2, 4] },
-    to: { pos: [30, 9, 40], target: [-3, -1, 6] },
-    duration: 10,
-    narration: "Mission ANTARIKSH rehearses human spaceflight on the ground. First, the mission environment it simulates: a crew vehicle approaching a space station in low Earth orbit.",
-  },
-  {
     id: "facility",
-    number: "02",
+    number: "01",
     title: "Closed Roof Facility",
-    caption: "One integrated hangar: 72 × 50 m, fans' underside at 15.5 m, a 4 m peripheral corridor and three 6 × 6 m heavy-vehicle doors.",
+    caption: "The terrestrial engineering facility: one 72 × 50 m hangar, 15 m clear height, a 4 m peripheral corridor and three 6 × 6 m heavy-vehicle doors.",
     honesty: "Conceptual engineering layout pending HSFC's reference drawing. Roof and near walls cut away. Blackout (CRF-06) mid-scene; crane and forklift moves are demonstration sequences.",
     systems: ["closed-roof-facility", "facility-utilities"],
     env: "facility",
-    from: { pos: w(-14, 68, -50), target: w(38, 0, 24) },
-    to: { pos: w(92, 60, -44), target: w(36, 0, 24) },
-    duration: 11,
-    narration: "On Earth, everything sits inside one closed roof facility of at least three thousand six hundred square metres, with fifteen metres of clear height and a four metre corridor around it.",
+    cutaway: true,
+    from: { pos: w(-22, 56, -52), target: w(36, 0, 24) },
+    to: { pos: w(84, 36, -30), target: w(38, 1, 22) },
+    duration: 12,
+    narration: "Mission ANTARIKSH rehearses human spaceflight on the ground, inside one closed roof facility of at least three thousand six hundred square metres, with fifteen metres of clear height.",
   },
   {
-    id: "modules",
-    number: "03",
-    title: "Analog Infrastructure Modules",
-    caption: "Airlock, Lab, Node and Utility modules on the mild-steel truss; the Crew Support module; the Gaganyaan crew and service modules; the neutral buoyancy simulator.",
-    honesty: "EoI envelopes; interiors representative. The service-module wings deploy per the hinge-dynamics model.",
-    systems: ["bas-airlock-module", "bas-lab-module", "bas-node-module", "bas-utility-module", "bas-crew-support-module", "supporting-structural-truss-system", "gaganyaan-crew-module", "gaganyaan-service-module", "neutral-buoyancy-simulator"],
+    id: "gaganyaan",
+    number: "02",
+    title: "Gaganyaan Crew & Service Modules",
+    caption: "The 3 m crew module stands on its 2.75 m service module; the service-module wings deploy and lock.",
+    honesty: "EoI envelopes (AIM-01, AIM-02); shape, hatch, thrusters and interior are representative, not official geometry. Wing motion follows the hinge-dynamics model.",
+    systems: ["gaganyaan-crew-module", "gaganyaan-service-module", "deployable-solar-array"],
     env: "facility",
-    from: { pos: w(2, 13, -12), target: w(20, 2.5, 15) },
-    to: { pos: w(48, 13, -6), target: w(31, 2.5, 17) },
-    duration: 11,
-    narration: "Inside are all ten analog infrastructure modules: full-scale replicas of the station's airlock, laboratory, node, utility and crew support modules, the Gaganyaan crew module, and the neutral buoyancy simulator.",
-  },
-  {
-    id: "systems",
-    number: "04",
-    title: "Human Spaceflight Engineering Systems",
-    caption: "Motion-sickness chair, vibro-acoustic seat, torso compression, EVA mobility gantry, fitness and VR stations.",
-    honesty: "Equipment runs on a virtual test mannequin; no human exposure profile is stated. Seat motion is amplified ×20 for visibility.",
-    systems: ["space-motion-sickness-induction-chair", "vibro-acoustic-simulation-system", "upper-torso-compression-system", "eva-mobility-simulation-systems", "health-and-fitness-system", "virtual-reality-systems"],
-    env: "facility",
-    from: { pos: w(64, 6.5, 31), target: w(56, 1.5, 16) },
-    to: { pos: w(46, 5.5, 28), target: w(55, 1.4, 15) },
+    from: { pos: w(46, 6.8, -1.5), target: w(36, 2.6, 10) },
+    to: { pos: w(40.5, 4.4, 2.6), target: w(36, 2.9, 10) },
     duration: 10,
-    narration: "The space specific engineering tasks give crews the cues of flight: a yaw rotation chair, a vibrating crew seat, torso compression and suspended EVA mobility.",
+    narration: "A full-scale Gaganyaan crew module stands on its service module, with a ladder for crew ingress. The service module's solar wings deploy and lock.",
+  },
+  {
+    id: "station",
+    number: "03",
+    title: "BAS Station Modules",
+    caption: "Airlock, Lab, Node and Utility modules on the mild-steel truss, with the Crew Support module alongside.",
+    honesty: "EoI envelopes (AIM-03 to AIM-07, AIM-10); shield panels, handrails, berthing rings and grapple fixtures are representative.",
+    systems: ["bas-airlock-module", "bas-lab-module", "bas-node-module", "bas-utility-module", "bas-crew-support-module", "supporting-structural-truss-system"],
+    env: "facility",
+    from: { pos: w(0, 12.5, -9), target: w(15, 3.0, 12) },
+    to: { pos: w(32, 10.5, -7.5), target: w(20, 3.2, 13) },
+    duration: 11,
+    narration: "Full-scale replicas of the station's airlock, laboratory, node, utility and crew support modules sit on a reconfigurable mild-steel truss.",
+  },
+  {
+    id: "inside",
+    number: "04",
+    title: "Inside the Modules",
+    caption: "A section through the Lab and Utility modules: racks, deck, handrails, ring frames and the gravity-offload trolley tracking a crew member along its ceiling rail.",
+    honesty: "Interiors are representative (RFP-AIM-05). Trolley motion from the gravity-offload model; no payloads are specified by the EoI.",
+    systems: ["bas-lab-module", "internal-gravity-offload-system", "bas-utility-module"],
+    env: "facility",
+    section: { min: [9.6, 0.35, 3], max: [30, 6.5, 12] },
+    from: { pos: w(11.5, 5.2, 2.6), target: w(14.6, 2.9, 12) },
+    to: { pos: w(19.5, 4.8, 3.2), target: w(17, 2.9, 12) },
+    duration: 9,
+    narration: "Inside, laboratory racks line the module, and a ceiling-rail trolley carries five sixths of a crew member's weight as they move.",
   },
   {
     id: "docking",
@@ -115,21 +127,47 @@ export const SCENES: SceneDef[] = [
     narration: "Docking and robotics: the platform flies the payload module into the docking adaptor, the arm positions a payload, and model spacecraft float on the air bearing floor.",
   },
   {
-    id: "eva",
+    id: "orbit",
     number: "06",
+    title: "Orbital Context",
+    caption: "The approach the docking platform reproduces: a representative crew vehicle closing on a representative station stack in low Earth orbit.",
+    honesty: "Synchronised simulation context, not the facility's location. Representative configurations; the approach follows the Clohessy–Wiltshire model, time compressed.",
+    systems: ["gaganyaan-crew-module", "gaganyaan-service-module", "bas-lab-module", "bas-node-module", "docking-simulation-kit"],
+    env: "orbit",
+    from: { pos: [34, 13, 44], target: [-4, -1, 4] },
+    to: { pos: [23, 7, 30], target: [-3, -0.5, 6] },
+    duration: 10,
+    narration: "The same approach, as the simulation sees it in orbit: the crew vehicle closes on the station along the V-bar at a few centimetres per second.",
+  },
+  {
+    id: "crew",
+    number: "07",
+    title: "Crew Training Systems",
+    caption: "Motion-sickness chair, vibro-acoustic seat, torso compression, EVA mobility gantry, fitness and VR stations.",
+    honesty: "Equipment runs on a virtual test mannequin; no human exposure profile is stated. Seat motion is amplified ×20 for visibility.",
+    systems: ["space-motion-sickness-induction-chair", "vibro-acoustic-simulation-system", "upper-torso-compression-system", "eva-mobility-simulation-systems", "health-and-fitness-system", "virtual-reality-systems"],
+    env: "facility",
+    from: { pos: w(64, 6.5, 31), target: w(56, 1.5, 16) },
+    to: { pos: w(46, 5.5, 28), target: w(55, 1.4, 15) },
+    duration: 10,
+    narration: "The space specific engineering tasks give crews the cues of flight: a yaw rotation chair, a vibrating crew seat, torso compression and suspended EVA mobility.",
+  },
+  {
+    id: "eva",
+    number: "08",
     title: "Neutral Buoyancy and EVA",
     caption: "A 10 × 10 × 5 m pool around the 3:4-scale static BAS module, served by the pump room.",
     honesty: "Neutral buoyancy is not microgravity: water drag and the body's weight inside the suit remain.",
     systems: ["neutral-buoyancy-simulator", "bas-static-module-nbl", "pump-room", "iva-eva-simulation-suits", "camera-system"],
     env: "facility",
-    from: { pos: w(26, 10, 36), target: w(36, 2.4, 23) },
-    to: { pos: w(45, 8, 33), target: w(36, 2.2, 23) },
+    from: { pos: w(27, 13.5, 35), target: w(36, 2.2, 23) },
+    to: { pos: w(46, 11.5, 33.5), target: w(36, 2.0, 23) },
     duration: 10,
     narration: "In the neutral buoyancy simulator, ballast trims a suited subject until they neither sink nor float, so external tasks on the static station module can be rehearsed.",
   },
   {
     id: "mcc",
-    number: "07",
+    number: "09",
     title: "Mission Control Centre",
     caption: "Six operator stations and a video wall run the integrated mission simulator.",
     honesty: "Every number shown comes from a named model and is labelled SIMULATED. No live spacecraft or facility data.",
@@ -137,21 +175,22 @@ export const SCENES: SceneDef[] = [
     env: "facility",
     from: { pos: w(46.5, 10, 33.5), target: w(46.5, 0.8, 43) },
     to: { pos: w(40.5, 9, 36.5), target: w(47, 0.8, 43.5) },
-    duration: 10,
+    duration: 9,
     narration: "The mission control centre brings it together: one mission clock, telemetry with its source on every value, events, faults and replay.",
   },
   {
-    id: "engineering",
-    number: "08",
-    title: "Engineering Development and Validation",
-    caption: "IoT gateway, sensor arrays, telemetry module and the mission-control workstation on the development bench.",
+    id: "overview",
+    number: "10",
+    title: "One Integrated Facility",
+    caption: "Every system in place, built and tested against its models on the engineering bench: IoT gateway, sensor arrays, telemetry and mission-control software.",
     honesty: "Virtual HIL interface only: no physical hardware is connected. Models are verified by automated tests; nothing is physically validated yet.",
-    systems: ["iot-frameworks", "specialized-sensor-arrays", "telemetry-modules", "mission-control-software"],
+    systems: ["closed-roof-facility", "iot-frameworks", "specialized-sensor-arrays", "telemetry-modules", "mission-control-software"],
     env: "facility",
-    from: { pos: w(51, 2.7, 32), target: w(49, 1.0, 28.4) },
-    to: { pos: w(46.8, 2.5, 31.4), target: w(49.3, 1.0, 28.4) },
-    duration: 10,
-    narration: "Finally, the engineering bench, where the in-house IoT, sensor, telemetry and mission control software is built and tested against the models.",
+    cutaway: true,
+    from: { pos: w(98, 44, -28), target: w(36, 0, 25) },
+    to: { pos: w(28, 66, -50), target: w(36, 0, 24) },
+    duration: 11,
+    narration: "One integrated facility, every system in place, and the in-house software that ties it together, built and tested against the engineering models.",
   },
 ];
 
@@ -231,17 +270,21 @@ export function driversAt(sceneId: string, t: number, duration: number) {
   const out: Record<string, Record<string, number>> = {};
   const approachEnd = T.approach[T.approach.length - 1].t;
   const solarEnd = T.solar[T.solar.length - 1].t;
-  if (sceneId === "environment") {
+  if (sceneId === "orbit") {
     out.orbit = { approach: Math.max(0, at(T.approach, u * approachEnd).y) };
   }
   if (sceneId === "facility") {
-    out.facility = { blackout: u > 0.55 && u < 0.92 ? 1 : 0, doors: 1, forklift: -6 * u, crane: 8 * Math.sin(u * Math.PI) };
+    out.facility = { blackout: u > 0.55 && u < 0.88 ? 1 : 0, doors: 1, forklift: -6 * u, crane: 8 * Math.sin(u * Math.PI) };
   }
-  if (sceneId === "modules" || sceneId === "facility") {
-    const th = at(T.solar, Math.min(solarEnd, (u * 1.15) * solarEnd)).theta;
+  if (sceneId === "gaganyaan") {
+    const th = at(T.solar, Math.min(solarEnd, u * 1.15 * solarEnd)).theta;
+    out["deployable-solar-array"] = { theta: th, fold: panelAngles(th, ARRAY_DEFAULTS.lockAngle).fold };
+  } else {
+    // Elsewhere the wings rest deployed and locked (the model's end state).
+    const th = T.solar[T.solar.length - 1].theta;
     out["deployable-solar-array"] = { theta: th, fold: panelAngles(th, ARRAY_DEFAULTS.lockAngle).fold };
   }
-  if (sceneId === "systems") {
+  if (sceneId === "crew") {
     const chairEnd = T.chair[T.chair.length - 1].t;
     out["space-motion-sickness-induction-chair"] = { yaw: at(T.chair, u * chairEnd).theta };
     out["vibro-acoustic-simulation-system"] = { seatY: at(T.seat, 2 + (t % 3)).seat };
@@ -267,7 +310,7 @@ export function driversAt(sceneId: string, t: number, duration: number) {
     const offEnd = T.offload[T.offload.length - 1].t;
     out["eva-mobility-simulation-systems"] = { hoistX: at(T.offload, u * offEnd).xt - 1.75, hoistY: 0 };
   }
-  if (sceneId === "systems" || sceneId === "modules") {
+  if (sceneId === "inside" || sceneId === "station" || sceneId === "crew") {
     const offEnd = T.offload[T.offload.length - 1].t;
     out["internal-gravity-offload-system"] = { trolley: at(T.offload, u * offEnd).xt - 1.75 };
   }
@@ -282,7 +325,7 @@ export function readoutsAt(sceneId: string, t: number, duration: number): Readou
   const u = Math.max(0, Math.min(1, t / duration));
   const approachEnd = T.approach[T.approach.length - 1].t;
   switch (sceneId) {
-    case "environment": {
+    case "orbit": {
       const p = at(T.approach, u * approachEnd);
       return [
         { label: "Orbit period, 400 km", value: `${f(period(400e3) / 60)} min`, model: "M-ORBIT-VIEW" },
@@ -299,17 +342,34 @@ export function readoutsAt(sceneId: string, t: number, duration: number): Readou
         { label: "CRF-04 AIM clearance area", value: `${v("CRF-04").value} ${v("CRF-04").pass ? "✓" : "✗"}`, model: "M-CRF-LAYOUT" },
       ];
     }
-    case "modules": {
+    case "gaganyaan": {
       const solarEnd = T.solar[T.solar.length - 1].t;
       const th = at(T.solar, Math.min(solarEnd, u * 1.15 * solarEnd)).theta;
-      const bcm = AIM_ENVELOPES.bcm;
       return [
         { label: "SM wing hinge angle", value: `${f(th / DEG)}° ${th >= ARRAY_DEFAULTS.lockAngle - 1e-6 ? "· locked" : ""}`, model: "M-SOLAR-DEPLOY" },
-        { label: "BCM floor area per crew member", value: `${f((bcm.length * bcm.width) / bcm.crew, 2)} m²`, model: "M-CRF-LAYOUT" },
-        { label: "NBS water volume", value: "500 m³", model: "M-NBS-BUOY" },
+        { label: "Crew module envelope", value: "3.0 m Ø × 3.0 m", model: "EoI AIM-01" },
+        { label: "Service module envelope", value: "2.75 m Ø × 1.8 m", model: "EoI AIM-02" },
       ];
     }
-    case "systems": {
+    case "station": {
+      const bcm = AIM_ENVELOPES.bcm;
+      const beam = analyse();
+      return [
+        { label: "BCM floor area per crew member", value: `${f((bcm.length * bcm.width) / bcm.crew, 2)} m²`, model: "M-CRF-LAYOUT" },
+        { label: "Truss bearer deflection / limit", value: `${f(beam.maxDeflection * 1000, 2)} mm / ${f(beam.limitDeflection * 1000, 1)} mm`, model: "M-SSTS-BEAM" },
+        { label: "Bearer stress utilisation", value: `${f(beam.utilisation * 100, 0)} %`, model: "M-SSTS-BEAM" },
+      ];
+    }
+    case "inside": {
+      const offEnd = T.offload[T.offload.length - 1].t;
+      const o = at(T.offload, u * offEnd);
+      return [
+        { label: "Offload residual weight (5/6 offload)", value: `${f(Math.max(0, o.residual), 0)} N`, model: "M-OFFLOAD" },
+        { label: "Trolley position on the rail", value: `${f(o.xt, 2)} m`, model: "M-OFFLOAD" },
+        { label: "Interior arrangement", value: "Representative (RFP-AIM-05)", model: "Requirements baseline" },
+      ];
+    }
+    case "crew": {
       const chairEnd = T.chair[T.chair.length - 1].t;
       const c = at(T.chair, u * chairEnd);
       return [

@@ -11,18 +11,18 @@ import { PHASES } from "@/lib/mission-antariksh/scenario";
 
 /** Which cinematic scene (camera and joint models) represents each mission phase. */
 const SCENE_OF: Record<PhaseId, string> = {
-  prelaunch: "modules",
-  launch: "systems",
-  ascent: "systems",
-  orbit: "modules",
+  prelaunch: "gaganyaan",
+  launch: "crew",
+  ascent: "crew",
+  orbit: "station",
   rendezvous: "docking",
   docking: "docking",
-  transfer: "modules",
+  transfer: "inside",
   robotics: "docking",
   eva: "eva",
-  reentry: "systems",
-  descent: "systems",
-  splashdown: "modules",
+  reentry: "crew",
+  descent: "crew",
+  splashdown: "gaganyaan",
 };
 
 function Director({ t, phase, bank }: { t: number; phase: PhaseId; bank: DriverBank }) {

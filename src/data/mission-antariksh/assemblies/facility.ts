@@ -26,7 +26,7 @@ export function doorCentre(d: (typeof L.doors)[number]): V3 {
   }
 }
 
-const zoneLine = (id: string, name: string, fn: string, r: { x: number; z: number; w: number; d: number }, mat: "safety-yellow" | "led", t = 0.12): PartNode =>
+const zoneLine = (id: string, name: string, fn: string, r: { x: number; z: number; w: number; d: number }, mat: "safety-yellow" | "white-paint", t = 0.12): PartNode =>
   group(id, name, fn, [
     part(`${id}.X`, `${name} (along x)`, fn, { shape: box(r.w, 0.012, t), instances: [[r.x + r.w / 2, 0.012, r.z], [r.x + r.w / 2, 0.012, r.z + r.d]], mat }),
     part(`${id}.Z`, `${name} (along z)`, fn, { shape: box(t, 0.012, r.d), instances: [[r.x, 0.012, r.z + r.d / 2], [r.x + r.w, 0.012, r.z + r.d / 2]], mat }),
@@ -44,12 +44,23 @@ export const FACILITY: Assembly = {
   ],
   root: group("CRF", "Closed Roof Facility (CRF)", "One integrated facility housing every module, system and support room.", [
     group("CRF.STRUCT", "Building structure", "CRF-01: rectangular hangar with heavy-duty concrete floor.", [
-      part("CRF.FLOOR", "Heavy-duty concrete floor", "Carries modules, the NBS water load and vehicle traffic.", { shape: box(W, 0.3, D), at: [W / 2, -0.15, D / 2], mat: "concrete", dims: `${W} × ${D} m = ${W * D} m² (CRF-02)`, fidelity: "EoI envelope", source: "eoi", material: "Reinforced concrete (thickness to be designed)" }),
-      part("CRF.COLUMNS.X", "Columns (long walls)", "Portal-frame columns on the wall line keep the internal area clear.", { shape: box(0.6, H, 0.6), instances: COL_X.flatMap((x) => [[x, H / 2, -0.3] as V3, [x, H / 2, D + 0.3] as V3]), mat: "mild-steel" }),
-      part("CRF.COLUMNS.Z", "Columns (gable walls)", "Gable columns.", { shape: box(0.5, H, 0.5), instances: COL_Z.slice(1, -1).flatMap((z) => [[-0.3, H / 2, z] as V3, [W + 0.3, H / 2, z] as V3]), mat: "mild-steel" }),
+      part("CRF.FLOOR", "Heavy-duty concrete floor", "Carries modules, the NBS water load and vehicle traffic; epoxy-sealed wearing surface.", { shape: box(W, 0.3, D), at: [W / 2, -0.15, D / 2], mat: "epoxy-floor", dims: `${W} × ${D} m = ${W * D} m² (CRF-02)`, fidelity: "EoI envelope", source: "eoi", material: "Reinforced concrete (thickness to be designed)" }),
+      group("CRF.COLUMNS.X", "Columns (long walls)", "Portal-frame columns on the wall line keep the internal area clear (I-sections, representative). Front-wall columns are cut away above 2.4 m with the wall.", [
+        part("CRF.COLUMNS.X.FLANGE", "Column flanges", "Carry bending from wind and crane loads.", { shape: box(0.6, H, 0.04), instances: COL_X.flatMap((x) => [[x, H / 2, D + 0.02] as V3, [x, H / 2, D + 0.58] as V3]), mat: "mild-steel" }),
+        part("CRF.COLUMNS.X.WEB", "Column webs", "Carry shear between the flanges.", { shape: box(0.025, H, 0.54), instances: COL_X.map((x) => [x, H / 2, D + 0.3] as V3), mat: "mild-steel" }),
+        part("CRF.COLUMNS.X.CUT", "Front-wall columns (cut away above 2.4 m)", "Shown as stubs in the cutaway.", { shape: box(0.6, 2.4, 0.6), instances: COL_X.map((x) => [x, 1.2, -0.3] as V3), mat: "mild-steel" }),
+        part("CRF.COLUMNS.X.BASE", "Column base plates", "Anchor each column to its foundation.", { shape: box(0.9, 0.05, 0.9), instances: COL_X.flatMap((x) => [[x, 0.025, -0.3] as V3, [x, 0.025, D + 0.3] as V3]), mat: "mild-steel" }),
+      ]),
+      group("CRF.COLUMNS.Z", "Columns (gable walls)", "Gable columns (I-sections, representative). Right-gable columns are cut away above 2.4 m with the wall.", [
+        part("CRF.COLUMNS.Z.FLANGE", "Gable column flanges", "Carry wind on the gables.", { shape: box(0.03, H, 0.5), instances: COL_Z.slice(1, -1).flatMap((z) => [[-0.04, H / 2, z] as V3, [-0.56, H / 2, z] as V3]), mat: "mild-steel" }),
+        part("CRF.COLUMNS.Z.WEB", "Gable column webs", "Carry shear.", { shape: box(0.5, H, 0.02), instances: COL_Z.slice(1, -1).map((z) => [-0.3, H / 2, z] as V3), mat: "mild-steel" }),
+        part("CRF.COLUMNS.Z.CUT", "Right-gable columns (cut away above 2.4 m)", "Shown as stubs in the cutaway.", { shape: box(0.5, 2.4, 0.5), instances: COL_Z.slice(1, -1).map((z) => [W + 0.3, 1.2, z] as V3), mat: "mild-steel" }),
+      ]),
       part("CRF.TRUSS.TOP", "Roof truss top chords", "Primary roof trusses spanning 50 m.", { shape: box(0.35, 0.35, D + 1.2), instances: COL_X.map((x) => [x, H + 2.6, D / 2] as V3), mat: "mild-steel" }),
       part("CRF.TRUSS.BOTTOM", "Roof truss bottom chords", "Truss underside at 18 m.", { shape: box(0.3, 0.3, D + 1.2), instances: COL_X.map((x) => [x, H, D / 2] as V3), mat: "mild-steel", dims: "Underside 18.0 m (representative)" }),
       part("CRF.TRUSS.WEB", "Truss web members", "Verticals between the chords.", { shape: box(0.15, 2.6, 0.15), instances: COL_X.flatMap((x) => Array.from({ length: 11 }, (_, k) => [x, H + 1.3, (k * D) / 10] as V3)), mat: "mild-steel" }),
+      part("CRF.TRUSS.DIAG.A", "Truss diagonals", "Triangulate each truss bay (Pratt pattern, representative).", { shape: box(0.12, 0.12, Math.hypot(D / 10, 2.6)), instances: COL_X.flatMap((x) => Array.from({ length: 5 }, (_, k) => [x, H + 1.3, ((2 * k + 0.5) * D) / 10] as V3)), rot: [Math.atan2(2.6, D / 10), 0, 0], mat: "mild-steel" }),
+      part("CRF.TRUSS.DIAG.B", "Truss diagonals (opposite hand)", "Triangulate the alternate bays.", { shape: box(0.12, 0.12, Math.hypot(D / 10, 2.6)), instances: COL_X.flatMap((x) => Array.from({ length: 5 }, (_, k) => [x, H + 1.3, ((2 * k + 1.5) * D) / 10] as V3)), rot: [-Math.atan2(2.6, D / 10), 0, 0], mat: "mild-steel" }),
       part("CRF.PURLINS", "Purlins", "Carry the roof cladding (hidden in cutaway).", { shape: box(W, 0.2, 0.15), instances: Array.from({ length: 6 }, (_, k) => [W / 2, H + 2.8, (k * D) / 5] as V3), mat: "mild-steel" }),
       part("CRF.WALL.BACK", "Back wall cladding", "Building envelope.", { shape: box(W, H, 0.2), at: [W / 2, H / 2, D + 0.6], mat: "cladding" }),
       part("CRF.WALL.LEFT", "Left gable cladding", "Building envelope.", { shape: box(0.2, H, D), at: [-0.6, H / 2, D / 2], mat: "cladding" }),
@@ -58,7 +69,11 @@ export const FACILITY: Assembly = {
     ], { fidelity: "Representative", source: "representative" }),
     group("CRF.VENT", "Ventilation", "Fans below the primary trusses; their underside sets the 15 m clear height (CRF-03).", [
       part("CRF.FANS", "Ventilation fans", "Air movement; underside at 15.5 m.", { shape: cyl(0.9, 0.7), instances: COL_X.slice(1, -1).flatMap((x) => [12, 25, 38].map((z) => [x - 3, L.fanUnderside + 0.35, z] as V3)), mat: "dark-anodised", dims: `Underside ${L.fanUnderside} m ≥ 15 m (CRF-03)`, fidelity: "EoI envelope", source: "eoi" }),
-      part("CRF.LIGHTS", "High-bay lights", "General lighting; switched off for blackout runs.", { shape: cyl(0.4, 0.06), instances: COL_X.slice(0, -1).flatMap((x) => [6, 18, 31, 44].map((z) => [x + 3, 16.6, z] as V3)), mat: "led" }),
+      group("CRF.LIGHTS", "High-bay lights", "General lighting; switched off for blackout runs.", [
+        part("CRF.LIGHTS.HOUSING", "Luminaire housings", "Heat sink and driver housing.", { shape: cyl(0.42, 0.3, 0.3, 32), instances: COL_X.slice(0, -1).flatMap((x) => [6, 18, 31, 44].map((z) => [x + 3, 16.75, z] as V3)), mat: "dark-anodised" }),
+        part("CRF.LIGHTS.LENS", "Diffusers", "Emitting face of each luminaire.", { shape: cyl(0.38, 0.03), instances: COL_X.slice(0, -1).flatMap((x) => [6, 18, 31, 44].map((z) => [x + 3, 16.58, z] as V3)), mat: "led" }),
+        part("CRF.LIGHTS.DROP", "Suspension rods", "Hang each luminaire from the truss.", { shape: cyl(0.015, 1.3), instances: COL_X.slice(0, -1).flatMap((x) => [6, 18, 31, 44].map((z) => [x + 3, 17.55, z] as V3)), mat: "brushed-steel" }),
+      ]),
     ]),
     group("CRF.WINDOWS", "Windows and blackout covers", "CRF-06: glass covered entirely for complete blackout.", [
       part("CRF.WINDOW.GLASS", "Clerestory glazing", "Daylight when uncovered.", { shape: box(4, 1.6, 0.05), instances: COL_X.slice(0, -1).map((x) => [x + 3, 12, D + 0.48] as V3), mat: "glass" }),
@@ -71,7 +86,7 @@ export const FACILITY: Assembly = {
     ]),
     group("CRF.MARKINGS", "Floor markings", "Corridor and zone boundaries.", [
       zoneLine("CRF.CORRIDOR", "4 m peripheral corridor line", "CRF-07: keeps the heavy-vehicle and maintenance corridor clear.", { x: L.corridor, z: L.corridor, w: W - 2 * L.corridor, d: D - 2 * L.corridor }, "safety-yellow"),
-      zoneLine("CRF.AIMZONE", "AIM clearance area boundary", "CRF-04: 36 × 24 m = 864 m² ≥ 850 m².", L.aimZone, "led"),
+      zoneLine("CRF.AIMZONE", "AIM clearance area boundary", "CRF-04: 36 × 24 m = 864 m² ≥ 850 m².", L.aimZone, "white-paint"),
       zoneLine("CRF.STAGING", "Equipment staging area", "CRF-09: staging beside the AIM zone.", L.staging, "safety-yellow"),
     ]),
     group("CRF.HANDLING", "Material handling", "CRF-09: forklift movement, heavy lifting and crane interfaces.", [

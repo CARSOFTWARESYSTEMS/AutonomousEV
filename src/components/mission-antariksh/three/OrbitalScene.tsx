@@ -3,14 +3,14 @@
 // SsET 11 wings) approaching a representative BAS stack (BAM, BLM, node, BUM) in low Earth orbit,
 // built from the same engineering assemblies as the terrestrial modules. Not official geometry;
 // the station's large arrays and truss are generic. The approach follows the CW model.
-import { useMemo, useRef } from "react";
+import { useContext, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import type { Group } from "three";
 import RealEarth from "@/components/space-3d/RealEarth";
 import { Starfield } from "@/app/space/components/showcase/SpaceBackdrop";
 import { BAM, BLM, BNM, BUM, CM, SM } from "@/data/mission-antariksh/assemblies/aim";
 import { SOLAR } from "@/data/mission-antariksh/assemblies/sset";
-import { DEFAULT_VIEW, DriversContext, PartView } from "./AssemblyView";
+import { DEFAULT_VIEW, DriversContext, LibraryContext, PartView } from "./AssemblyView";
 import { StudioEnvironment } from "./scene";
 
 const SUN: [number, number, number] = [-0.45, 0.55, 0.7];
@@ -18,31 +18,58 @@ const hidden = { ...DEFAULT_VIEW, skip: new Set(["CM.LADDER", "DSA.SM", "DSA.CTR
 const still = { current: {} as Record<string, number> };
 const deployed = { current: { theta: Math.PI / 2, fold: 0 } };
 
-/** Generic station arrays and truss (not BAS geometry: the EoI defines none). */
+/** Generic station arrays and a lattice truss (not BAS geometry: the EoI defines none). */
 function StationArrays() {
+  const lib = useContext(LibraryContext)!;
+  const cells = lib.material("solar-cell");
+  const steel = lib.material("aluminium");
+  const dark = lib.material("dark-anodised");
+  const blanket = lib.material("silver-foil");
+  // Truss bays every 1.5 m along 30 m: four longerons, battens and one diagonal per face.
+  const bays = Array.from({ length: 20 }, (_, i) => -14.25 + i * 1.5);
   return (
     <group position={[0, 4.6, 0]}>
-      <mesh>
-        <boxGeometry args={[30, 0.5, 0.5]} />
-        <meshStandardMaterial color="#9aa1ab" metalness={0.85} roughness={0.35} />
-      </mesh>
+      {[[-0.35, -0.35], [-0.35, 0.35], [0.35, -0.35], [0.35, 0.35]].map(([y, z]) => (
+        <mesh key={`${y}${z}`} material={steel} position={[0, y, z]}>
+          <boxGeometry args={[30, 0.08, 0.08]} />
+        </mesh>
+      ))}
+      {bays.map((x) => (
+        <group key={x} position={[x, 0, 0]}>
+          <mesh material={steel}>
+            <boxGeometry args={[0.06, 0.7, 0.06]} />
+          </mesh>
+          <mesh material={steel} rotation={[Math.PI / 2, 0, 0]}>
+            <boxGeometry args={[0.06, 0.7, 0.06]} />
+          </mesh>
+          <mesh material={steel} rotation={[0, 0, Math.atan2(0.7, 1.5)]} position={[0.75, 0, 0.35]}>
+            <boxGeometry args={[1.65, 0.04, 0.04]} />
+          </mesh>
+          <mesh material={steel} rotation={[0, 0, -Math.atan2(0.7, 1.5)]} position={[0.75, 0, -0.35]}>
+            <boxGeometry args={[1.65, 0.04, 0.04]} />
+          </mesh>
+        </group>
+      ))}
       {[-1, 1].map((s) =>
         [-1, 1].map((d) => (
-          <group key={`${s}${d}`} position={[s * 12, 0, d * 5.2]}>
-            <mesh>
-              <boxGeometry args={[6, 0.06, 8.6]} />
-              <meshPhysicalMaterial color="#16234a" metalness={0.55} roughness={0.28} clearcoat={0.6} />
+          <group key={`${s}${d}`} position={[s * 12, 0, d * 5.4]}>
+            {/* Two blankets per wing on a central mast, with a tensioning box at the tip. */}
+            {[-1.55, 1.55].map((x) => (
+              <mesh key={x} material={cells} position={[x, 0, 0]}>
+                <boxGeometry args={[2.9, 0.03, 8.4]} />
+              </mesh>
+            ))}
+            <mesh material={blanket} position={[0, 0, 0]}>
+              <boxGeometry args={[0.16, 0.12, 8.6]} />
             </mesh>
-            <mesh position={[0, 0.05, 0]}>
-              <boxGeometry args={[6.1, 0.02, 0.12]} />
-              <meshStandardMaterial color="#c9ced6" metalness={0.9} roughness={0.3} />
+            <mesh material={dark} position={[0, 0, d * 4.45]}>
+              <boxGeometry args={[6.3, 0.18, 0.3]} />
             </mesh>
           </group>
         )),
       )}
-      <mesh position={[0, -2.2, 0]}>
+      <mesh material={dark} position={[0, -2.2, 0]}>
         <boxGeometry args={[0.6, 4, 0.6]} />
-        <meshStandardMaterial color="#2c313b" metalness={0.8} roughness={0.36} />
       </mesh>
     </group>
   );
@@ -60,9 +87,8 @@ export function OrbitalScene({ approach, playing }: { approach: { current: numbe
     ],
     [],
   );
-  useFrame((_, dt) => {
-    if (playing && station.current) station.current.rotation.y += dt * 0.012;
-    // The chaser's distance to the node's radial port comes from the CW approach (metres).
+  useFrame(() => {
+    // The station holds its attitude (no decorative spin). The chaser's distance to the node's radial port comes from the CW approach (metres).
     if (chaser.current) chaser.current.position.set(-3, 0, 1.6 + approach.current);
   });
   return (

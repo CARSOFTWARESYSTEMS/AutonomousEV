@@ -46,7 +46,15 @@ export type MaterialId =
   | "led"
   | "cladding"
   | "wood"
-  | "cushion";
+  | "cushion"
+  /** Micrometeoroid-shield panels on station-module exteriors (bolted, square). */
+  | "mmod"
+  /** Silver multi-layer insulation. */
+  | "silver-foil"
+  /** Ablative heat-shield finish (visual only). */
+  | "ablative"
+  /** Radiator face sheets with flow tubes. */
+  | "radiator";
 
 export type Fidelity = "EoI envelope" | "Representative" | "Symbolic";
 

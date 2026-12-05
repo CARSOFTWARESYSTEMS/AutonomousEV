@@ -1,5 +1,7 @@
 // Physically based finishes and geometry for the engineering assemblies, created once per canvas
-// and released with it. Variants (highlight, x-ray) are cloned on first use and cached.
+// and released with it. Variants (highlight, x-ray) are cloned on first use and cached. Geometry
+// carries world-scale UVs (1 UV unit = 1 m), so the procedural surface textures (textures.ts) read
+// at the same true scale on every part: seams 1.2 m apart look 1.2 m apart on a rack and a module.
 import {
   BoxGeometry,
   BufferGeometry,
@@ -15,17 +17,24 @@ import {
   SphereGeometry,
   TorusGeometry,
   TubeGeometry,
+  type Plane,
   Vector2,
   Vector3,
+  type Texture,
 } from "three";
 import type { MaterialId, Shape } from "@/data/mission-antariksh/assemblies/types";
+import { surfaceFor, type SurfaceSet } from "./textures";
 
 type Finish = { color: string; metalness: number; roughness: number; emissive?: string; emissiveIntensity?: number; opacity?: number; transmission?: number; clearcoat?: number; side?: "double"; envMapIntensity?: number };
 
 /** Finishes chosen to read as real materials under the hangar and orbital lighting. */
 export const FINISHES: Record<MaterialId, Finish> = {
-  "white-paint": { color: "#e8ebee", metalness: 0.05, roughness: 0.52, clearcoat: 0.15 },
-  "thermal-blanket": { color: "#d9dce0", metalness: 0.25, roughness: 0.78 },
+  "white-paint": { color: "#e8ebee", metalness: 0.05, roughness: 0.5, clearcoat: 0.12 },
+  "thermal-blanket": { color: "#e6e3da", metalness: 0, roughness: 0.86 },
+  mmod: { color: "#e2e5e8", metalness: 0.35, roughness: 0.55 },
+  "silver-foil": { color: "#c9ced6", metalness: 0.95, roughness: 0.28 },
+  ablative: { color: "#2e2926", metalness: 0.1, roughness: 0.72 },
+  radiator: { color: "#eef0f2", metalness: 0.15, roughness: 0.4, clearcoat: 0.3 },
   aluminium: { color: "#b9c0c9", metalness: 0.9, roughness: 0.32 },
   "brushed-steel": { color: "#a8afb8", metalness: 0.92, roughness: 0.38 },
   "mild-steel": { color: "#4b5563", metalness: 0.6, roughness: 0.55 },
@@ -39,17 +48,17 @@ export const FINISHES: Record<MaterialId, Finish> = {
   "fabric-white": { color: "#f1efe8", metalness: 0, roughness: 0.92 },
   "fabric-orange": { color: "#e8692a", metalness: 0, roughness: 0.85 },
   concrete: { color: "#a3a8ae", metalness: 0, roughness: 0.92 },
-  "epoxy-floor": { color: "#5c6470", metalness: 0.05, roughness: 0.6 },
+  "epoxy-floor": { color: "#5c6470", metalness: 0.05, roughness: 0.45 },
   water: { color: "#2b8fc9", metalness: 0, roughness: 0.08, opacity: 0.42, transmission: 0.35, side: "double" },
   "solar-cell": { color: "#18264f", metalness: 0.55, roughness: 0.28, clearcoat: 0.6 },
   "safety-yellow": { color: "#e8b923", metalness: 0.2, roughness: 0.5 },
   "safety-red": { color: "#c62828", metalness: 0.15, roughness: 0.5 },
-  screen: { color: "#0b1622", metalness: 0.2, roughness: 0.25, emissive: "#1e6ea8", emissiveIntensity: 0.55 },
+  screen: { color: "#0b1622", metalness: 0.2, roughness: 0.18, emissive: "#ffffff", emissiveIntensity: 0.9 },
   "plastic-grey": { color: "#8b929c", metalness: 0, roughness: 0.6 },
   "plastic-dark": { color: "#22262d", metalness: 0, roughness: 0.55 },
   carbon: { color: "#2a2d33", metalness: 0.3, roughness: 0.35, clearcoat: 0.5 },
   granite: { color: "#2f3338", metalness: 0.1, roughness: 0.4 },
-  led: { color: "#e0f2fe", metalness: 0, roughness: 0.4, emissive: "#bae6fd", emissiveIntensity: 0.7 },
+  led: { color: "#f1f8ff", metalness: 0, roughness: 0.4, emissive: "#e6f4ff", emissiveIntensity: 1.6 },
   cladding: { color: "#9aa3ad", metalness: 0.45, roughness: 0.55 },
   wood: { color: "#8a6a4a", metalness: 0, roughness: 0.7 },
   cushion: { color: "#334155", metalness: 0, roughness: 0.85 },
@@ -57,9 +66,14 @@ export const FINISHES: Record<MaterialId, Finish> = {
 
 export const HIGHLIGHT = "#22d3ee";
 
-function makeMaterial(f: Finish): Material {
+function makeMaterial(f: Finish, surface: SurfaceSet | null): Material {
   const common = {
-    color: new Color(f.color),
+    // A colour map carries the finish's colour itself.
+    color: new Color(surface?.map && !surface.emissiveMap ? "#ffffff" : f.color),
+    ...(surface?.map ? { map: surface.map } : {}),
+    ...(surface?.roughnessMap ? { roughnessMap: surface.roughnessMap } : {}),
+    ...(surface?.bumpMap ? { bumpMap: surface.bumpMap, bumpScale: surface.bumpScale ?? 1 } : {}),
+    ...(surface?.emissiveMap ? { emissiveMap: surface.emissiveMap } : {}),
     metalness: f.metalness,
     roughness: f.roughness,
     emissive: new Color(f.emissive ?? "#000000"),
@@ -80,13 +94,33 @@ export type Variant = "base" | "highlight" | "hover" | "xray" | "ghost";
 export class Library {
   private materials = new Map<string, Material>();
   private geometries = new Map<string, BufferGeometry>();
+  private surfaces = new Map<MaterialId, SurfaceSet | null>();
+  private clip: Plane[] | null = null;
+
+  /**
+   * A section box: geometry inside the intersection of the planes' negative sides is cut away
+   * (a cutaway of one region, e.g. the near half of the station modules). Null restores everything.
+   */
+  setSection(planes: Plane[] | null) {
+    this.clip = planes;
+    for (const m of this.materials.values()) applyClip(m, planes);
+  }
+
+  /** `anisotropy` from the renderer; `detail` false skips surface textures (low quality tier). */
+  constructor(private anisotropy = 4, private detail = true) {}
+
+  private surface(id: MaterialId): SurfaceSet | null {
+    if (!this.detail || typeof document === "undefined") return null;
+    if (!this.surfaces.has(id)) this.surfaces.set(id, surfaceFor(id, this.anisotropy));
+    return this.surfaces.get(id) ?? null;
+  }
 
   /** `doubleSided` for open or revolved surfaces (lathe profiles) that are seen from both sides. */
   material(id: MaterialId, variant: Variant = "base", doubleSided = false): Material {
     const key = `${id}:${variant}${doubleSided ? ":ds" : ""}`;
     const hit = this.materials.get(key);
     if (hit) return hit;
-    const m = makeMaterial(FINISHES[id]) as MeshStandardMaterial;
+    const m = makeMaterial(FINISHES[id], this.surface(id)) as MeshStandardMaterial;
     if (doubleSided) m.side = DoubleSide;
     if (variant === "highlight" || variant === "hover") {
       m.emissive = new Color(HIGHLIGHT);
@@ -97,6 +131,7 @@ export class Library {
       m.opacity = variant === "xray" ? 0.16 : 0.06;
       m.depthWrite = false;
     }
+    if (this.clip) applyClip(m, this.clip);
     this.materials.set(key, m);
     return m;
   }
@@ -113,12 +148,83 @@ export class Library {
   dispose() {
     for (const m of this.materials.values()) m.dispose();
     for (const g of this.geometries.values()) g.dispose();
+    for (const set of this.surfaces.values()) for (const t of Object.values(set ?? {})) if (t && typeof t === "object") (t as Texture).dispose();
     this.materials.clear();
     this.geometries.clear();
+    this.surfaces.clear();
   }
 }
 
+function applyClip(m: Material, planes: Plane[] | null) {
+  m.clippingPlanes = planes;
+  m.clipIntersection = true;
+  m.clipShadows = true;
+  m.needsUpdate = true;
+}
+
+/** Geometry with world-scale UVs (metres), so surface textures keep their true size on every part. */
 export function buildGeometry(s: Shape): BufferGeometry {
+  const g = rawGeometry(s);
+  worldUV(g, s);
+  return g;
+}
+
+function worldUV(g: BufferGeometry, s: Shape) {
+  const uv = g.getAttribute("uv");
+  const pos = g.getAttribute("position");
+  const nrm = g.getAttribute("normal");
+  if (!uv || !pos) return;
+  const set = (i: number, u: number, v: number) => uv.setXY(i, u, v);
+  for (let i = 0; i < uv.count; i++) {
+    const x = pos.getX(i);
+    const y = pos.getY(i);
+    const z = pos.getZ(i);
+    const u0 = uv.getX(i);
+    const v0 = uv.getY(i);
+    switch (s.kind) {
+      case "box": {
+        // Box projection: each face takes the two axes in its plane.
+        const ax = Math.abs(nrm.getX(i));
+        const ay = Math.abs(nrm.getY(i));
+        if (ax > 0.5) set(i, z, y);
+        else if (ay > 0.5) set(i, x, z);
+        else set(i, x, y);
+        break;
+      }
+      case "plane":
+        set(i, x, y);
+        break;
+      case "cyl": {
+        // Caps take plan coordinates; the side unrolls around the circumference.
+        if (nrm && Math.abs(nrm.getY(i)) > 0.9) set(i, x, z);
+        else set(i, u0 * 2 * Math.PI * Math.max(s.r, s.rTop ?? s.r), y);
+        break;
+      }
+      case "sphere":
+        set(i, u0 * 2 * Math.PI * s.r, v0 * Math.PI * s.r);
+        break;
+      case "torus":
+        set(i, u0 * 2 * Math.PI * s.R, v0 * 2 * Math.PI * s.r);
+        break;
+      case "lathe": {
+        const rMax = Math.max(...s.profile.map((p) => p[0]));
+        let len = 0;
+        for (let k = 1; k < s.profile.length; k++) len += Math.hypot(s.profile[k][0] - s.profile[k - 1][0], s.profile[k][1] - s.profile[k - 1][1]);
+        set(i, u0 * 2 * Math.PI * rMax, v0 * len);
+        break;
+      }
+      case "tube": {
+        let len = 0;
+        for (let k = 1; k < s.path.length; k++) len += Math.hypot(s.path[k][0] - s.path[k - 1][0], s.path[k][1] - s.path[k - 1][1], s.path[k][2] - s.path[k - 1][2]);
+        set(i, u0 * len, v0 * 2 * Math.PI * s.r);
+        break;
+      }
+    }
+  }
+  uv.needsUpdate = true;
+}
+
+function rawGeometry(s: Shape): BufferGeometry {
   switch (s.kind) {
     case "box":
       return new BoxGeometry(...s.size);

@@ -63,3 +63,17 @@ export class Cell {
     this.current = v;
   }
 }
+
+/** One finger scrolls the page vertically over a canvas; sideways drags reach the controls. */
+export function setTouchAction(el: HTMLElement, value: string) {
+  el.style.touchAction = value;
+}
+
+/** Renderer counters accumulate across passes (post chains render several) until reset by hand. */
+export function setInfoAutoReset(info: { autoReset: boolean }, value: boolean) {
+  info.autoReset = value;
+}
+
+export function setLocalClipping(gl: WebGLRenderer, on: boolean) {
+  gl.localClippingEnabled = on;
+}

@@ -6,14 +6,16 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { Color, PMREMGenerator, type AmbientLight, type DirectionalLight, type HemisphereLight } from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { ASSEMBLIES, FACILITY, PLACEMENTS, assembly } from "@/data/mission-antariksh/assemblies";
-import { DEFAULT_VIEW, DriversContext, LibraryContext, PartView, ShadowsContext, type Drivers, type Pick, type ViewState } from "./AssemblyView";
+import { CastShadowContext, DEFAULT_VIEW, DriversContext, LibraryContext, PartView, ShadowsContext, type Drivers, type Pick, type ViewState } from "./AssemblyView";
 import { Library } from "./library";
 import { setBackground, setEnvironmentIntensity, setIntensity } from "./mutate";
 import { LAYOUT } from "@/lib/mission-antariksh/models/crfLayout";
+import { HangarEnvironment } from "./stage";
 
-/** One library per canvas, released when the canvas unmounts. */
-export function LibraryProvider({ children, shadows = false }: { children: ReactNode; shadows?: boolean }) {
-  const [lib] = useState(() => new Library());
+/** One library per canvas, released when the canvas unmounts. `detail` adds surface textures. */
+export function LibraryProvider({ children, shadows = false, detail = true }: { children: ReactNode; shadows?: boolean; detail?: boolean }) {
+  const gl = useThree((s) => s.gl);
+  const [lib] = useState(() => new Library(Math.min(8, gl.capabilities.getMaxAnisotropy()), detail));
   useEffect(() => () => lib.dispose(), [lib]);
   return (
     <LibraryContext.Provider value={lib}>
@@ -59,7 +61,7 @@ export function StudioEnvironment({ intensity = 0.7 }: { intensity?: number }) {
  * Hangar lighting. `blackout` (a ref, 0 normal … 1 blackout) dims the high-bay lights and the
  * reflections smoothly, as CRF-06 requires for simulations; module LEDs stay emissive.
  */
-export function HangarLighting({ blackout, shadows = false }: { blackout?: { current: number }; shadows?: boolean }) {
+export function HangarLighting({ blackout, shadows = false, envIntensity = 0.85 }: { blackout?: { current: number }; shadows?: boolean; envIntensity?: number }) {
   const hemi = useRef<HemisphereLight>(null);
   const key = useRef<DirectionalLight>(null);
   const fill = useRef<DirectionalLight>(null);
@@ -70,33 +72,36 @@ export function HangarLighting({ blackout, shadows = false }: { blackout?: { cur
     const target = blackout?.current ?? 0;
     level.current += (target - level.current) * Math.min(1, dt * 2.5);
     const k = 1 - 0.88 * level.current;
-    if (hemi.current) setIntensity(hemi.current, 1.0 * k);
-    if (key.current) setIntensity(key.current, 3.0 * k);
-    if (fill.current) setIntensity(fill.current, 1.1 * k);
-    if (amb.current) setIntensity(amb.current, 0.12 + 0.1 * (1 - level.current));
-    setEnvironmentIntensity(scene, 0.8 * k + 0.08);
+    if (hemi.current) setIntensity(hemi.current, 0.7 * k);
+    if (key.current) setIntensity(key.current, 2.6 * k);
+    if (fill.current) setIntensity(fill.current, 0.6 * k);
+    if (amb.current) setIntensity(amb.current, 0.04 + 0.06 * (1 - level.current));
+    setEnvironmentIntensity(scene, envIntensity * k + 0.06);
   });
   return (
     <>
-      <StudioEnvironment intensity={0.55} />
-      <ambientLight ref={amb} intensity={0.2} color="#9fb4d8" />
-      <hemisphereLight ref={hemi} args={["#dbe7ff", "#20262e", 0.55]} />
+      <HangarEnvironment intensity={envIntensity} />
+      <ambientLight ref={amb} intensity={0.1} color="#9fb4d8" />
+      <hemisphereLight ref={hemi} args={["#e8eef8", "#2a2f36", 0.7]} />
+      {/* The high-bay key: steep and slightly warm, as from rows of roof luminaires; soft shadows on capable devices. */}
       <directionalLight
         ref={key}
-        position={[30, 60, 25]}
-        intensity={2.1}
-        color="#fff4e0"
+        position={[18, 70, 26]}
+        intensity={2.6}
+        color="#fff6ea"
         castShadow={shadows}
-        shadow-mapSize={[2048, 2048]}
-        shadow-camera-left={-45}
-        shadow-camera-right={45}
-        shadow-camera-top={35}
-        shadow-camera-bottom={-35}
-        shadow-camera-near={10}
-        shadow-camera-far={160}
-        shadow-bias={-0.0004}
+        shadow-mapSize={[4096, 4096]}
+        shadow-camera-left={-42}
+        shadow-camera-right={42}
+        shadow-camera-top={32}
+        shadow-camera-bottom={-32}
+        shadow-camera-near={20}
+        shadow-camera-far={140}
+        shadow-bias={-0.00025}
+        shadow-normalBias={0.04}
+        shadow-radius={4}
       />
-      <directionalLight ref={fill} position={[-40, 30, -30]} intensity={0.7} color="#9db7e0" />
+      <directionalLight ref={fill} position={[-40, 24, -30]} intensity={0.6} color="#b8c9e6" />
     </>
   );
 }
@@ -127,9 +132,12 @@ export function Facility({ bank, state = DEFAULT_VIEW, onPick, onHover, without 
   const placed = useMemo(() => PLACEMENTS.filter((p) => !without.includes(p.assembly)).map((p) => ({ p, a: ASSEMBLIES.find((x) => x.id === p.assembly)! })), [without]);
   return (
     <group position={FACILITY_OFFSET}>
-      <DriversContext.Provider value={bank.get(FACILITY.id)}>
-        <PartView node={FACILITY.root} state={state} onPick={onPick} onHover={onHover} />
-      </DriversContext.Provider>
+      {/* The hangar shell receives shadows but casts none: rows of roof luminaires light it diffusely. */}
+      <CastShadowContext.Provider value={false}>
+        <DriversContext.Provider value={bank.get(FACILITY.id)}>
+          <PartView node={FACILITY.root} state={state} onPick={onPick} onHover={onHover} />
+        </DriversContext.Provider>
+      </CastShadowContext.Provider>
       {placed.map(({ p, a }) => (
         <group key={p.assembly} position={p.at} rotation={[0, p.rotY ?? 0, 0]}>
           <DriversContext.Provider value={bank.get(a.id)}>
@@ -141,14 +149,14 @@ export function Facility({ bank, state = DEFAULT_VIEW, onPick, onHover, without 
   );
 }
 
-/** A dark hangar backdrop with a faint gradient. */
-export function HangarBackground() {
+/** Night outside the hangar: a deep blue-grey sky the apron fades into. */
+export function HangarBackground({ near = 120, far = 300 }: { near?: number; far?: number }) {
   const scene = useThree((s) => s.scene);
-  const color = useMemo(() => new Color("#0a0f16"), []);
+  const color = useMemo(() => new Color("#0b1017"), []);
   useEffect(() => {
     const prev = scene.background;
     setBackground(scene, color);
     return () => setBackground(scene, prev);
   }, [scene, color]);
-  return <fog attach="fog" args={["#0a0f16", 110, 260]} />;
+  return <fog attach="fog" args={["#0b1017", near, far]} />;
 }
