@@ -391,7 +391,9 @@
   .actions { padding-top: 20px; }
   .cta { width: 100%; }
   .ctaRow { width: 100%; }
-  .ctaSecondary { flex: 1 1 140px; justify-content: space-between; }
+  /* Two per line on tablets; on phones each takes its own full-width line, so
+     "Explore CubeTwin Platform" does not break over three lines beside "Keynote". */
+  .ctaSecondary { flex: 1 1 200px; justify-content: space-between; }
 }
 
 @media (prefers-reduced-motion: reduce) {

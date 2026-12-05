@@ -417,12 +417,13 @@ it("shows every tutorial as its own full-width row, in the agreed order", () => 
     const rows = showcaseRows(container);
     expect(rows.map((r) => within(r).getByRole("heading", { level: 3 }).textContent)).toEqual(["Space Applications", "Satellite Engineering", "Model Rocketry", "CubeTwin", "Satellite Energy Academy", "Space Station", "APEX Rocket Systems", "Next-Generation Rocket Engine Digital Twin", "Advanced Rocket Propulsion Digital Twin"]);
     // Every row keeps its label, a short first line, the complete description behind a closed disclosure, its button and its status note.
-    // The CubeTwin row also has a Keynote button (CubeTwin R1, 4 Dec 2026; no repository link by the owner's decision).
+    // The CubeTwin row also has a Keynote button (CubeTwin R1, 4 Dec 2026; no repository link by the owner's decision)
+    // and, beside it, the hosted CubeTwin Platform, which opens in a new tab (5 Dec 2026).
     const ctas = [
       [["Explore Space Applications", "/space/everyday-applications"]],
       [["Explore Satellite Engineering", "/space/satellite-engineering"]],
       [["Explore Model Rocketry", "/space/model-rocketry"]],
-      [["Explore CubeTwin", "/space/cubesat"], ["Keynote", "/space/cubesat/keynote"]],
+      [["Explore CubeTwin", "/space/cubesat"], ["Keynote", "/space/cubesat/keynote"], ["Explore CubeTwin Platform (opens in a new tab)", "https://cubetwin.ev.engineer/"]],
       [["Explore Energy Academy", "/space/satellite-energy-academy"]],
       [["Explore Space Station", "/space/space-station"]],
       [["Explore APEX Collaboration Concept", "/space/partners/apexrocketsystems"]],

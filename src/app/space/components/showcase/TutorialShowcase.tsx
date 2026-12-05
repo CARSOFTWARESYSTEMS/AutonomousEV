@@ -32,7 +32,7 @@ interface Item {
   /** The complete original description, behind "About this tutorial". */
   description: string[];
   cta: { label: string; href: string; track?: Record<string, string> };
-  /** Further actions under the primary one (the CubeTwin row: Keynote). */
+  /** Further actions under the primary one (the CubeTwin row: Keynote and the CubeTwin Platform). */
   secondary?: { label: string; href: string; external?: boolean; track?: Record<string, string> }[];
   note: React.ReactNode;
   visual: { topic: ShowcaseTopic; name: string; label: string; caption: string; poster: React.ReactNode; animated?: boolean } | "apex";
@@ -105,7 +105,10 @@ const ITEMS: Item[] = [
     lead: "Sunlight in, loads out: a CubeSat's energy balance, simulated.",
     description: ["Model orbit sunlight, solar generation, battery state of charge, mission loads, faults and safe-mode decisions through an interactive beginner-friendly laboratory."],
     cta: { label: "Explore CubeTwin", href: "/space/cubesat" },
-    secondary: [{ label: "Keynote", href: "/space/cubesat/keynote", track: project("cubetwin_keynote") }],
+    secondary: [
+      { label: "Keynote", href: "/space/cubesat/keynote", track: project("cubetwin_keynote") },
+      { label: "Explore CubeTwin Platform", href: "https://cubetwin.ev.engineer/", external: true, track: project("cubetwin_platform") },
+    ],
     note: "Educational R&D prototype · Simulated data · Not flight software.",
     visual: {
       topic: "eps",

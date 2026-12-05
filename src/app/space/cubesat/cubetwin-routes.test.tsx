@@ -17,13 +17,20 @@ describe("CubeTwin Keynote and tutorial integration", () => {
     // The STELLR SPACE copy of a path is gated as the path it stands for.
     expect(routeAccessFor("/stellrspace-space/space/cubesat")).toBe("required-login");
   });
-  test("the CubeTwin row keeps Explore CubeTwin, adds Keynote and shows no repository link", () => {
+  test("the CubeTwin row keeps Explore CubeTwin, adds Keynote and the hosted platform, and shows no repository link", () => {
     render(<TutorialShowcase />);
-    const explore = screen.getByRole("link", { name: /Explore CubeTwin/ });
+    const explore = screen.getByRole("link", { name: "Explore CubeTwin" });
     expect(explore.getAttribute("href")).toBe("/space/cubesat");
     const keynote = screen.getByRole("link", { name: /^Keynote/ });
     expect(keynote.getAttribute("href")).toBe("/space/cubesat/keynote");
     expect(keynote.getAttribute("data-track-project")).toBe("cubetwin_keynote");
+    // The hosted CubeTwin Platform sits beside the Keynote and opens in a new tab.
+    const platform = screen.getByRole("link", { name: "Explore CubeTwin Platform (opens in a new tab)" });
+    expect(platform.getAttribute("href")).toBe("https://cubetwin.ev.engineer/");
+    expect(platform.getAttribute("target")).toBe("_blank");
+    expect(platform.getAttribute("rel")).toBe("noopener noreferrer");
+    expect(platform.getAttribute("data-track-project")).toBe("cubetwin_platform");
+    expect(keynote.parentElement).toBe(platform.parentElement);
     expect(screen.queryByRole("link", { name: /Source Code/ })).toBeNull();
     expect(document.querySelector('a[href*="github.com"]')).toBeNull();
     // No other row gained secondary actions.
