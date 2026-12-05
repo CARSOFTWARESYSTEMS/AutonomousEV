@@ -1,10 +1,10 @@
 {
  "snapshotOf": "CARSOFTWARESYSTEMS/CubeSatDigitalTwin",
- "baseCommit": "61312bdad892a6e123c45c97b2d4b84ee04a217d",
- "workingTree": "clean",
- "changedPaths": 0,
- "description": "Clean checkout of the base commit.",
- "treeDigestSha256": "11ba8543ffe21522c18001558882002879d99f03de1d02c877b6f8b117c08713",
+ "baseCommit": "8e0c12a52076e4f8978cbdfb5c51d35d2753df8e",
+ "workingTree": "dirty",
+ "changedPaths": 116,
+ "description": "Snapshot of the base commit plus uncommitted changes. Not a published Git revision.",
+ "treeDigestSha256": "ab3df33f5d1d2ad725ad3c854c39a10453325658be031d546f2d112114112815",
  "modelVersions": {
   "attitude.md": "1.0.0",
   "battery.md": "1.0.0",
@@ -54,7 +54,7 @@
   },
   {
    "path": "src/vendor/cubetwin/THIRD_PARTY_NOTICES.md",
-   "sha256": "eff6b5522ce38a034e046c19d32e6739130028628c25dd6e74ebc267ea48d355"
+   "sha256": "954792616c3d2175b046e4ecad9b585ae354ed5fa01fbe2a6820c5299b5f7574"
   },
   {
    "path": "src/vendor/cubetwin/packages/core/src/battery.ts",
@@ -146,11 +146,11 @@
   },
   {
    "path": "src/vendor/cubetwin/packages/experience/src/experience.css",
-   "sha256": "fdbe7db90301150c01d2a801340a2eb62cbd6a40b85f39edc852db978cd417cd"
+   "sha256": "5e79b963113ac188f210e8793c04a03a48ea707e1bffc85f8048cd94a03fb85d"
   },
   {
    "path": "src/vendor/cubetwin/packages/experience/src/flagship/Flagship.tsx",
-   "sha256": "6bd6bb6ed9552c8f68393ca4cc436193e9aa671755efa554f67aa8531969388a"
+   "sha256": "4f25c302e8a08e153553cbea6d68789fa943cdfd1ab59dfb65226ec44e42a1d4"
   },
   {
    "path": "src/vendor/cubetwin/packages/experience/src/flagship/config.ts",
@@ -162,11 +162,11 @@
   },
   {
    "path": "src/vendor/cubetwin/packages/experience/src/index.ts",
-   "sha256": "db5ca34870f5402eab2ccc8632fb158925f3445c3442db4aeb42053af3fa6d83"
+   "sha256": "aa3b9fa509b7673c258f1e20441ce3a775f7e79deaa13f581369e0f0dc711788"
   },
   {
    "path": "src/vendor/cubetwin/packages/experience/src/keynote/Keynote.tsx",
-   "sha256": "750536edd142e6dbd096cba29cb6d8c146aa1c7efa166e74b7e94ecfa228df05"
+   "sha256": "6cc4ac0bbf6731ffcf24b7244f5bcf6a20769270448935f74a6be45114250086"
   },
   {
    "path": "src/vendor/cubetwin/packages/experience/src/keynote/StageOrFallback.tsx",
@@ -174,19 +174,23 @@
   },
   {
    "path": "src/vendor/cubetwin/packages/experience/src/keynote/content.ts",
-   "sha256": "1e773fcd69c09d86631848739d5dfaaee6868c45873510c8bed504d65532f09f"
+   "sha256": "286005d235f2288740e7960ba05254ed95508f3dc8cb423a34d8ec111e752a4b"
+  },
+  {
+   "path": "src/vendor/cubetwin/packages/experience/src/keynote/facts.ts",
+   "sha256": "514fcc517eff2bc4c24e83e5ef053541568a8c8086aab17f7ed402158bbfb874"
   },
   {
    "path": "src/vendor/cubetwin/packages/experience/src/keynote/slides-a.tsx",
-   "sha256": "4de07e855f4890de260290d57309f1f9d3b4cee092b6af84bcd142b5cbc60e20"
+   "sha256": "8c130096b2e884cafef9dd22eb4d2e16ada1add24a67d001a720d8422c8d5ade"
   },
   {
    "path": "src/vendor/cubetwin/packages/experience/src/keynote/slides-b.tsx",
-   "sha256": "bddbc8a5a429227e2424bb98ebea4f900f5a547eb914384d3bacb1f1f305054d"
+   "sha256": "79d230b4f59a5f438dbd422f2fcc34c040f371f3e30c95213743f595e4b95b4d"
   },
   {
    "path": "src/vendor/cubetwin/packages/experience/src/keynote/types.ts",
-   "sha256": "d99a43d978ed37925640bbb4b8ec4fb8405ee3754fb67e8945da8cc4e5482b06"
+   "sha256": "8deb984d726913466121f1cef7e601a2ef0b585222134946a725526fa1d51b5e"
   },
   {
    "path": "src/vendor/cubetwin/packages/experience/src/lesson/CurriculumMap.tsx",
@@ -202,7 +206,7 @@
   },
   {
    "path": "src/vendor/cubetwin/packages/experience/src/ui/capabilities.ts",
-   "sha256": "6c3ef737e289d2d48c3286a337c0a85c00b3b7247567266671e3553c40c5d793"
+   "sha256": "26dfcb50e336fb61965f1d1d355cc65ab86911389866f4fccfe2a5781a68378b"
   },
   {
    "path": "src/vendor/cubetwin/packages/experience/src/ui/primitives.tsx",
