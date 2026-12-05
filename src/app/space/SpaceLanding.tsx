@@ -13,6 +13,7 @@ import MissionHealthTwin from "./components/health/MissionHealthTwin";
 import health from "./components/health/health.module.css";
 import { PartnersEcosystem } from "./components/PartnersEcosystem";
 import ResearcherCard from "@/components/ResearcherCard";
+import AntarikshHero from "@/components/mission-antariksh/landing/AntarikshHero";
 import theme from "./spaceTheme.module.css";
 import {
   Shield, Satellite, Orbit, Activity, HeartPulse, Cpu, AlertTriangle,
@@ -236,6 +237,9 @@ export default function SpaceLanding({ entityGraph, branding = ISHAVASYAM_BRANDI
       <SpaceHeader brandName={branding.headerBrand} />
 
       <main id="main-content">
+        {/* ── 0. Flagship: Human Spaceflight Engineering & Digital Twin Research Lab (Mission ANTARIKSH), full viewport ── */}
+        <AntarikshHero />
+
         {/* ── 1. Hero: one mission statement, Space Academy first (#home) ── */}
         <section id="home" style={{ display: "flex", alignItems: "center", position: "relative", overflow: "hidden" }} className={`${styles.gridBg} ${styles.heroSection} ${portal.hero}`}>
           <div className={styles.orb} style={{ width: 600, height: 600, background: "#7C3AED", top: -100, left: -200 }} />

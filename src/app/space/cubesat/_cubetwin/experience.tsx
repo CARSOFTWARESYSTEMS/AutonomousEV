@@ -19,5 +19,5 @@ export function CubeTwinCurriculum() {
 }
 
 export function CubeTwinLesson() {
-  return <OrientationLesson earth={EARTH} tutorialHref="/space/cubesat/tutorial" />;
+  return <OrientationLesson earth={EARTH} tutorialHref="/space/cubesat/tutorial" keynoteHref="/space/cubesat/keynote" />;
 }

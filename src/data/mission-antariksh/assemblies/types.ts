@@ -1,0 +1,141 @@
+// Engineering assemblies: hierarchical, dimensioned component trees that the 3D renderer draws,
+// the exploded view moves, the inspector describes and the hardware registry documents.
+// Units: metres; y up; each assembly's origin is the centre of its floor footprint.
+import type { Classification } from "../types";
+
+export type V3 = [number, number, number];
+
+export type Shape =
+  | { kind: "box"; size: V3 }
+  /** Cylinder along local Y. rTop defaults to r. */
+  | { kind: "cyl"; r: number; rTop?: number; h: number; open?: boolean; seg?: number }
+  | { kind: "sphere"; r: number; /** Polar extent 0–1 (1 = full sphere, 0.5 = hemisphere). */ cap?: number; seg?: number }
+  | { kind: "torus"; R: number; r: number; arc?: number }
+  /** Revolved profile of [radius, y] points about local Y. */
+  | { kind: "lathe"; profile: [number, number][]; seg?: number }
+  /** Tube through points. */
+  | { kind: "tube"; path: V3[]; r: number }
+  | { kind: "plane"; size: [number, number] };
+
+export type MaterialId =
+  | "white-paint"
+  | "thermal-blanket"
+  | "aluminium"
+  | "brushed-steel"
+  | "mild-steel"
+  | "dark-anodised"
+  | "gold-foil"
+  | "glass"
+  | "visor"
+  | "rubber"
+  | "pcb"
+  | "copper"
+  | "fabric-white"
+  | "fabric-orange"
+  | "concrete"
+  | "epoxy-floor"
+  | "water"
+  | "solar-cell"
+  | "safety-yellow"
+  | "safety-red"
+  | "screen"
+  | "plastic-grey"
+  | "plastic-dark"
+  | "carbon"
+  | "granite"
+  | "led"
+  | "cladding"
+  | "wood"
+  | "cushion";
+
+export type Fidelity = "EoI envelope" | "Representative" | "Symbolic";
+
+export interface PartInterface {
+  kind: "Mechanical" | "Electrical" | "Data" | "Fluid" | "Thermal";
+  direction: "in" | "out" | "both";
+  to: string;
+  note?: string;
+}
+
+export interface Joint {
+  kind: "revolute" | "prismatic";
+  axis: V3;
+  /** Key in the drivers record supplied by a simulation; value in rad or m. */
+  driver: string;
+  /** Joint value = offset + scale × driver (defaults 0 and 1). */
+  offset?: number;
+  scale?: number;
+}
+
+export interface PartNode {
+  id: string;
+  name: string;
+  /** Functional purpose. */
+  fn: string;
+  shape?: Shape;
+  at?: V3;
+  rot?: V3;
+  mat?: MaterialId;
+  /** Exploded-view offset (local frame) at full explosion. */
+  explode?: V3;
+  /** Repeat the shape at these local positions (fasteners, rungs, racks). */
+  instances?: V3[];
+  dims?: string;
+  /** Material description for the inspector; "Not specified in EoI" when unknown. */
+  material?: string;
+  interfaces?: PartInterface[];
+  states?: string[];
+  model?: string;
+  sensors?: string[];
+  failures?: string[];
+  maintenance?: string;
+  fidelity?: Fidelity;
+  source?: Classification;
+  joint?: Joint;
+  /** Hidden in the default view (internal elements shown in cutaway/isolation). */
+  internal?: boolean;
+  children?: PartNode[];
+}
+
+export interface Assembly {
+  id: string;
+  system: string;
+  name: string;
+  root: PartNode;
+  /** Default camera: look-at target, distance, azimuth and elevation (degrees). */
+  view: { target: V3; distance: number; az: number; el: number };
+  /** Joint drivers at rest. */
+  drivers?: Record<string, number>;
+  notes: string[];
+}
+
+/** Walk every node, depth first, with its depth (0 = root). */
+export function walk(node: PartNode, visit: (n: PartNode, depth: number, parent: PartNode | null) => void, depth = 0, parent: PartNode | null = null) {
+  visit(node, depth, parent);
+  for (const c of node.children ?? []) walk(c, visit, depth + 1, node);
+}
+
+export function findPart(node: PartNode, id: string): PartNode | null {
+  if (node.id === id) return node;
+  for (const c of node.children ?? []) {
+    const f = findPart(c, id);
+    if (f) return f;
+  }
+  return null;
+}
+
+export function pathTo(node: PartNode, id: string, trail: PartNode[] = []): PartNode[] | null {
+  const next = [...trail, node];
+  if (node.id === id) return next;
+  for (const c of node.children ?? []) {
+    const p = pathTo(c, id, next);
+    if (p) return p;
+  }
+  return null;
+}
+
+export function countParts(node: PartNode) {
+  let n = 0;
+  walk(node, (p) => (n += Math.max(1, p.instances?.length ?? 1)));
+  return n;
+}

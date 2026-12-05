@@ -1,0 +1,151 @@
+/* After the CubeTwin landing page's researcher section (lp-researcher): portrait left, the name,
+   the bold linked identity, then the designations separated by thin rules. Compact (owner's
+   request, 5 Dec 2026): a closing credit, not a second hero. */
+.section {
+  position: relative;
+  padding: clamp(40px, 5vw, 72px) clamp(20px, 4vw, 64px);
+  border-top: 1px solid rgba(148, 163, 184, 0.14);
+  background: radial-gradient(50% 45% at 30% 10%, rgba(34, 211, 238, 0.05), transparent 70%);
+  color: #f8fafc;
+}
+
+.grid {
+  max-width: 1280px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 180px) minmax(0, 1fr);
+  gap: clamp(24px, 3.5vw, 52px);
+  align-items: center;
+}
+
+.portrait {
+  max-width: 180px;
+}
+
+.portrait img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  border-radius: 14px;
+  filter: saturate(0.92) contrast(1.02);
+  box-shadow: 0 18px 48px -20px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(203, 213, 225, 0.1);
+}
+
+.index {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0;
+  font: 500 10.5px/1.5 ui-monospace, "SFMono-Regular", Menlo, monospace;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #22d3ee;
+}
+
+.index span {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  color: #c3cddb;
+}
+
+.index span::before {
+  content: "";
+  width: 28px;
+  height: 1px;
+  background: rgba(103, 232, 249, 0.45);
+}
+
+.name {
+  margin: 14px 0 0;
+  font-family: var(--font-space-manrope), "Manrope", system-ui, sans-serif;
+  font-weight: 800;
+  font-size: clamp(26px, 2.6vw, 38px);
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  color: #f8fafc;
+}
+
+.designation {
+  margin: 12px 0 20px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 0;
+  font-size: clamp(13px, 1vw, 15px);
+  line-height: 1.5;
+  color: #c3cddb;
+}
+
+.designation span {
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: baseline;
+}
+
+.designation i {
+  font-style: normal;
+  font-weight: 300;
+  color: #64748b;
+  margin: 0 10px;
+}
+
+.identity {
+  font-weight: 700;
+  font-size: 1.08em;
+  color: #f8fafc;
+  text-decoration: none;
+  letter-spacing: 0.01em;
+  border-bottom: 1px solid rgba(103, 232, 249, 0.45);
+  transition: border-color 0.25s;
+}
+
+.identity:hover {
+  border-bottom-color: #22d3ee;
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  color: #f8fafc;
+  text-decoration: none;
+  padding-bottom: 3px;
+  border-bottom: 1px solid rgba(103, 232, 249, 0.45);
+  transition: border-color 0.25s;
+}
+
+.link:hover {
+  border-bottom-color: #22d3ee;
+}
+
+.identity:focus-visible,
+.link:focus-visible {
+  outline: 2px solid #22d3ee;
+  outline-offset: 4px;
+}
+
+@media (max-width: 860px) {
+  .grid {
+    grid-template-columns: minmax(0, 140px) minmax(0, 1fr);
+    gap: 24px;
+  }
+}
+
+@media (max-width: 600px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+  .portrait {
+    max-width: 132px;
+  }
+  .designation {
+    flex-direction: column;
+    gap: 2px;
+  }
+  .designation i {
+    display: none;
+  }
+}

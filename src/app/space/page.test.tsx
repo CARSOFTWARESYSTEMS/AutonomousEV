@@ -330,10 +330,11 @@ describe("Space page", () => {
     const simulations = container.querySelector("#simulations");
     expect(simulations).not.toBeNull();
     expect(within(simulations as HTMLElement).getByRole("link", { name: "Explore CubeTwin" })).toHaveAttribute("href", "/space/cubesat");
-    // The UX refinement's order: hero, the four pathways, Space Academy, the mission, tutorials, then the research,
-    // programme and partner panels, the FAQ and the call to take part. Every earlier anchor is still a section.
+    // The flagship Human Spaceflight Lab section first (5 Dec 2026), then the UX refinement's order: hero, the four
+    // pathways, Space Academy, the mission, tutorials, then the research, programme and partner panels, the FAQ and
+    // the call to take part. Every earlier anchor is still a section.
     const ids = Array.from(container.querySelectorAll("section[id]")).map(section => section.id);
-    expect(ids).toEqual(["home", "pathway", "education", "mission", "simulations", "vision", "internships", "labs", "research", "projects", "roadmap", "access", "partners", "ecosystem", "faq", "community"]);
+    expect(ids).toEqual(["human-spaceflight-lab", "home", "pathway", "education", "mission", "simulations", "vision", "internships", "labs", "research", "projects", "roadmap", "access", "partners", "ecosystem", "faq", "community"]);
   });
 
 it("keeps the research, programme and partner detail in the HTML behind closed panels whose heading and status line stay visible", () => {
@@ -745,3 +746,22 @@ it("makes the Discover hero a playable 3D exhibit: four stages, five parts to fi
     expect(within(row).getByRole("link", { name: /Play Mission 1/ })).toHaveAttribute("href", "/space/academy/missions/build-your-first-cubesat");
     expect(row.querySelector("figcaption")?.textContent).toMatch(/educational 1U CubeSat model.*not flight hardware.*simulated.*Not to scale/);
   });
+
+it("opens with the Human Spaceflight Engineering & Digital Twin Research Lab section and its two calls to action", () => {
+  const { container } = render(<SpacePage />);
+  const first = container.querySelector("main section[id]") as HTMLElement;
+  expect(first.id).toBe("human-spaceflight-lab");
+  expect(within(first).getByRole("heading", { level: 2, name: "Human Spaceflight Engineering & Digital Twin Research Lab" })).toBeInTheDocument();
+  expect(first).toHaveTextContent("Mission ANTARIKSH");
+  expect(first).toHaveTextContent("An advanced engineering research and simulation platform for representative spacecraft systems, space station modules, human spaceflight operations, robotics, mission control, hardware-software integration and engineering validation.");
+  const lab = within(first).getByRole("link", { name: /^Human Spaceflight Engineering & Digital Twin Research Lab/ });
+  expect(lab).toHaveAttribute("href", "/space/human-spaceflight");
+  const protect = within(first).getByRole("link", { name: /^Learn to Protect Missions/ });
+  expect(protect).toHaveAttribute("href", "#home");
+  // Planned capabilities say so; the section states its independence from ISRO/HSFC.
+  expect(first).toHaveTextContent(/AI-Powered\s*Planned/);
+  expect(first).toHaveTextContent(/Cybersecurity-Enabled\s*Planned/);
+  expect(first).toHaveTextContent("Not affiliated with, endorsed by or selected by ISRO or HSFC.");
+  // The page keeps exactly one h1: the existing "Learn to Protect Missions" hero.
+  expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
+});

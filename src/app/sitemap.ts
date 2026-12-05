@@ -3,6 +3,8 @@ import { APEX_ROUTES, apexUrl } from "@/data/apex/site";
 import { TRACKS } from "./space/academy/data/curriculum";
 import { MISSIONS, missionHref } from "./space/academy/data/missions";
 import { ACADEMY_PATH, ORIGIN as ACADEMY_ORIGIN, LAST_REVIEWED as ACADEMY_REVIEWED } from "./space/academy/seo";
+import { LAB_PATH, ORIGIN as LAB_ORIGIN, PUBLISHED as LAB_PUBLISHED } from "./space/human-spaceflight/seo";
+import { SYSTEMS } from "@/data/mission-antariksh/systems";
 
 const BASE_URL = "https://autonomous.ev.engineer";
 
@@ -87,6 +89,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
       lastModified: ACADEMY_REVIEWED,
       changeFrequency: "monthly" as const,
       priority: path === ACADEMY_PATH ? 0.8 : 0.7,
+    })),
+    // Human Spaceflight Engineering & Digital Twin Research Lab (Mission ANTARIKSH): the lab, the mission
+    // simulator and one page per EoI system. Studios are workspaces of the project pages and are not listed.
+    ...[LAB_PATH, `${LAB_PATH}/mission-simulator`, ...SYSTEMS.map((s) => `${LAB_PATH}/projects/${s.slug}`)].map((path) => ({
+      url: `${LAB_ORIGIN}${path}`,
+      lastModified: LAB_PUBLISHED,
+      changeFrequency: "monthly" as const,
+      priority: path === LAB_PATH ? 0.9 : 0.7,
     })),
     // The APEX Rocket Systems microsite, at its own canonical host (src/data/apex/site.ts).
     ...APEX_ROUTES.map((path) => ({

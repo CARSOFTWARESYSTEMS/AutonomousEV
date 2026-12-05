@@ -1,0 +1,295 @@
+// AIM-01 … AIM-10 engineering assemblies at the EoI envelopes (Appendix B, pages 32–33).
+// Outer envelopes are EoI values; every internal arrangement is representative (RFP-AIM-05).
+// Cylindrical BAS modules have their origin on the module axis at mid-length; floor-standing
+// items have their origin at the floor centre.
+import type { Assembly, PartNode, V3 } from "./types";
+import { ALONG_X, ALONG_Z, box, cyl, frameEdges, group, lathe, part, pipe, ring, row, torus, tube } from "./build";
+
+const NS = "Not specified in EoI";
+
+// ── AIM-01 Gaganyaan Crew Module (CM) — 3 m Ø × 3 m, ladder ──
+const CM_PROFILE: [number, number][] = [[0, 0.12], [1.42, 0.12], [1.5, 0.2], [1.46, 0.42], [1.05, 1.75], [0.66, 2.55], [0.52, 2.78], [0.32, 2.94], [0, 3.0]];
+const HATCH_TILT = Math.atan2(1.46 - 1.05, 1.75 - 0.42);
+
+const crewSeat = (id: string, at: V3, yaw: number): PartNode =>
+  group(`${id}`, "Crew seat assembly", "Holds one crew member in the launch/re-entry posture; carries SsET 02 and SsET 03 interfaces.", [
+    part(`${id}.PAN`, "Seat pan", "Supports the crew member.", { shape: box(0.55, 0.1, 0.62), at: [0, 0.32, 0], mat: "cushion", material: "Representative foam on composite" }),
+    part(`${id}.BACK`, "Backrest", "Supports the back under loading cues.", { shape: box(0.55, 0.85, 0.1), at: [0, 0.72, -0.3], rot: [0.35, 0, 0], mat: "cushion" }),
+    part(`${id}.HEAD`, "Headrest", "Supports the head.", { shape: box(0.3, 0.25, 0.1), at: [0, 1.24, -0.48], rot: [0.35, 0, 0], mat: "cushion" }),
+    part(`${id}.HARNESS`, "Five-point restraint harness", "Restrains the crew member during cues.", { shape: box(0.06, 0.7, 0.02), instances: [[-0.15, 0.7, -0.24], [0.15, 0.7, -0.24]], rot: [0.35, 0, 0], mat: "fabric-orange", failures: ["Buckle fails to release"], maintenance: "Inspect webbing and buckle before each run." }),
+    part(`${id}.MOUNT`, "Seat mounting interface", "Bolts the seat to the pallet; carries the SsET 02/03 actuator brackets.", { shape: box(0.5, 0.26, 0.5), at: [0, 0.13, 0], mat: "dark-anodised", interfaces: [{ kind: "Mechanical", direction: "both", to: "upper-torso-compression-system" }, { kind: "Mechanical", direction: "in", to: "vibro-acoustic-simulation-system" }] }),
+  ], { at, rot: [0, yaw, 0], internal: true, explode: [at[0] * 0.6, 0.6, at[2] * 0.6] });
+
+export const CM: Assembly = {
+  id: "gaganyaan-crew-module",
+  system: "gaganyaan-crew-module",
+  name: "Gaganyaan Crew Module (CM) — representative ground simulation module",
+  view: { target: [0.4, 1.2, 0], distance: 7.5, az: 35, el: 14 },
+  drivers: { hatch: 0 },
+  notes: ["3 m Ø × 3 m envelope and ladder from AIM-01; outer shape, hatch and interior are representative.", "Origin at the CM base; the CM sits on the SM (1.8 m) in the facility, and the ladder reaches the floor."],
+  root: group("CM", "Gaganyaan Crew Module (CM)", "1:1-scale ground simulation module for ingress/egress, seat interaction and cue sequences.", [
+    group("CM.STRUCT", "Primary structure", "Carries the shell, seats and equipment.", [
+      part("CM.SHELL", "Outer shell", "Outer mould line of the crew module at the EoI envelope.", { shape: lathe(CM_PROFILE, 96), mat: "white-paint", dims: "3.0 m Ø × 3.0 m", fidelity: "EoI envelope", source: "eoi", material: NS, failures: ["Panel damage at the hatch frame"], maintenance: "Inspect panel joints between campaigns." }),
+      part("CM.HEATSHIELD", "Heat-shield mock-up", "Visual representation of the aft heat shield; non-functional.", { shape: cyl(1.5, 0.12, 1.5, 96), at: [0, 0.06, 0], mat: "carbon", explode: [0, -0.8, 0] }),
+      part("CM.FRAMES", "Ring frames", "Stiffen the shell and carry the equipment mounts.", { shape: torus(1.2, 0.04), at: [0, 0, 0], instances: [[0, 0.6, 0], [0, 1.4, 0], [0, 2.2, 0]], rot: [Math.PI / 2, 0, 0], mat: "aluminium", internal: true }),
+      part("CM.WINDOWS", "Viewing windows", "Crew view; carry SsET 13 viewport displays.", { shape: cyl(0.13, 0.05), instances: [[-0.95, 1.85, 0.62], [-0.95, 1.85, -0.62]], rot: [0, 0, -HATCH_TILT - Math.PI / 2], mat: "glass", interfaces: [{ kind: "Data", direction: "in", to: "orbital-projection-screen" }] }),
+    ]),
+    group("CM.HATCH", "Side hatch assembly", "Crew ingress and egress opening.", [
+      part("CM.HATCH.FRAME", "Hatch frame", "Reinforces the opening.", { shape: box(0.08, 0.95, 0.82), at: [0, 0, 0], mat: "aluminium" }),
+      part("CM.HATCH.DOOR", "Hatch door", "Closes the opening; hinged on its forward edge.", { shape: box(0.06, 0.82, 0.7), at: [0.04, 0, 0.0], mat: "white-paint", joint: { kind: "revolute", axis: [0, 1, 0], driver: "hatch" }, states: ["closed", "open"], failures: ["Latch does not engage"], model: "M-HATCH" }),
+      part("CM.HATCH.HANDLE", "Latch handle", "Operates the hatch latch from inside and outside.", { shape: box(0.05, 0.05, 0.22), at: [0.09, 0.1, 0.2], mat: "safety-yellow" }),
+      part("CM.HATCH.SENSOR", "Hatch position sensor", "Reports closed/open to the MCC.", { shape: box(0.04, 0.06, 0.04), at: [0.05, 0.42, -0.36], mat: "plastic-dark", sensors: ["Proximity switch (representative)"], interfaces: [{ kind: "Data", direction: "out", to: "telemetry-modules" }] }),
+    ], { at: [1.18, 1.15, 0], rot: [0, 0, HATCH_TILT], explode: [1.2, 0, 0] }),
+    group("CM.INTERIOR", "Cabin interior", "Representative interior architecture (RFP-AIM-05).", [
+      part("CM.PALLET", "Seat pallet", "Common floor for the three seats.", { shape: cyl(1.25, 0.06, 1.25, 64), at: [0, 0.32, 0], mat: "dark-anodised", internal: true }),
+      crewSeat("CM.SEAT1", [-0.15, 0.35, -0.62], 0.35),
+      crewSeat("CM.SEAT2", [-0.3, 0.35, 0], 0),
+      crewSeat("CM.SEAT3", [-0.15, 0.35, 0.62], -0.35),
+      group("CM.PANEL", "Control and display panel", "Representative controls and displays for panel operations.", [
+        part("CM.PANEL.BOARD", "Panel structure", "Mounts displays and switches.", { shape: box(0.06, 0.5, 1.2), mat: "plastic-dark" }),
+        part("CM.PANEL.DISPLAY", "Display units", "Show mission-sequence state from the MCC.", { shape: box(0.02, 0.28, 0.36), instances: [[-0.035, 0.05, -0.25], [-0.035, 0.05, 0.25]], mat: "screen", interfaces: [{ kind: "Data", direction: "in", to: "mission-control-software" }] }),
+        part("CM.PANEL.SWITCHES", "Switch rows", "Representative switch/indicator I/O to the IoT gateway.", { shape: box(0.03, 0.03, 0.03), instances: row([-0.035, -0.18, -0.45], [-0.035, -0.18, 0.45], 9), mat: "safety-yellow", interfaces: [{ kind: "Electrical", direction: "out", to: "iot-frameworks" }] }),
+      ], { at: [0.55, 1.55, 0], rot: [0, 0, 0.5], internal: true, explode: [0.8, 0.5, 0] }),
+      part("CM.HARNESS", "Wiring harness", "Carries power and data from the panel to the bulkhead connector.", { shape: pipe([[0.5, 1.4, 0.4], [0.7, 0.9, 0.7], [0.9, 0.5, 0.9]], 0.02), mat: "copper", internal: true }),
+      part("CM.CONNECTOR", "Bulkhead connector plate", "Electrical and data pass-through to the facility.", { shape: box(0.25, 0.2, 0.06), at: [1.0, 0.5, 0.95], mat: "brushed-steel", internal: true, interfaces: [{ kind: "Electrical", direction: "both", to: "facility-utilities" }, { kind: "Data", direction: "both", to: "iot-frameworks" }] }),
+      part("CM.CAMERA", "Cabin camera", "Crew observation for the MCC (SsET 12).", { shape: box(0.08, 0.08, 0.1), at: [-0.6, 2.3, 0], mat: "plastic-dark", internal: true, interfaces: [{ kind: "Data", direction: "out", to: "camera-system" }] }),
+    ]),
+    group("CM.LADDER", "Crew ingress ladder", "EoI-required compatible crew ingress ladder from the floor to the hatch sill.", [
+      part("CM.LADDER.STRINGERS", "Ladder stringers", "Side members of the ladder.", { shape: box(0.06, 2.75, 0.06), instances: [[0, -0.48, -0.3], [0, -0.48, 0.3]], mat: "safety-yellow" }),
+      part("CM.LADDER.RUNGS", "Rungs", "Steps at 0.3 m pitch.", { shape: cyl(0.02, 0.6), instances: row([0, -1.6, 0], [0, 0.5, 0], 8), rot: ALONG_Z, mat: "brushed-steel" }),
+      part("CM.LADDER.PLATFORM", "Access platform", "Standing platform at the hatch sill.", { shape: box(1.2, 0.08, 1.2), at: [-0.2, 0.86, 0], mat: "mild-steel" }),
+      part("CM.LADDER.RAILS", "Handrails", "Fall protection on the platform.", { shape: box(0.04, 1.0, 1.2), instances: [[0.4, 1.4, 0]], mat: "safety-yellow" }),
+    ], { at: [2.25, 0, 0], fidelity: "EoI envelope", source: "eoi", explode: [1.2, 0, 0] }),
+  ], { fidelity: "EoI envelope", source: "eoi", dims: "3 m Ø × 3 m height", model: "M-SCENARIO" }),
+};
+
+// ── AIM-02 Gaganyaan Service Module (SM) — 2.75 m Ø × 1.8 m, visually representative ──
+export const SM: Assembly = {
+  id: "gaganyaan-service-module",
+  system: "gaganyaan-service-module",
+  name: "Gaganyaan Service Module (SM) — scaled-down visual mock-up",
+  view: { target: [0, 0.9, 0], distance: 6.5, az: 30, el: 15 },
+  notes: ["2.75 m Ø × 1.8 m from AIM-02. Visual mock-up: no propulsion is modelled."],
+  root: group("SM", "Gaganyaan Service Module (SM)", "Visually representative mock-up integrated with the CM; carries the SsET 11 demonstrator.", [
+    part("SM.SHELL", "Shell", "External structural shell at the EoI envelope.", { shape: cyl(1.375, 1.8, 1.375, 96), at: [0, 0.9, 0], mat: "white-paint", dims: "2.75 m Ø × 1.8 m", fidelity: "EoI envelope", source: "eoi", material: NS }),
+    part("SM.RADIATOR", "Radiator panel band (visual)", "Visual representation of radiator panels.", { shape: tube(1.39, 0.9), at: [0, 1.05, 0], mat: "thermal-blanket" }),
+    part("SM.FRAMES", "Internal frames", "Support the shell and the CM interface.", { shape: torus(1.3, 0.04), instances: [[0, 0.3, 0], [0, 1.5, 0]], rot: [Math.PI / 2, 0, 0], mat: "aluminium", internal: true }),
+    part("SM.IFRING", "CM–SM interface ring", "Mechanical interface to the crew module.", { shape: torus(1.35, 0.06), at: [0, 1.8, 0], rot: [Math.PI / 2, 0, 0], mat: "brushed-steel", interfaces: [{ kind: "Mechanical", direction: "both", to: "gaganyaan-crew-module" }], explode: [0, 0.6, 0] }),
+    part("SM.BRACKETS", "Solar-array hinge brackets", "Root-hinge mounts for the SsET 11 wings.", { shape: box(0.16, 0.6, 0.3), instances: [[1.43, 1.0, 0], [-1.43, 1.0, 0]], mat: "dark-anodised", interfaces: [{ kind: "Mechanical", direction: "out", to: "deployable-solar-array" }], explode: [0, 0, 0.6] }),
+    part("SM.PASSTHRU", "Harness pass-through", "Routes array harnesses into the SM.", { shape: box(0.12, 0.12, 0.2), instances: [[1.4, 0.55, 0.25], [-1.4, 0.55, -0.25]], mat: "plastic-dark", interfaces: [{ kind: "Electrical", direction: "both", to: "deployable-solar-array" }] }),
+    part("SM.CLOSEOUT", "Aft close-out panel", "Closes the aft end of the mock-up.", { shape: cyl(1.3, 0.04, 1.3, 64), at: [0, 0.02, 0], mat: "dark-anodised", explode: [0, -0.6, 0] }),
+  ], { fidelity: "EoI envelope", source: "eoi", dims: "2.75 m Ø × 1.8 m" }),
+};
+
+// ── AIM-03 BAS Airlock Module (BAM) — 4 × 4 × 4 m ──
+const hatchSet = (id: string, at: V3, rotY: number, driver: string, name: string): PartNode =>
+  group(id, name, "Crew transfer opening with hatch, hinge and latch; part of the airlock interlock.", [
+    part(`${id}.FRAME`, "Hatch frame", "Reinforced opening.", { shape: torus(0.55, 0.06), rot: [0, Math.PI / 2, 0], mat: "brushed-steel" }),
+    part(`${id}.DOOR`, "Hatch door", "Seals the opening (no pressure capability).", { shape: cyl(0.52, 0.06), rot: [0, 0, Math.PI / 2], at: [0.04, 0, 0], mat: "white-paint", joint: { kind: "revolute", axis: [0, 1, 0], driver }, states: ["closed-latched", "closed-unlatched", "open", "jammed"], model: "M-HATCH", failures: ["Latch jam"] }),
+    part(`${id}.LATCH`, "Latch ring", "Locks the door in its frame.", { shape: torus(0.42, 0.025), rot: [0, Math.PI / 2, 0], at: [0.08, 0, 0], mat: "safety-yellow", model: "M-HATCH" }),
+    part(`${id}.SENSOR`, "Position sensors", "Report hatch and latch state.", { shape: box(0.05, 0.05, 0.05), instances: [[0.06, 0.6, 0], [0.06, -0.6, 0]], mat: "plastic-dark", sensors: ["Hatch closed switch", "Latch engaged switch"], interfaces: [{ kind: "Data", direction: "out", to: "telemetry-modules" }] }),
+  ], { at, rot: [0, rotY, 0], explode: [Math.cos(rotY) * 1.2, 0, -Math.sin(rotY) * 1.2] });
+
+export const BAM: Assembly = {
+  id: "bas-airlock-module",
+  system: "bas-airlock-module",
+  name: "BAS Airlock Module (BAM) — 1:1 terrestrial simulation module",
+  view: { target: [0, 2, 0], distance: 9, az: 40, el: 18 },
+  drivers: { innerHatch: 0, outerHatch: 0 },
+  notes: ["4 × 4 × 4 m from AIM-03. Not a pressure vessel; any virtual pressure would be a simulation assumption only."],
+  root: group("BAM", "BAS Airlock Module (BAM)", "Hatch operation, EVA preparation and crew transfer rehearsal.", [
+    group("BAM.STRUCT", "Cubic frame", "Primary structure at the EoI envelope.", frameEdges(4, 4, 4, 0.14, "aluminium", "BAM.FRAME"), { fidelity: "EoI envelope", source: "eoi", dims: "4 × 4 × 4 m" }),
+    part("BAM.WALLS", "Wall panels", "Enclose the airlock volume.", { shape: box(3.72, 3.72, 0.05), instances: [[0, 2, -1.97], [0, 2, 1.97]], mat: "white-paint", explode: [0, 0, 0] }),
+    part("BAM.ROOF", "Roof and floor panels", "Close the top and bottom.", { shape: box(3.72, 0.05, 3.72), instances: [[0, 3.95, 0], [0, 0.05, 0]], mat: "white-paint" }),
+    hatchSet("BAM.INNER", [1.98, 1.6, 0], 0, "innerHatch", "Inner hatch (to the station)"),
+    hatchSet("BAM.OUTER", [-1.98, 1.6, 0], Math.PI, "outerHatch", "Outer hatch (EVA side)"),
+    part("BAM.HANDHOLDS", "Handholds", "Crew restraint and translation aids.", { shape: cyl(0.02, 0.4), instances: [[1, 2.6, -1.9], [-1, 2.6, -1.9], [1, 2.6, 1.9], [-1, 2.6, 1.9], [0, 3.8, 1], [0, 3.8, -1]], rot: ALONG_X, mat: "safety-yellow", internal: true }),
+    group("BAM.EVAPREP", "EVA preparation station", "Suit donning and check-out area.", [
+      part("BAM.EVAPREP.STAND", "Suit stand", "Holds an EVA simulation suit for donning.", { shape: cyl(0.05, 1.8), at: [0, 0.9, 0], mat: "brushed-steel", interfaces: [{ kind: "Mechanical", direction: "out", to: "iva-eva-simulation-suits" }] }),
+      part("BAM.EVAPREP.YOKE", "Suit yoke", "Supports the suit torso.", { shape: box(0.6, 0.08, 0.3), at: [0, 1.75, 0], mat: "dark-anodised" }),
+      part("BAM.EVAPREP.UMB", "Umbilical panel", "Cooling, comms and monitoring connections for the suit.", { shape: box(0.4, 0.5, 0.08), at: [0, 1.2, -0.5], mat: "plastic-grey", interfaces: [{ kind: "Fluid", direction: "out", to: "iva-eva-simulation-suits" }, { kind: "Data", direction: "both", to: "iot-frameworks" }] }),
+    ], { at: [0, 0.1, 1.2], internal: true, explode: [0, 0, 1.5] }),
+    part("BAM.LIGHTS", "Light panels", "Cabin lighting.", { shape: box(0.8, 0.03, 0.2), instances: [[0, 3.9, 0.8], [0, 3.9, -0.8]], mat: "led", internal: true }),
+    part("BAM.CAMERA", "Airlock camera", "Observation for the MCC (SsET 12).", { shape: box(0.08, 0.08, 0.1), at: [-1.8, 3.6, 1.8], mat: "plastic-dark", internal: true, interfaces: [{ kind: "Data", direction: "out", to: "camera-system" }] }),
+  ], { fidelity: "EoI envelope", source: "eoi", dims: "4 m × 4 m × 4 m", model: "M-HATCH" }),
+};
+
+// ── Cylindrical BAS module builder (BLM, BUM) ──
+function basCylinder(o: { id: string; name: string; fn: string; length: number; adapter: number; racks: number; utility: boolean }): PartNode {
+  const L = o.length;
+  const main = L - o.adapter;
+  const x0 = -L / 2;
+  const rackXs = row([x0 + 1.0, 0, 0], [x0 + main - 1.0, 0, 0], o.racks / 2).map((p) => p[0]);
+  return group(o.id, o.name, o.fn, [
+    group(`${o.id}.STRUCT`, "Pressure-shell-shaped structure", "Cylindrical structure at the EoI envelope (not a pressure vessel).", [
+      part(`${o.id}.SHELL`, "Cylindrical shell", "Outer skin of the module.", { shape: tube(2, main), at: [x0 + main / 2, 0, 0], rot: ALONG_X, mat: "white-paint", dims: `4.0 m Ø × ${main.toFixed(2)} m barrel`, fidelity: "EoI envelope", source: "eoi", material: NS }),
+      part(`${o.id}.BLANKET`, "Thermal-blanket bands (visual)", "Visual representation of exterior blankets.", { shape: tube(2.02, 0.9), instances: row([x0 + 1.4, 0, 0], [x0 + main - 1.4, 0, 0], 3), rot: ALONG_X, mat: "thermal-blanket" }),
+      part(`${o.id}.FRAMES`, "Ring frames", "Stiffen the shell; carry rack and rail loads.", { shape: torus(1.96, 0.05), instances: row([x0 + 0.3, 0, 0], [x0 + main - 0.3, 0, 0], 6), rot: [0, Math.PI / 2, 0], mat: "aluminium", internal: true }),
+      part(`${o.id}.ADAPTER`, "Adapter extension", "Conical adapter to the node interface (EoI: \"with adapter extension\").", { shape: cyl(2, o.adapter, 1.25, 64), at: [x0 + main + o.adapter / 2, 0, 0], rot: [0, 0, -Math.PI / 2], mat: "white-paint", fidelity: "EoI envelope", source: "eoi", explode: [1.2, 0, 0], interfaces: [{ kind: "Mechanical", direction: "both", to: "bas-node-module" }] }),
+      part(`${o.id}.BULKHEAD`, "End bulkhead", "Closes the far end.", { shape: lathe([[0, 0], [1.4, 0.15], [1.98, 0.35], [2, 0.42]], 64), at: [x0, 0, 0], rot: [0, 0, Math.PI / 2], mat: "white-paint", explode: [-1.2, 0, 0] }),
+      part(`${o.id}.SADDLE`, "Saddle pads", "Bear on the SSTS saddles.", { shape: box(0.5, 0.2, 2.6), instances: [[x0 + main * 0.22, -1.95, 0], [x0 + main * 0.78, -1.95, 0]], mat: "rubber", interfaces: [{ kind: "Mechanical", direction: "out", to: "supporting-structural-truss-system" }] }),
+    ], { fidelity: "EoI envelope", source: "eoi" }),
+    group(`${o.id}.INTERIOR`, "Interior outfitting", "Representative interior (RFP-AIM-05).", [
+      part(`${o.id}.DECK`, "Floor deck", "Walking surface on standoffs.", { shape: box(main - 0.4, 0.06, 2.6), at: [x0 + main / 2, -1.3, 0], mat: "plastic-grey", internal: true }),
+      part(`${o.id}.RACKS`, o.utility ? "Utility equipment racks" : "Laboratory racks", o.utility ? "House representative utility equipment (contents await reference data)." : "House representative laboratory workstations (no payloads are specified).", { shape: box(0.95, 1.9, 0.8), instances: rackXs.flatMap((x) => [[x, -0.3, 1.25] as V3, [x, -0.3, -1.25] as V3]), mat: o.utility ? "plastic-dark" : "plastic-grey", internal: true, failures: ["Rack power loss (simulated)"], maintenance: "Front access; quick-release fasteners.", interfaces: [{ kind: "Electrical", direction: "in", to: "facility-utilities" }, { kind: "Data", direction: "out", to: "iot-frameworks" }] }),
+      part(`${o.id}.RACKFACE`, "Rack front panels", "Operator interfaces and access doors.", { shape: box(0.9, 1.7, 0.03), instances: rackXs.flatMap((x) => [[x, -0.3, 0.84] as V3, [x, -0.3, -0.84] as V3]), mat: o.utility ? "brushed-steel" : "white-paint", internal: true }),
+      part(`${o.id}.HANDRAILS`, "Handrails", "Translation aids.", { shape: cyl(0.025, main - 1), instances: [[x0 + main / 2, 1.1, 0.8], [x0 + main / 2, 1.1, -0.8]], rot: ALONG_X, mat: "safety-yellow", internal: true }),
+      part(`${o.id}.LIGHTS`, "Light strips", "Cabin lighting.", { shape: box(main - 1.2, 0.03, 0.12), instances: [[x0 + main / 2, 1.55, 0.45], [x0 + main / 2, 1.55, -0.45]], mat: "led", internal: true }),
+      ...(o.utility
+        ? [
+            part(`${o.id}.ACCESS`, "Exterior access panels", "Maintenance access to utility equipment.", { shape: box(0.8, 0.8, 0.04), instances: [[x0 + 2, 0.6, 1.96], [x0 + 4.5, 0.6, 1.96]], rot: [0.3, 0, 0], mat: "brushed-steel", maintenance: "Panel removal with captive fasteners." }),
+            part(`${o.id}.SENSORS`, "Equipment monitoring sensors", "Temperature, current and vibration points on utility racks.", { shape: box(0.06, 0.06, 0.04), instances: rackXs.map((x) => [x, 0.75, 0.84] as V3), mat: "led", internal: true, sensors: ["Temperature", "Current", "Vibration"], model: "M-TELEMETRY", interfaces: [{ kind: "Data", direction: "out", to: "specialized-sensor-arrays" }] }),
+          ]
+        : [
+            part(`${o.id}.RAIL`, "Gravity-offload ceiling rail", "Track for the SsET 06 trolley.", { shape: box(main - 0.6, 0.14, 0.12), at: [x0 + main / 2, 1.7, 0], mat: "brushed-steel", internal: true, interfaces: [{ kind: "Mechanical", direction: "out", to: "internal-gravity-offload-system" }], model: "M-OFFLOAD" }),
+            part(`${o.id}.VIEWPORT`, "Viewport display", "SsET 13 orbital view in a representative window position.", { shape: box(0.9, 0.6, 0.04), at: [x0 + main / 2, 0.6, -1.7], mat: "screen", internal: true, interfaces: [{ kind: "Data", direction: "in", to: "orbital-projection-screen" }] }),
+          ]),
+    ]),
+  ], { fidelity: "EoI envelope", source: "eoi", dims: `4 m Ø × ${L} m length` });
+}
+
+export const BLM: Assembly = {
+  id: "bas-lab-module",
+  system: "bas-lab-module",
+  name: "BAS Lab Module (BLM) — 1:1 with adapter extension",
+  view: { target: [0, 0, 0], distance: 13, az: 30, el: 18 },
+  notes: ["4 m Ø × 8.6 m (including the adapter extension) from AIM-04. Origin on the module axis at mid-length."],
+  root: basCylinder({ id: "BLM", name: "BAS Lab Module (BLM)", fn: "Laboratory workspace for crew task positioning, equipment handling and gravity-offloaded work.", length: 8.6, adapter: 1.2, racks: 8, utility: false }),
+};
+
+export const BUM: Assembly = {
+  id: "bas-utility-module",
+  system: "bas-utility-module",
+  name: "BAS Utility Module (BUM) — 1:1 with adapter extension",
+  view: { target: [0, 0, 0], distance: 12.5, az: 30, el: 18 },
+  notes: ["4 m Ø × 8 m (including the adapter extension) from AIM-05; described as a \"laboratory module\" in the EoI (RFP-AIM-01)."],
+  root: basCylinder({ id: "BUM", name: "BAS Utility Module (BUM)", fn: "Utility equipment operations, access, replacement and fault scenarios.", length: 8, adapter: 1.0, racks: 6, utility: true }),
+};
+
+// ── AIM-06 BAS Crew Support Module (BCM) — 12.2 × 2.45 × 2.9 m cuboid, four crew ──
+const crewZ = [-4.2, -2.4, -0.6, 1.2];
+export const BCM: Assembly = {
+  id: "bas-crew-support-module",
+  system: "bas-crew-support-module",
+  name: "BAS Crew Support Module (BCM) — cuboidal, four astronauts",
+  view: { target: [0, 1.45, 0], distance: 15, az: 55, el: 22 },
+  notes: ["12.2 × 2.45 × 2.9 m from AIM-06 (length along local z). Distinct from SI-02 Crew Quarters."],
+  root: group("BCM", "BAS Crew Support Module (BCM)", "Accommodation and crew support for four astronauts.", [
+    group("BCM.STRUCT", "Cuboidal structure", "Frame and panels at the EoI envelope.", [
+      ...frameEdges(2.45, 2.9, 12.2, 0.12, "aluminium", "BCM.FRAME"),
+      part("BCM.WALLS", "Side wall panels", "Enclose the module.", { shape: box(0.04, 2.66, 11.96), instances: [[-1.2, 1.45, 0], [1.2, 1.45, 0]], mat: "white-paint", explode: [0, 0, 0] }),
+      part("BCM.ROOF", "Roof panel", "Closes the top.", { shape: box(2.21, 0.04, 11.96), at: [0, 2.88, 0], mat: "white-paint", explode: [0, 1.6, 0] }),
+      part("BCM.FLOOR", "Floor", "Walking surface.", { shape: box(2.21, 0.06, 11.96), at: [0, 0.12, 0], mat: "plastic-grey" }),
+    ], { fidelity: "EoI envelope", source: "eoi", dims: "12.2 × 2.45 × 2.9 m" }),
+    group("BCM.CREW", "Crew stations (×4)", "Sleep, personal stowage and work position for each astronaut.", [
+      part("BCM.BUNK", "Sleep bunks", "One sleeping position per crew member.", { shape: box(0.85, 0.5, 1.9), instances: crewZ.map((z) => [-0.75, 0.45, z] as V3), mat: "cushion", internal: true }),
+      part("BCM.DESK", "Fold-down desks", "Personal work surface.", { shape: box(0.6, 0.05, 0.9), instances: crewZ.map((z) => [0.85, 0.95, z] as V3), mat: "plastic-grey", internal: true }),
+      part("BCM.LOCKERS", "Personal lockers", "Personal stowage.", { shape: box(0.5, 1.2, 0.5), instances: crewZ.map((z) => [0.95, 1.9, z + 0.6] as V3), mat: "brushed-steel", internal: true }),
+    ], { explode: [0, 0, 0] }),
+    part("BCM.HYGIENE", "Hygiene compartment", "Representative hygiene enclosure.", { shape: box(1.4, 2.4, 1.6), at: [-0.4, 1.35, 3.4], mat: "white-paint", internal: true, explode: [0, 0, 1.5] }),
+    part("BCM.GALLEY", "Galley unit", "Representative food preparation unit.", { shape: box(0.7, 1.1, 1.6), at: [0.75, 0.7, 4.9], mat: "brushed-steel", internal: true }),
+    part("BCM.LIGHTS", "Light strips", "Cabin lighting.", { shape: box(0.12, 0.03, 11.2), instances: [[0.5, 2.8, 0], [-0.5, 2.8, 0]], mat: "led", internal: true }),
+    part("BCM.ENV", "Environmental sensors", "Temperature, humidity and CO₂ monitoring points (planned telemetry).", { shape: box(0.08, 0.08, 0.04), instances: [[1.15, 2.2, -3.5], [1.15, 2.2, 0], [1.15, 2.2, 3.5]], mat: "led", internal: true, sensors: ["Temperature", "Humidity", "CO₂"], interfaces: [{ kind: "Data", direction: "out", to: "specialized-sensor-arrays" }] }),
+    part("BCM.PORT", "Node-side hatch", "Connection to the BAS Node.", { shape: box(1.0, 1.9, 0.08), at: [0, 1.2, -6.06], mat: "brushed-steel", interfaces: [{ kind: "Mechanical", direction: "both", to: "bas-node-module" }] }),
+  ], { fidelity: "EoI envelope", source: "eoi", model: "M-CRF-LAYOUT" }),
+};
+
+// ── AIM-07 BAS Node / Connector Module (BNM) — 2.5 m Ø × 3.4 m ──
+export const BNM: Assembly = {
+  id: "bas-node-module",
+  system: "bas-node-module",
+  name: "BAS Node / Connector Module (BNM)",
+  view: { target: [0, 0, 0.6], distance: 8, az: 35, el: 22 },
+  drivers: { portA: 0, portB: 0, portC: 0 },
+  notes: ["2.5 m Ø × 3.4 m from AIM-07; axial ports to BLM and BUM, radial port to BCM (representative)."],
+  root: group("BNM", "BAS Node / Connector Module (BNM)", "Joins the Lab, Utility and Crew Support modules.", [
+    part("BNM.SHELL", "Node shell", "Structure at the EoI envelope.", { shape: tube(1.25, 3.4), rot: ALONG_X, mat: "white-paint", dims: "2.5 m Ø × 3.4 m", fidelity: "EoI envelope", source: "eoi", material: NS }),
+    part("BNM.FLANGES", "Axial port flanges", "Interfaces to BLM (−x) and BUM (+x).", { shape: torus(1.22, 0.08), instances: [[-1.7, 0, 0], [1.7, 0, 0]], rot: [0, Math.PI / 2, 0], mat: "brushed-steel", interfaces: [{ kind: "Mechanical", direction: "both", to: "bas-lab-module" }, { kind: "Mechanical", direction: "both", to: "bas-utility-module" }] }),
+    part("BNM.RADIAL", "Radial port collar", "Interface to the BCM.", { shape: cyl(0.62, 0.35), at: [0, 0, 1.38], rot: ALONG_Z, mat: "brushed-steel", interfaces: [{ kind: "Mechanical", direction: "both", to: "bas-crew-support-module" }], explode: [0, 0, 1] }),
+    part("BNM.HATCHES", "Port hatches (×3)", "Close each port; operated per the hatch model.", { shape: cyl(0.55, 0.05), instances: [[-1.62, 0, 0], [1.62, 0, 0]], rot: [0, 0, Math.PI / 2], mat: "white-paint", model: "M-HATCH", internal: true }),
+    part("BNM.RADIALHATCH", "Radial hatch", "Closes the BCM port.", { shape: cyl(0.55, 0.05), at: [0, 0, 1.2], rot: ALONG_Z, mat: "white-paint", model: "M-HATCH", internal: true }),
+    part("BNM.TRAYS", "Cable trays", "Route power and data between modules.", { shape: box(3.0, 0.06, 0.25), instances: [[0, 1.0, -0.5], [0, -1.0, -0.5]], mat: "brushed-steel", internal: true }),
+    part("BNM.HANDRAILS", "Handrails", "Transfer aids through the node.", { shape: cyl(0.02, 2.6), instances: [[0, 0.9, 0.6], [0, 0.9, -0.6]], rot: ALONG_X, mat: "safety-yellow", internal: true }),
+  ], { fidelity: "EoI envelope", source: "eoi" }),
+};
+
+// ── AIM-09 BAS static module for NBL operations — 3:4 scale, external structure only ──
+const STATIC_L = 6.45;
+export const STATIC: Assembly = {
+  id: "bas-static-module-nbl",
+  system: "bas-static-module-nbl",
+  name: "BAS static module for NBL operations (BNM) — 3:4 scale, external only",
+  view: { target: [0, 1.8, 0], distance: 11, az: 35, el: 20 },
+  notes: ["3:4 scale and external-only from AIM-09; reference module assumed to be the BLM → 3.0 m Ø × 6.45 m (RFP-AIM-04).", "Flooded structure: no interior habitat."],
+  root: group("BSM", "BAS static module for NBL operations (BNM)", "External structure for underwater EVA task rehearsal.", [
+    part("BSM.FRAMES", "Ring frames", "Flooded primary structure.", { shape: torus(1.5, 0.06), instances: row([-STATIC_L / 2 + 0.2, 1.8, 0], [STATIC_L / 2 - 0.2, 1.8, 0], 6), rot: [0, Math.PI / 2, 0], mat: "aluminium", dims: "3.0 m Ø (assumed)", source: "assumption" }),
+    part("BSM.LONGERONS", "Longerons", "Join the ring frames.", { shape: box(STATIC_L - 0.2, 0.08, 0.08), instances: ring(1.48, 8, 0, "x").map(([, y, z]) => [0, y + 1.8, z] as V3), mat: "aluminium" }),
+    part("BSM.SKIN", "Perforated skin panels", "External surface with flood holes.", { shape: tube(1.52, STATIC_L * 0.8), at: [0, 1.8, 0], rot: ALONG_X, mat: "white-paint", explode: [0, 1.5, 0] }),
+    part("BSM.HANDRAILS", "EVA handrails", "Translation paths for suited subjects.", { shape: cyl(0.03, 1.2), instances: row([-2.4, 3.42, 0.3], [2.4, 3.42, 0.3], 5), rot: ALONG_X, mat: "safety-yellow", explode: [0, 1.0, 0] }),
+    part("BSM.SOCKETS", "Foot-restraint sockets", "Work-site restraint points.", { shape: cyl(0.06, 0.12), instances: [[-1.5, 3.35, -0.6], [1.5, 3.35, -0.6]], mat: "safety-red" }),
+    part("BSM.TASKPANEL", "EVA task panel", "Representative connectors and fasteners for task practice.", { shape: box(1.0, 0.7, 0.08), at: [0.8, 2.4, 1.5], rot: [0, 0, 0], mat: "dark-anodised", explode: [0, 0, 1.2] }),
+    part("BSM.CRADLES", "Floor cradles", "Hold the module on the pool floor.", { shape: box(0.4, 0.6, 2.8), instances: [[-2, 0.3, 0], [2, 0.3, 0]], mat: "mild-steel" }),
+    part("BSM.ANCHORS", "Floor anchors", "React the net weight in water.", { shape: cyl(0.06, 0.25), instances: [[-2, 0.05, 1.2], [-2, 0.05, -1.2], [2, 0.05, 1.2], [2, 0.05, -1.2]], mat: "brushed-steel", model: "M-NBS-BUOY" }),
+    part("BSM.LIFT", "Lifting eyes", "Crane interface for installation (CRF-09).", { shape: torus(0.12, 0.03), instances: [[-2, 3.4, 0], [2, 3.4, 0]], mat: "safety-yellow" }),
+  ], { fidelity: "Representative", source: "assumption", dims: "3:4 scale" }),
+};
+
+// ── AIM-08 Neutral Buoyancy Simulator — 10 × 10 × 5 m ──
+const NBS_H = 5.4;
+const nbsPosts: V3[] = [];
+for (const s of [-5.15, 5.15]) for (let k = -5; k <= 5; k += 2.5) nbsPosts.push([s, NBS_H / 2, k], [k, NBS_H / 2, s]);
+export const NBS: Assembly = {
+  id: "neutral-buoyancy-simulator",
+  system: "neutral-buoyancy-simulator",
+  name: "Neutral Buoyancy Simulator (NBL/NBS) — 10 × 10 × 5 m",
+  view: { target: [0, 2.5, 0], distance: 22, az: 35, el: 26 },
+  notes: ["10 × 10 × 5 m depth from AIM-08; modular above-floor tank (representative, a pit is equally valid).", "Water at 5.0 m depth: 500 m³. The diagram referenced by the EoI is not included (RFP-AIM-03)."],
+  root: group("NBS", "Neutral Buoyancy Simulator (NBL/NBS)", "Aquatic simulator for EVA rehearsal around the static BAS module.", [
+    group("NBS.TANK", "Modular tank", "Holds 500 m³ of water.", [
+      part("NBS.WALLS", "Wall panels", "Modular steel panels with internal liner.", { shape: box(10.6, NBS_H, 0.3), instances: [[0, NBS_H / 2, -5.15], [0, NBS_H / 2, 5.15]], mat: "cladding", dims: "10 m × 10 m internal", fidelity: "EoI envelope", source: "eoi" }),
+      part("NBS.WALLS2", "Wall panels (sides)", "Modular steel panels with internal liner.", { shape: box(0.3, NBS_H, 10.0), instances: [[-5.15, NBS_H / 2, 0], [5.15, NBS_H / 2, 0]], mat: "cladding" }),
+      part("NBS.POSTS", "Wall posts", "Carry hydrostatic load to the floor.", { shape: box(0.25, NBS_H, 0.25), instances: nbsPosts, mat: "mild-steel" }),
+      part("NBS.WINDOWS", "Viewing windows", "Underwater observation from outside the tank.", { shape: box(1.6, 1.2, 0.08), instances: [[-2.5, 2.2, 5.32], [2.5, 2.2, 5.32]], mat: "glass", explode: [0, 0, 0.8] }),
+      part("NBS.FLOOR", "Tank floor", "Bears ≈ 500 t of water on the CRF floor.", { shape: box(10.6, 0.2, 10.6), at: [0, 0.1, 0], mat: "cladding", interfaces: [{ kind: "Mechanical", direction: "out", to: "closed-roof-facility" }] }),
+    ], { fidelity: "EoI envelope", source: "eoi" }),
+    part("NBS.WATER", "Water volume", "500 m³ fresh water at 5 m depth.", { shape: box(10, 5, 10), at: [0, 2.7, 0], mat: "water", dims: "10 × 10 × 5 m = 500 m³", fidelity: "EoI envelope", source: "eoi", model: "M-NBS-BUOY", sensors: ["Level", "Temperature", "Turbidity (planned)"] }),
+    group("NBS.SERVICES", "Water services", "Dedicated supply, filtration, circulation and drainage (EoI).", [
+      part("NBS.INLETS", "Return inlets", "Filtered water returns to the pool.", { shape: cyl(0.08, 0.3), instances: [[-4.95, 4.2, -3], [-4.95, 4.2, 0], [-4.95, 4.2, 3]], rot: ALONG_X, mat: "brushed-steel", interfaces: [{ kind: "Fluid", direction: "in", to: "pump-room" }] }),
+      part("NBS.DRAIN", "Floor drain sump", "Suction to the circulation pumps and full drainage.", { shape: box(0.8, 0.2, 0.8), at: [3.5, 0.25, 3.5], mat: "brushed-steel", interfaces: [{ kind: "Fluid", direction: "out", to: "pump-room" }] }),
+      part("NBS.SKIMMER", "Skimmers", "Surface water to the filters.", { shape: box(0.5, 0.3, 0.2), instances: [[4.8, 4.9, -2], [4.8, 4.9, 2]], mat: "plastic-grey" }),
+      part("NBS.LEVEL", "Level sensor stilling tube", "Water-level measurement.", { shape: cyl(0.05, 5), at: [4.7, 2.7, 4.7], mat: "plastic-grey", sensors: ["Water level"], model: "M-PUMP-OP" }),
+      part("NBS.PIPES", "Supply and return lines", "Connect the pool to the Pump Room.", { shape: pipe([[-5.3, 4.2, 0], [-6.5, 4.2, 0], [-6.5, 0.3, 0], [-6.5, 0.3, 8]], 0.1), mat: "plastic-grey" }),
+    ], { source: "representative", explode: [0, 0, 0] }),
+    group("NBS.ACCESS", "Access and safety", "Deck, ladder and lighting.", [
+      part("NBS.DECK", "Perimeter deck", "Walkway for divers and operators.", { shape: box(12, 0.1, 1.2), instances: [[0, NBS_H, -5.9], [0, NBS_H, 5.9]], mat: "mild-steel" }),
+      part("NBS.LADDER", "Pool ladder", "Entry and exit.", { shape: box(0.6, 5.4, 0.1), at: [0, 2.7, -4.95], mat: "brushed-steel" }),
+      part("NBS.RAILS", "Guardrails", "Fall protection at the deck edge.", { shape: box(12, 1.0, 0.05), instances: [[0, NBS_H + 0.55, -6.5], [0, NBS_H + 0.55, 6.5]], mat: "safety-yellow" }),
+      part("NBS.LIGHTS", "Underwater lights", "Visibility for EVA tasks and cameras.", { shape: cyl(0.15, 0.08), instances: [[-4.95, 1.5, -2.5], [-4.95, 1.5, 2.5], [4.95, 1.5, -2.5], [4.95, 1.5, 2.5]], rot: ALONG_X, mat: "led" }),
+      part("NBS.CAMERAS", "Underwater cameras", "Observation for the MCC (SsET 12).", { shape: box(0.15, 0.15, 0.2), instances: [[-4.9, 3, -4.9], [4.9, 3, 4.9]], mat: "plastic-dark", interfaces: [{ kind: "Data", direction: "out", to: "camera-system" }] }),
+    ]),
+    group("NBS.STATIC", "Submerged static BAS module (AIM-09)", "See AIM-09 for its assembly.", STATIC.root.children ?? [], { at: [0, 0.2, 0], source: "eoi", explode: [0, 3, 0] }),
+  ], { fidelity: "EoI envelope", source: "eoi", model: "M-NBS-BUOY" }),
+};
+
+// ── AIM-10 Supporting Structural Truss System — mild steel ──
+const SSTS_L = 24;
+const colXs = row([-SSTS_L / 2 + 0.6, 0, 0], [SSTS_L / 2 - 0.6, 0, 0], 7).map((p) => p[0]);
+const TOP = 1.0; // top of bearers below the module saddles (module axis at 3.2 m, radius 2 → 1.2 m; bearer top 1.0 m + saddle 0.2 m)
+export const SSTS: Assembly = {
+  id: "supporting-structural-truss-system",
+  system: "supporting-structural-truss-system",
+  name: "Supporting Structural Truss System (SSTS) — mild-steel frame",
+  view: { target: [0, 1.0, 0], distance: 22, az: 30, el: 28 },
+  notes: ["Mild-steel frame from AIM-10; members, spacing and sections are representative (RFP-AIM-06)."],
+  root: group("SSTS", "Supporting Structural Truss System (SSTS)", "Carries the BAS modules at working height; bolted for reconfiguration (CRF-10).", [
+    part("SSTS.COLUMNS", "Columns", "Carry module loads to the floor.", { shape: box(0.25, TOP, 0.25), instances: colXs.flatMap((x) => [[x, TOP / 2, -1.6] as V3, [x, TOP / 2, 1.6] as V3]), mat: "mild-steel", material: "Mild steel (EoI); section representative", source: "eoi", failures: ["Base-plate anchor loosening"], maintenance: "Torque-check anchors between campaigns." }),
+    part("SSTS.BEARERS", "Longitudinal bearers", "Span between columns; modelled in M-SSTS-BEAM.", { shape: box(SSTS_L, 0.4, 0.2), instances: [[0, TOP - 0.2, -1.6], [0, TOP - 0.2, 1.6]], mat: "mild-steel", model: "M-SSTS-BEAM", dims: "Representative 0.4 m deep I-section (I = 2.04 × 10⁻⁴ m⁴)", source: "assumption" }),
+    part("SSTS.CROSS", "Cross beams", "Tie the two bearer lines.", { shape: box(0.2, 0.3, 3.4), instances: colXs.map((x) => [x, TOP - 0.15, 0] as V3), mat: "mild-steel" }),
+    part("SSTS.BRACING", "Diagonal bracing", "Longitudinal stability.", { shape: box(3.9, 0.08, 0.08), instances: colXs.slice(0, -1).flatMap((x) => [[x + 1.9, TOP / 2, -1.6] as V3, [x + 1.9, TOP / 2, 1.6] as V3]), rot: [0, 0, 0.22], mat: "mild-steel" }),
+    part("SSTS.SADDLES", "Module saddles", "Curved cradles that receive the module saddle pads.", { shape: box(0.5, 0.2, 3.0), instances: [[-12 + 5.9, TOP + 0.1, 0], [-12 + 10.8, TOP + 0.1, 0], [-12 + 17.2, TOP + 0.1, 0], [-12 + 21.8, TOP + 0.1, 0]], mat: "safety-yellow", interfaces: [{ kind: "Mechanical", direction: "in", to: "bas-lab-module" }, { kind: "Mechanical", direction: "in", to: "bas-utility-module" }] }),
+    part("SSTS.BASEPLATES", "Base plates", "Spread column loads into the floor.", { shape: box(0.5, 0.03, 0.5), instances: colXs.flatMap((x) => [[x, 0.015, -1.6] as V3, [x, 0.015, 1.6] as V3]), mat: "mild-steel" }),
+    part("SSTS.BOLTS", "Anchor bolts", "Fix base plates to the floor; removable for relocation.", { shape: cyl(0.02, 0.08), instances: colXs.flatMap((x) => [[x - 0.18, 0.06, -1.78] as V3, [x + 0.18, 0.06, -1.42] as V3, [x - 0.18, 0.06, 1.42] as V3, [x + 0.18, 0.06, 1.78] as V3]), mat: "brushed-steel" }),
+  ], { fidelity: "Representative", source: "eoi", model: "M-SSTS-BEAM" }),
+};
+
+export const AIM_ASSEMBLIES: Assembly[] = [CM, SM, BAM, BLM, BUM, BCM, BNM, NBS, STATIC, SSTS];

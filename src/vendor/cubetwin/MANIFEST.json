@@ -1,10 +1,10 @@
 {
  "snapshotOf": "CARSOFTWARESYSTEMS/CubeSatDigitalTwin",
- "baseCommit": "2d124ca16740aec8f6e6b9916940ec72e5323008",
- "workingTree": "dirty",
- "changedPaths": 18,
- "description": "Snapshot of the base commit plus uncommitted changes. Not a published Git revision.",
- "treeDigestSha256": "d4fe6f26eb42ed4f9f52e396d69b13dab49447fcd3883df654ed291523fe192f",
+ "baseCommit": "61312bdad892a6e123c45c97b2d4b84ee04a217d",
+ "workingTree": "clean",
+ "changedPaths": 0,
+ "description": "Clean checkout of the base commit.",
+ "treeDigestSha256": "11ba8543ffe21522c18001558882002879d99f03de1d02c877b6f8b117c08713",
  "modelVersions": {
   "attitude.md": "1.0.0",
   "battery.md": "1.0.0",
@@ -54,7 +54,7 @@
   },
   {
    "path": "src/vendor/cubetwin/THIRD_PARTY_NOTICES.md",
-   "sha256": "772d5a7ce19a64fe21502ddbe4c2299820b19fe486c648f1d597925a7373697e"
+   "sha256": "eff6b5522ce38a034e046c19d32e6739130028628c25dd6e74ebc267ea48d355"
   },
   {
    "path": "src/vendor/cubetwin/packages/core/src/battery.ts",
@@ -146,11 +146,11 @@
   },
   {
    "path": "src/vendor/cubetwin/packages/experience/src/experience.css",
-   "sha256": "a9153390d124595f1b257b743f8c72a9ae5c324e34b6a69dfa7521a399c5e634"
+   "sha256": "fdbe7db90301150c01d2a801340a2eb62cbd6a40b85f39edc852db978cd417cd"
   },
   {
    "path": "src/vendor/cubetwin/packages/experience/src/flagship/Flagship.tsx",
-   "sha256": "aa06329de9f7c8d027c32e38d3219344c38358eb282d22072d05d2e75eea949b"
+   "sha256": "6bd6bb6ed9552c8f68393ca4cc436193e9aa671755efa554f67aa8531969388a"
   },
   {
    "path": "src/vendor/cubetwin/packages/experience/src/flagship/config.ts",
@@ -166,7 +166,7 @@
   },
   {
    "path": "src/vendor/cubetwin/packages/experience/src/keynote/Keynote.tsx",
-   "sha256": "0cbf1480e4861a21aa5fee00f2fd6ac36405dfd440199b73fef83f0ba20ec6a0"
+   "sha256": "750536edd142e6dbd096cba29cb6d8c146aa1c7efa166e74b7e94ecfa228df05"
   },
   {
    "path": "src/vendor/cubetwin/packages/experience/src/keynote/StageOrFallback.tsx",
@@ -194,7 +194,7 @@
   },
   {
    "path": "src/vendor/cubetwin/packages/experience/src/lesson/OrientationLesson.tsx",
-   "sha256": "78ac379d019969e9fcd540d3c471fead1a4377d0a0f5194a6946b0566d684377"
+   "sha256": "48c794079914f4dc01d2b91579119f970d96e8c509368d24a22ae9066734cc0e"
   },
   {
    "path": "src/vendor/cubetwin/packages/experience/src/simulation.worker.ts",
@@ -230,7 +230,7 @@
   },
   {
    "path": "src/vendor/cubetwin/packages/three/src/SpacecraftStage.tsx",
-   "sha256": "66985f8625d020284262d590e8f4c657b0f98373c59cdf7a6568cf9687dd16d8"
+   "sha256": "a6327f4eb8f94845cc0b6609a731e1e7cb1d8fa7b10820700396d1c1013b191b"
   },
   {
    "path": "src/vendor/cubetwin/packages/three/src/frames.ts",
