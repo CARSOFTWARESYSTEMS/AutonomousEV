@@ -1,0 +1,332 @@
+{
+ "snapshotOf": "CARSOFTWARESYSTEMS/CubeSatDigitalTwin",
+ "baseCommit": "2d124ca16740aec8f6e6b9916940ec72e5323008",
+ "workingTree": "dirty",
+ "changedPaths": 18,
+ "description": "Snapshot of the base commit plus uncommitted changes. Not a published Git revision.",
+ "treeDigestSha256": "d4fe6f26eb42ed4f9f52e396d69b13dab49447fcd3883df654ed291523fe192f",
+ "modelVersions": {
+  "attitude.md": "1.0.0",
+  "battery.md": "1.0.0",
+  "eclipse.md": "1.0.0",
+  "eps.md": "1.0.0",
+  "orbit.md": "1.0.0",
+  "runtime.md": "1.0.0",
+  "solar.md": "1.0.0",
+  "sun.md": "1.0.0",
+  "thermal.md": "1.0.0"
+ },
+ "parameterVersion": "0.3.0",
+ "lockfiles": {
+  "package-lock.json": "21263f57d65d45c31dc74a63a9e6342edefd359e096ea06712ba8d50891525ec",
+  "python/uv.lock": "fbbbc116ecc5f25ac661d1a6771d7cdefd5ea3c8e820f3a6ea6bff0fcb908546"
+ },
+ "assets": [
+  {
+   "path": "public/cubetwin/earth/earth-day-4k.jpg",
+   "source": "NASA Visible Earth Blue Marble (via AutonomousEV public/space/satellite-explorer)",
+   "licence": "NASA imagery, generally not subject to US copyright; provenance to confirm"
+  },
+  {
+   "path": "public/cubetwin/earth/earth-night-2k.jpg",
+   "source": "NASA imagery (via AutonomousEV)",
+   "licence": "as above"
+  },
+  {
+   "path": "public/cubetwin/earth/earth-clouds-2k.jpg",
+   "source": "NASA imagery (via AutonomousEV)",
+   "licence": "as above"
+  }
+ ],
+ "generated": {
+  "by": "scripts/sync-to-autonomousev.mjs",
+  "node": "v22.22.2",
+  "note": "No timestamp: identical inputs give an identical snapshot."
+ },
+ "files": [
+  {
+   "path": "src/vendor/cubetwin/LICENSE",
+   "sha256": "df534e802b3820e8d2ed3afa02b223c73d529b5f596147921573e8e6a8436491"
+  },
+  {
+   "path": "src/vendor/cubetwin/README.md",
+   "sha256": "51e60965cd1e4928a04cdae4d45f87df3145c4fc72edf7a7e08009306da310d0"
+  },
+  {
+   "path": "src/vendor/cubetwin/THIRD_PARTY_NOTICES.md",
+   "sha256": "772d5a7ce19a64fe21502ddbe4c2299820b19fe486c648f1d597925a7373697e"
+  },
+  {
+   "path": "src/vendor/cubetwin/packages/core/src/battery.ts",
+   "sha256": "3a1c727c61fddf444268a42536e330f510d36e73adc425850d3ddabb9125cb72"
+  },
+  {
+   "path": "src/vendor/cubetwin/packages/core/src/components.ts",
+   "sha256": "633e339234b0cc236b988f9eb8adfecc1375ea39a37bfa8b4c7868b7f456cced"
+  },
+  {
+   "path": "src/vendor/cubetwin/packages/core/src/constants.ts",
+   "sha256": "36b183362478682712678c844c4201230705b797c4461bf0a7e550032c0a207b"
+  },
+  {
+   "path": "src/vendor/cubetwin/packages/core/src/eclipse.ts",
+   "sha256": "699b361bf7a6dea029eb24b8eb4326a371b8222608de17c9d270e972ca12238d"
+  },
+  {
+   "path": "src/vendor/cubetwin/packages/core/src/estimation.ts",
+   "sha256": "195e16a2805d3f42682dd8773da59d04aefa7df41ec2a93738bdd614cbf839b6"
+  },
+  {
+   "path": "src/vendor/cubetwin/packages/core/src/geometry.ts",
+   "sha256": "09b01661d72ce055f59e626b346b17b0caa4c5fee58abffd1b0da56ba616545f"
+  },
+  {
+   "path": "src/vendor/cubetwin/packages/core/src/index.ts",
+   "sha256": "943c9e00d0ba6f64f82cd8ae547edb551afcfdf10d17038499cc12f1c93b8910"
+  },
+  {
+   "path": "src/vendor/cubetwin/packages/core/src/mission.ts",
+   "sha256": "01810e64909f08565bd7ec5b794b42a30431a1443b17233cab03d9cb8a0d3eac"
+  },
+  {
+   "path": "src/vendor/cubetwin/packages/core/src/orbit.ts",
+   "sha256": "db14918dd95161ad7f05871c7c693c70c9b25902aa6777fefcdb16df885fdd37"
+  },
+  {
+   "path": "src/vendor/cubetwin/packages/core/src/prng.ts",
+   "sha256": "20e42b7e002ee3e8f55238d4cf8aea2986ddc0ac65e717629f69889f2a19f8e4"
+  },
+  {
+   "path": "src/vendor/cubetwin/packages/core/src/reference.ts",
+   "sha256": "e78a97ae4334fe5b576cdd2362b348227abf569bcdfdbbd8957695b3f52fe794"
+  },
+  {
+   "path": "src/vendor/cubetwin/packages/core/src/registry.ts",
+   "sha256": "6fe6c7d21ef6d88ce65ca2cc901b2792372bca8af43c835e05d4aec3786109a5"
+  },
+  {
+   "path": "src/vendor/cubetwin/packages/core/src/simulate.ts",
+   "sha256": "38e585c604ee0aa696dc951a57b5144f632181f06175fb43b1232ea040171bcf"
+  },
+  {
+   "path": "src/vendor/cubetwin/packages/core/src/solar.ts",
+   "sha256": "dd340c0153cfd666e8ea1aa05f6be1809c90f79d2ecff3ec889b933fc036a95c"
+  },
+  {
+   "path": "src/vendor/cubetwin/packages/core/src/spacecraft.ts",
+   "sha256": "5a9437c3ed2d856da5112b804ea570fa0515db3d86170de709b49c24e6748fe8"
+  },
+  {
+   "path": "src/vendor/cubetwin/packages/core/src/sun.ts",
+   "sha256": "80db3a6e39e0e517045ad95591667b77b68236d1b236c85f64901821da260653"
+  },
+  {
+   "path": "src/vendor/cubetwin/packages/core/src/synthetic.ts",
+   "sha256": "4cbff34be59278879cdac7a196e95fb27d6274f2b9125629acfd66dc45df8715"
+  },
+  {
+   "path": "src/vendor/cubetwin/packages/core/src/thermal.ts",
+   "sha256": "bf3ef7a942092130d624a7d353842833e3d5d0a6ad2b10e648719ff3a00712d3"
+  },
+  {
+   "path": "src/vendor/cubetwin/packages/core/src/trajectory.ts",
+   "sha256": "6827c18a668c4af6c61b6921282eff346f85079e177ee7e67d4bbcc7e1904ed2"
+  },
+  {
+   "path": "src/vendor/cubetwin/packages/core/src/vec.ts",
+   "sha256": "c229695b6dd0bddd6c9478fb2ce61bf475191dbc34c5b15cc0dcc411c9a20be8"
+  },
+  {
+   "path": "src/vendor/cubetwin/packages/experience/src/curriculum.ts",
+   "sha256": "8a2bf53bf2e76fd83f37a600b538e58d229c4d359fffdd282a164bf2fbb5c58a"
+  },
+  {
+   "path": "src/vendor/cubetwin/packages/experience/src/decimate.ts",
+   "sha256": "d9c91a9d7104520a8b841c8e260fec571cea313d0b45cd70026e69d43111360e"
+  },
+  {
+   "path": "src/vendor/cubetwin/packages/experience/src/experience.css",
+   "sha256": "a9153390d124595f1b257b743f8c72a9ae5c324e34b6a69dfa7521a399c5e634"
+  },
+  {
+   "path": "src/vendor/cubetwin/packages/experience/src/flagship/Flagship.tsx",
+   "sha256": "aa06329de9f7c8d027c32e38d3219344c38358eb282d22072d05d2e75eea949b"
+  },
+  {
+   "path": "src/vendor/cubetwin/packages/experience/src/flagship/config.ts",
+   "sha256": "575fed9f24acb19d069046a583088995cd054edb58d0ed7f72127048602a3ecd"
+  },
+  {
+   "path": "src/vendor/cubetwin/packages/experience/src/generated/excerpts.json",
+   "sha256": "867cb1e5c0e009ce75eccb4e6b3c840ca5adfcb0847c85c90eafff9e522c2df9"
+  },
+  {
+   "path": "src/vendor/cubetwin/packages/experience/src/index.ts",
+   "sha256": "db5ca34870f5402eab2ccc8632fb158925f3445c3442db4aeb42053af3fa6d83"
+  },
+  {
+   "path": "src/vendor/cubetwin/packages/experience/src/keynote/Keynote.tsx",
+   "sha256": "0cbf1480e4861a21aa5fee00f2fd6ac36405dfd440199b73fef83f0ba20ec6a0"
+  },
+  {
+   "path": "src/vendor/cubetwin/packages/experience/src/keynote/StageOrFallback.tsx",
+   "sha256": "63f447c6a8256c2fc68641645854f446d5777f6666670fd88ef323e4f2cfa6ad"
+  },
+  {
+   "path": "src/vendor/cubetwin/packages/experience/src/keynote/content.ts",
+   "sha256": "1e773fcd69c09d86631848739d5dfaaee6868c45873510c8bed504d65532f09f"
+  },
+  {
+   "path": "src/vendor/cubetwin/packages/experience/src/keynote/slides-a.tsx",
+   "sha256": "4de07e855f4890de260290d57309f1f9d3b4cee092b6af84bcd142b5cbc60e20"
+  },
+  {
+   "path": "src/vendor/cubetwin/packages/experience/src/keynote/slides-b.tsx",
+   "sha256": "bddbc8a5a429227e2424bb98ebea4f900f5a547eb914384d3bacb1f1f305054d"
+  },
+  {
+   "path": "src/vendor/cubetwin/packages/experience/src/keynote/types.ts",
+   "sha256": "d99a43d978ed37925640bbb4b8ec4fb8405ee3754fb67e8945da8cc4e5482b06"
+  },
+  {
+   "path": "src/vendor/cubetwin/packages/experience/src/lesson/CurriculumMap.tsx",
+   "sha256": "d966388cfb5b2bc95c2397681af69af24ccea8e9128e617de01cda0b781daaeb"
+  },
+  {
+   "path": "src/vendor/cubetwin/packages/experience/src/lesson/OrientationLesson.tsx",
+   "sha256": "78ac379d019969e9fcd540d3c471fead1a4377d0a0f5194a6946b0566d684377"
+  },
+  {
+   "path": "src/vendor/cubetwin/packages/experience/src/simulation.worker.ts",
+   "sha256": "d8bcab76f08ecba9786c2ae05a7bb06e931ed61f4b2c233d39070e3142bf0462"
+  },
+  {
+   "path": "src/vendor/cubetwin/packages/experience/src/ui/capabilities.ts",
+   "sha256": "6c3ef737e289d2d48c3286a337c0a85c00b3b7247567266671e3553c40c5d793"
+  },
+  {
+   "path": "src/vendor/cubetwin/packages/experience/src/ui/primitives.tsx",
+   "sha256": "766e6b03266013172d90b464d86af9cddf7db0b6942aee3d4ff34be74aa78fb1"
+  },
+  {
+   "path": "src/vendor/cubetwin/packages/experience/src/useSimulation.ts",
+   "sha256": "eff953e09d752036554d67cb5ddfdd1033a18916816fed23fc0bc052705edd55"
+  },
+  {
+   "path": "src/vendor/cubetwin/packages/three/src/CubeSat.tsx",
+   "sha256": "0873811ee50bd3523465bca0ba25663c366576692f7fecbd68c248d438364e05"
+  },
+  {
+   "path": "src/vendor/cubetwin/packages/three/src/Earth.tsx",
+   "sha256": "77a799e05bbadae132942ff12bf24f44edb6dc44dd52a86005c0b9bf95c298db"
+  },
+  {
+   "path": "src/vendor/cubetwin/packages/three/src/OrbitStage.tsx",
+   "sha256": "a53d2fc2ff14ad9b113f3da4fd8410b2eb263ae53aac06f3e2ff93a906749387"
+  },
+  {
+   "path": "src/vendor/cubetwin/packages/three/src/Space.tsx",
+   "sha256": "3da1a54754cd3fdfaf2f816b5d80b0669ce7b6b70f0f91bcd641e5e749f6d59d"
+  },
+  {
+   "path": "src/vendor/cubetwin/packages/three/src/SpacecraftStage.tsx",
+   "sha256": "66985f8625d020284262d590e8f4c657b0f98373c59cdf7a6568cf9687dd16d8"
+  },
+  {
+   "path": "src/vendor/cubetwin/packages/three/src/frames.ts",
+   "sha256": "024ee42f2da339a164b579cd417ef174b42b221acd7f20b544af21095ca2d11b"
+  },
+  {
+   "path": "src/vendor/cubetwin/packages/three/src/index.ts",
+   "sha256": "5b8619ca0a8cdf6482d5993b1d80ee755872e3bc34b00333ef85bc1802c2a358"
+  },
+  {
+   "path": "src/vendor/cubetwin/packages/three/src/materials.ts",
+   "sha256": "7c28e3d58b3ab6fc751f21d023399dfd675d5a4237b7d82a6671c1b042ed23f2"
+  },
+  {
+   "path": "src/vendor/cubetwin/packages/three/src/mutate.ts",
+   "sha256": "97c6aeee446e7a312160b89fa2b1b053c5baa084f3faecb085b2932a9c8cd9df"
+  },
+  {
+   "path": "src/vendor/cubetwin/packages/three/src/thermal.ts",
+   "sha256": "aaf4143ed8102ee5e8c348433e4f17849f1bfc3803797f9273f8f22f500782f2"
+  },
+  {
+   "path": "src/vendor/cubetwin/spec/fixtures/eclipse.json",
+   "sha256": "a8fbe9f1d934eb45c79d7bda30d5d46eb2b5dff0eefc6eaaeb58a24b577761bf"
+  },
+  {
+   "path": "src/vendor/cubetwin/spec/fixtures/orbit.json",
+   "sha256": "1d4d2d77992d53b2a3ef14805301582b3950dc1827bd03d64d96b55aee68683a"
+  },
+  {
+   "path": "src/vendor/cubetwin/spec/fixtures/solar.json",
+   "sha256": "56310698a6989d5efc8e25285ec2c2b4935444515bf2e1bd0c18a2421d159e7a"
+  },
+  {
+   "path": "src/vendor/cubetwin/spec/models/README.md",
+   "sha256": "656e21928deba84f31101ea5141e78f45d9b6291956b851be6c85f7d0a2add06"
+  },
+  {
+   "path": "src/vendor/cubetwin/spec/models/attitude.md",
+   "sha256": "c1ddfe1ff54d24cb68d4c15824cc34ccf0afe96acdf58b167b8ecfddc6c1e812"
+  },
+  {
+   "path": "src/vendor/cubetwin/spec/models/battery.md",
+   "sha256": "6ea709d37365bbe9585b7a6645f60c0abc4defb4f1bdb3115c3f3a29920eced0"
+  },
+  {
+   "path": "src/vendor/cubetwin/spec/models/eclipse.md",
+   "sha256": "dee43100782f93017a7fc1fa52b99e7252f35b2a989cf005b6c0ada403e25af0"
+  },
+  {
+   "path": "src/vendor/cubetwin/spec/models/eps.md",
+   "sha256": "4315be205dbe99f585f884cfe248d3a716371aedb4fc94af151666a3a59a2f4b"
+  },
+  {
+   "path": "src/vendor/cubetwin/spec/models/orbit.md",
+   "sha256": "5d00dd72247824adc48e05f295d0477d1c7c48caf9e2e3c6d87ba2337d388fc2"
+  },
+  {
+   "path": "src/vendor/cubetwin/spec/models/runtime.md",
+   "sha256": "edbfc2b012f991fc380297a8e2fa41c7db09756f9775e78e98e518fd1ce4302e"
+  },
+  {
+   "path": "src/vendor/cubetwin/spec/models/solar.md",
+   "sha256": "17fe6ffa3e82b91f4f97c64ec7e924accdaafcd8bdafde37c991a41630528876"
+  },
+  {
+   "path": "src/vendor/cubetwin/spec/models/sun.md",
+   "sha256": "12b4200490116a769deaf21d48ec18af10906713f16a034fb2877ee44b094f76"
+  },
+  {
+   "path": "src/vendor/cubetwin/spec/models/thermal.md",
+   "sha256": "c8f74e3499d94b1a6e649caf1e2a26fad3cefdb5115076f533e3ed873ad3fc96"
+  },
+  {
+   "path": "src/vendor/cubetwin/spec/parameters/reference-3u.json",
+   "sha256": "d6d5699d94e075bab7dac99a107f3502d5446b297e363104ba04c33e71509771"
+  },
+  {
+   "path": "src/vendor/cubetwin/spec/parameters/reference-3u.scenarios.json",
+   "sha256": "5f6b339a4e712d95ddb30722cd1f6d34e6b8a8008aeae2ec1a18f8f9a97d9214"
+  },
+  {
+   "path": "src/vendor/cubetwin/spec/parameters/reference-3u.schema.json",
+   "sha256": "9b22643f8e38c13ad0338dfc82a4c75828a1078f3c76ed6e4870fbda79449adb"
+  },
+  {
+   "path": "public/cubetwin/earth/earth-clouds-2k.jpg",
+   "sha256": "970d80d746cb5692f141c98411377b11337df53595580be8bad166d40ef17a80"
+  },
+  {
+   "path": "public/cubetwin/earth/earth-day-4k.jpg",
+   "sha256": "ce6d39f36c61057b0febc1d1ca7883a12e0236bc62de1e60f570c96a02b16fac"
+  },
+  {
+   "path": "public/cubetwin/earth/earth-night-2k.jpg",
+   "sha256": "12288484b12844ebe5841031f4c02a630c64ed9209540b6914026e0cf2235caa"
+  }
+ ]
+}

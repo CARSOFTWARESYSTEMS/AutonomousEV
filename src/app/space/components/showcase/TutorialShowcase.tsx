@@ -32,6 +32,8 @@ interface Item {
   /** The complete original description, behind "About this tutorial". */
   description: string[];
   cta: { label: string; href: string; track?: Record<string, string> };
+  /** Further actions under the primary one (the CubeTwin row: Keynote). */
+  secondary?: { label: string; href: string; external?: boolean; track?: Record<string, string> }[];
   note: React.ReactNode;
   visual: { topic: ShowcaseTopic; name: string; label: string; caption: string; poster: React.ReactNode; animated?: boolean } | "apex";
   flagship?: boolean;
@@ -103,6 +105,7 @@ const ITEMS: Item[] = [
     lead: "Sunlight in, loads out: a CubeSat's energy balance, simulated.",
     description: ["Model orbit sunlight, solar generation, battery state of charge, mission loads, faults and safe-mode decisions through an interactive beginner-friendly laboratory."],
     cta: { label: "Explore CubeTwin", href: "/space/cubesat" },
+    secondary: [{ label: "Keynote", href: "/space/cubesat/keynote", track: project("cubetwin_keynote") }],
     note: "Educational R&D prototype · Simulated data · Not flight software.",
     visual: {
       topic: "eps",
@@ -270,6 +273,22 @@ export default function TutorialShowcase() {
                   <Link href={item.cta.href} className={styles.cta} {...item.cta.track}>
                     {item.cta.label} {item.cta.href.startsWith("http") ? <ArrowUpRight size={18} aria-hidden /> : <ArrowRight size={18} aria-hidden />}
                   </Link>
+                  {item.secondary && (
+                    <div className={styles.ctaRow}>
+                      {item.secondary.map((a) =>
+                        a.external ? (
+                          <a key={a.href} href={a.href} className={styles.ctaSecondary} target="_blank" rel="noopener noreferrer" {...a.track}>
+                            {a.label} <ArrowUpRight size={16} aria-hidden="true" />
+                            <span className={styles.srOnly}> (opens in a new tab)</span>
+                          </a>
+                        ) : (
+                          <Link key={a.href} href={a.href} className={styles.ctaSecondary} {...a.track}>
+                            {a.label} <ArrowRight size={16} aria-hidden="true" />
+                          </Link>
+                        ),
+                      )}
+                    </div>
+                  )}
                   <p className={styles.note}>{item.note}</p>
                 </div>
               </div>

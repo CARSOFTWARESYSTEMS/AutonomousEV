@@ -105,6 +105,26 @@ export const premiumAuthRoutes: readonly PremiumAuthRoute[] = [
     category: "space",
     label: "CubeSat / CubeTwin",
   },
+  // CubeTwin Keynote and tutorial: public by the product owner's decision (D2, 4 Dec 2026).
+  // /space/cubesat itself keeps its rule above.
+  {
+    path: "/space/cubesat/keynote",
+    access: "public",
+    category: "space",
+    label: "CubeTwin Keynote",
+  },
+  {
+    path: "/space/cubesat/tutorial",
+    access: "public",
+    category: "space",
+    label: "CubeTwin Tutorial",
+  },
+  {
+    path: "/space/cubesat/tutorial/orientation-energy-autonomy",
+    access: "public",
+    category: "space",
+    label: "CubeTwin Lesson: Orientation and Energy Autonomy",
+  },
   {
     path: "/space/space-station",
     access: "required-login",

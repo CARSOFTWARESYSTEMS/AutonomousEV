@@ -20,7 +20,10 @@
       }
     ],
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      "@cubetwin/core": ["./src/vendor/cubetwin/packages/core/src/index.ts"],
+      "@cubetwin/three": ["./src/vendor/cubetwin/packages/three/src/index.ts"],
+      "@cubetwin/experience": ["./src/vendor/cubetwin/packages/experience/src/index.ts"]
     }
   },
   "include": [
