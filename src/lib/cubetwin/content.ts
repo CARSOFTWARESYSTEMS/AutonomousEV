@@ -11,7 +11,7 @@ export const SCIENCE = [
     title: "Continuously falling around Earth.",
     tag: "02 / ORBIT & ECLIPSE",
     formula: "T = 2π √((Rᴇ + h)³ / μ)",
-    text: "Altitude changes orbital period. With a mean Earth radius of 6,371 km, a circular orbit at 500 km takes about 94.5 minutes. Earth blocks direct sunlight during eclipse. This model starts each orbit in sunlight and uses a configurable eclipse at its end; real shadows depend on geometry and season.",
+    text: "Altitude changes orbital period. With a spherical Earth of radius 6,378.137 km (the WGS-84 equatorial radius), a circular orbit at 500 km takes about 94.6 minutes. Earth blocks direct sunlight during eclipse. This model starts each orbit in sunlight and uses a configurable eclipse at its end; real shadows depend on geometry and season.",
     exercise:
       "Predict the effect of moving from 400 to 600 km. Run both cases and compare periods.",
   },

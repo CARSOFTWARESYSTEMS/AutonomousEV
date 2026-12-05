@@ -7,6 +7,8 @@ import SpacePage from "./page";
 
 vi.mock("next/navigation", () => ({
   usePathname: () => "/space",
+  // AntarikshHero (human-spaceflight section) navigates to the lab with router.push.
+  useRouter: () => ({ push: vi.fn(), replace: vi.fn(), prefetch: vi.fn(), back: vi.fn(), forward: vi.fn(), refresh: vi.fn() }),
 }));
 
 vi.mock("next/font/google", () => ({

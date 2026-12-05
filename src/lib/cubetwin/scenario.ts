@@ -1,4 +1,8 @@
 export const SCHEMA_VERSION = "1.0" as const;
+/** Spherical Earth radius (km): the WGS-84 equatorial radius, as in the CubeTwin engine (decision D4/D21). */
+export const EARTH_RADIUS_KM = 6378.137;
+/** Earth gravitational parameter (km³/s²). */
+export const MU_EARTH_KM3_S2 = 398600.4418;
 export const FAULT_TYPES = [
   "solar-degradation",
   "panel-loss",
@@ -354,7 +358,7 @@ export function validateScenario(input: unknown): Scenario {
   const periodMin =
     (2 *
       Math.PI *
-      Math.sqrt((6371 + (s.orbit?.altitudeKm ?? 0)) ** 3 / 398600.4418)) /
+      Math.sqrt((EARTH_RADIUS_KM + (s.orbit?.altitudeKm ?? 0)) ** 3 / MU_EARTH_KM3_S2)) /
     60;
   if (s.orbit?.eclipseDurationMinutes >= periodMin)
     errors["orbit.eclipseDurationMinutes"] =

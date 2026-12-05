@@ -582,7 +582,7 @@ export default function Simulator() {
                     160,
                     2000,
                     10,
-                    "Height above mean Earth radius.",
+                    "Height above a spherical Earth of radius 6,378.137 km.",
                   )}
                   {num(
                     "orbit",
@@ -646,8 +646,8 @@ export default function Simulator() {
                             draft.orbit.eclipseDurationMinutes,
                         ).toFixed(1)
                       : "—"}{" "}
-                    min per orbit. Circular Low Earth Orbit (LEO); Earth mean
-                    radius 6,371 km. Event boundaries split time steps.
+                    min per orbit. Circular Low Earth Orbit (LEO); spherical Earth of
+                    radius 6,378.137 km. Event boundaries split time steps.
                   </p>
                 </>
               )}

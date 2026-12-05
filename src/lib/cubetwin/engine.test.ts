@@ -20,7 +20,7 @@ import {
 import { exportJson, exportCsv } from "./export";
 describe("CubeTwin analytical models", () => {
   it("computes a 500 km circular orbit and altitude trend", () => {
-    expect(orbitalPeriodSeconds(500) / 60).toBeCloseTo(94.46907, 3);
+    expect(orbitalPeriodSeconds(500) / 60).toBeCloseTo(94.6163, 3);
     expect(orbitalPeriodSeconds(600)).toBeGreaterThan(
       orbitalPeriodSeconds(400),
     );

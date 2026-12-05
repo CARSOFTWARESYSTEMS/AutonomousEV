@@ -4,10 +4,12 @@ import {
   type Fault,
   validateScenario,
   FAULT_INFO,
+  EARTH_RADIUS_KM,
+  MU_EARTH_KM3_S2,
 } from "./scenario";
 export const ASSUMPTIONS = [
   "Educational R&D prototype · Simulated data · Not flight software.",
-  "Circular two-body orbit: Earth mean radius 6371 km; gravitational parameter 398600.4418 km³/s². Inclination is descriptive in duration mode.",
+  "Circular two-body orbit around a spherical Earth of radius 6378.137 km (the WGS-84 equatorial radius, as in the CubeTwin engine); gravitational parameter 398600.4418 km³/s². Inclination is descriptive in duration mode.",
   "Each orbit begins in sunlight; eclipse is a configurable interval at the end. No seasonal geometry, attitude dynamics or perturbations.",
   "Battery energy in Wh; power in W; time in seconds. Positive battery power/current means discharge. Efficiency losses are included.",
   "OCV is an illustrative editable pack lookup. Current = requested battery power / OCV; voltage sag and I²R temperature are diagnostic approximations, not a coupled electrical solver.",
@@ -19,7 +21,7 @@ export const ASSUMPTIONS = [
 export function orbitalPeriodSeconds(altitudeKm: number) {
   if (!Number.isFinite(altitudeKm) || altitudeKm < 0)
     throw new Error("Altitude must be finite and nonnegative.");
-  return 2 * Math.PI * Math.sqrt((6371 + altitudeKm) ** 3 / 398600.4418);
+  return 2 * Math.PI * Math.sqrt((EARTH_RADIUS_KM + altitudeKm) ** 3 / MU_EARTH_KM3_S2);
 }
 export function isSunlit(
   timeSeconds: number,

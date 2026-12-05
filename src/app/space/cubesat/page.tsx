@@ -283,11 +283,11 @@ function FullExperience() {
                   </div>
                   <div>
                     <dt>Orbital period: one circuit</dt>
-                    <dd>≈ 94.5 min</dd>
+                    <dd>≈ 94.6 min</dd>
                   </div>
                   <div>
                     <dt>Sunlight / eclipse per orbit</dt>
-                    <dd>≈ 59.5 / 35 min</dd>
+                    <dd>≈ 59.6 / 35 min</dd>
                   </div>
                   <div>
                     <dt>Inclination: orbit-plane tilt</dt>

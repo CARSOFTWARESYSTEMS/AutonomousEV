@@ -1,9 +1,9 @@
 {
  "snapshotOf": "CARSOFTWARESYSTEMS/CubeSatDigitalTwin",
- "baseCommit": "8e0c12a52076e4f8978cbdfb5c51d35d2753df8e",
- "workingTree": "dirty",
- "changedPaths": 116,
- "description": "Snapshot of the base commit plus uncommitted changes. Not a published Git revision.",
+ "baseCommit": "3832e2384a5e1287cd404e1069bf7127b3c0a130",
+ "workingTree": "clean",
+ "changedPaths": 0,
+ "description": "Clean checkout of the base commit.",
  "treeDigestSha256": "ab3df33f5d1d2ad725ad3c854c39a10453325658be031d546f2d112114112815",
  "modelVersions": {
   "attitude.md": "1.0.0",
