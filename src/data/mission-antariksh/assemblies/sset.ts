@@ -19,6 +19,8 @@ export const SUITS: Assembly = {
   system: "iva-eva-simulation-suits",
   name: "IVA and EVA Simulation Suits — representative IVA and EVA simulation suits",
   view: { target: [-0.65, 1.1, 0], distance: 5, az: 25, el: 10 },
+  // Both visors rest open (no simulation drives them).
+  drivers: { visor: 0 },
   notes: ["Representative IVA and EVA simulation suits on donning stands; neither is a flight-qualified suit.", "Joint layout and sizing are representative; the selected fit and characteristics are set at the RFP."],
   root: group("SUIT", "IVA and EVA simulation suits", "Simulation suits reproducing the fit, mobility, ergonomic and operational characteristics of intra-vehicular (IVA) and extra-vehicular (EVA) suits, with cooling, communications, monitoring and suspension interfaces.", [
    group("SUIT.EVA", "EVA simulation suit", "Extra-vehicular suit: hard upper torso, bearings at every major joint, life-support interface frame and suspension ring.", [

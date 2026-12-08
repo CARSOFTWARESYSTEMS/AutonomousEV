@@ -3,12 +3,13 @@
 // Every page, document and test reads these registries; nothing restates them.
 import { neutralise } from "./naming";
 
-/** The eight classifications the brief requires on every requirement, component and simulation. */
+/** The classifications the briefs require on every requirement, component and simulation. */
 export type Classification =
   | "eoi" // EoI-specified requirement
   | "derived" // derived engineering requirement
   | "representative" // representative engineering design
   | "assumption" // simulation assumption
+  | "estimate" // engineering estimate: a standard dimensional series or common practice, to confirm against the procured item
   | "rfp" // RFP clarification required
   | "implemented" // implemented and tested functionality
   | "planned" // planned functionality
@@ -19,6 +20,7 @@ export const CLASSIFICATIONS: Record<Classification, { label: string; text: stri
   derived: { label: "Derived requirement", text: "Follows from an EoI requirement by engineering reasoning; the reasoning is recorded." },
   representative: { label: "Representative design", text: "Our own engineering configuration, consistent with the EoI dimensions. Not official geometry." },
   assumption: { label: "Simulation assumption", text: "A parameter chosen for the simulation; replace it with approved data when available." },
+  estimate: { label: "Engineering estimate", text: "A size from a standard dimensional series or common engineering practice (fasteners, flanges, rails, racks). Confirm against the procured item; no part number or rating is implied." },
   rfp: { label: "RFP clarification", text: "The EoI is silent or ambiguous; recorded in the clarification register." },
   implemented: { label: "Implemented & tested", text: "Running in this demonstrator, with automated tests named in the evidence." },
   planned: { label: "Planned", text: "Designed or scheduled, not built. Never shown as working." },

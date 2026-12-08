@@ -32,6 +32,11 @@ export interface ViewState {
   skip?: ReadonlySet<string>;
   /** A subtree drawn with the faint hover tint (a scene's subject, as opposed to a user selection). */
   accent?: string | null;
+  /**
+   * Highest detail level drawn (decision HD5). Undefined draws everything (the Lab and studios);
+   * a selected or isolated subtree is always drawn in full.
+   */
+  detail?: number;
 }
 
 export const DEFAULT_VIEW: ViewState = { selected: null, hovered: null, hidden: new Set(), isolate: null, isolatePath: new Set(), xray: false, showInternal: false };
@@ -131,6 +136,7 @@ export const PartView = memo(function PartView({ node, state, inSelected = false
   const internal = inInternal || !!node.internal;
   const accented = inAccent || (!!state.accent && state.accent === node.id);
   if (internal && !state.showInternal && !state.xray && !isolated && !selected && state.isolate === null) return null;
+  if (state.detail !== undefined && (node.detail ?? 0) > state.detail && !selected && !isolated) return null;
   const variant: Variant = selected ? "highlight" : state.hovered === node.id || accented ? "hover" : state.isolate && !isolated ? "ghost" : state.xray && !internal ? "xray" : "base";
   const mesh =
     node.shape && node.mat ? (

@@ -5,12 +5,15 @@ import { SSET_ASSEMBLIES } from "./sset";
 import { FACILITY, BAS_AXIS_Y, BAS_AXIS_Z } from "./facility";
 import { BENCH } from "./core";
 import { findPart, type Assembly, type PartNode, type V3 } from "./types";
+import { ASSEMBLY_REFS } from "./references";
 import { neutralise } from "../naming";
 
 export * from "./types";
+export { REFERENCES, reference, type ReferenceRecord } from "./references";
 export { FACILITY };
 
 export const ASSEMBLIES: Assembly[] = [FACILITY, ...AIM_ASSEMBLIES, ...SI_ASSEMBLIES, ...SSET_ASSEMBLIES, BENCH];
+for (const a of ASSEMBLIES) a.refs ??= ASSEMBLY_REFS[a.id];
 export const assembly = (id: string) => ASSEMBLIES.find((a) => a.id === id);
 
 export interface Placement {

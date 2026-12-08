@@ -66,6 +66,16 @@ export const FINISHES: Record<MaterialId, Finish> = {
   cladding: { color: "#9aa3ad", metalness: 0.45, roughness: 0.55 },
   wood: { color: "#8a6a4a", metalness: 0, roughness: 0.7 },
   cushion: { color: "#334155", metalness: 0, roughness: 0.85 },
+  // Engineering finishes (H1): restrained, satin rather than glossy, so small parts read as
+  // painted castings, enamel and cable jackets instead of chrome.
+  "cast-iron": { color: "#4d5866", metalness: 0.25, roughness: 0.62 },
+  "machine-paint": { color: "#bfc5ca", metalness: 0.08, roughness: 0.48 },
+  stainless: { color: "#b4bac0", metalness: 0.82, roughness: 0.34 },
+  galvanised: { color: "#9aa3aa", metalness: 0.65, roughness: 0.5 },
+  cable: { color: "#1c1f24", metalness: 0, roughness: 0.72 },
+  "cable-signal": { color: "#4a5a6e", metalness: 0, roughness: 0.7 },
+  hose: { color: "#2b3036", metalness: 0, roughness: 0.82 },
+  brass: { color: "#a88a4e", metalness: 0.85, roughness: 0.38 },
 };
 
 /** Selection treatment: the theme's engineering orange, as a restrained emissive tint over the real finish. */

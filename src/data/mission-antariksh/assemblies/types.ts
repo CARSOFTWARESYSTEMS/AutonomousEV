@@ -62,9 +62,79 @@ export type MaterialId =
   /** Ablative heat-shield finish (visual only). */
   | "ablative"
   /** Radiator face sheets with flow tubes. */
-  | "radiator";
+  | "radiator"
+  /** Painted grey cast iron (pump casings, bearing frames, gear-unit housings). */
+  | "cast-iron"
+  /** Light-grey machine enamel (motor frames, cabinets, guards). */
+  | "machine-paint"
+  /** Austenitic stainless steel (shafts, sensor bodies, fittings). */
+  | "stainless"
+  /** Hot-dip galvanised steel (cable trays, supports, strut channel). */
+  | "galvanised"
+  /** Black cable jacket. */
+  | "cable"
+  /** Grey-blue cable jacket for signal and data cables. */
+  | "cable-signal"
+  /** Rubber hose and flexible conduit. */
+  | "hose"
+  /** Brass and bronze (gauge sockets, valve stems, bushings). */
+  | "brass";
 
 export type Fidelity = "EoI envelope" | "Representative" | "Symbolic";
+
+/**
+ * What a node physically is. Used by the inspector, the connectivity checks and the detail
+ * levels; it does not change how the node is drawn.
+ */
+export type PartKind =
+  | "structure"
+  | "panel"
+  | "mechanism"
+  | "motor"
+  | "transmission"
+  | "bearing"
+  | "actuator"
+  | "sensor"
+  | "electronics"
+  | "enclosure"
+  | "cable"
+  | "pipe"
+  | "valve"
+  | "fitting"
+  | "fastener"
+  | "seal"
+  | "display"
+  | "light"
+  | "furniture"
+  | "mannequin"
+  | "safety";
+
+/** The physical medium of a drawn route. */
+export type RouteKind = "power" | "signal" | "data" | "ground" | "fluid" | "air";
+
+/**
+ * A drawn cable, hose or pipe between two parts (IDs within the same assembly). The node's own
+ * shape is the route; its first and last path points must lie on the two parts (checked by tests).
+ */
+export interface Route {
+  kind: RouteKind;
+  from: string;
+  to: string;
+}
+
+/** A named engineering value on a part, with its provenance. Never a rating unless the source states one. */
+export interface PartSpec {
+  label: string;
+  value: string;
+  source: Classification;
+}
+
+/**
+ * Detail levels (decision HD5): 1 equipment and major assemblies, 2 subsystem construction,
+ * 3 component inspection (fasteners, connectors, internal construction). Undefined = always drawn.
+ * Scenes draw up to their own level; a selected or isolated subtree is always drawn in full.
+ */
+export type DetailLevel = 1 | 2 | 3;
 
 export interface PartInterface {
   kind: "Mechanical" | "Electrical" | "Data" | "Fluid" | "Thermal";
@@ -110,6 +180,16 @@ export interface PartNode {
   joint?: Joint;
   /** Hidden in the default view (internal elements shown in cutaway/isolation). */
   internal?: boolean;
+  /** What the node physically is (inspector, connectivity checks). */
+  kind?: PartKind;
+  /** A construction feature (bolt heads, seams, louvres, fins), not a separately modelled component. */
+  feature?: boolean;
+  /** Lowest scene detail level at which this node is drawn (see DetailLevel). */
+  detail?: DetailLevel;
+  /** Engineering values on this part, each classified. */
+  specs?: PartSpec[];
+  /** Present when the node is a drawn cable, hose or pipe between two parts. */
+  route?: Route;
   children?: PartNode[];
 }
 
@@ -123,6 +203,8 @@ export interface Assembly {
   /** Joint drivers at rest. */
   drivers?: Record<string, number>;
   notes: string[];
+  /** Reference records (references.ts) that informed this assembly's construction. */
+  refs?: string[];
 }
 
 /** Walk every node, depth first, with its depth (0 = root). */

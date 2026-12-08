@@ -27,7 +27,7 @@ const WorkspaceCanvas = dynamic(() => import("./WorkspaceCanvas"), { ssr: false 
 const TREE = buildTree();
 
 type Tone = "tested" | "visual" | "spec" | "planned" | "assumption" | "rfp" | "private" | "na" | "eoi" | "documented";
-const SOURCE_TONE: Record<Classification, Tone> = { eoi: "eoi", derived: "spec", representative: "visual", assumption: "assumption", rfp: "rfp", implemented: "tested", planned: "planned", validated: "na" };
+const SOURCE_TONE: Record<Classification, Tone> = { eoi: "eoi", derived: "spec", representative: "visual", assumption: "assumption", estimate: "spec", rfp: "rfp", implemented: "tested", planned: "planned", validated: "na" };
 const STATUS_TONE: Record<ImplStatus, Tone> = { tested: "tested", visualised: "visual", documented: "documented", planned: "planned", "not-applicable": "na", private: "private" };
 
 function Badge({ tone, children }: { tone: Tone; children: React.ReactNode }) {

@@ -21,6 +21,7 @@ export const SOURCE_TONE: Record<Classification, "eoi" | "spec" | "visual" | "as
   derived: "spec",
   representative: "visual",
   assumption: "assumption",
+  estimate: "spec",
   rfp: "rfp",
   implemented: "tested",
   planned: "planned",

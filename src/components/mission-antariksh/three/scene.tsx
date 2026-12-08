@@ -127,10 +127,20 @@ export interface FacilityProps extends Pick {
   focus?: string[] | null;
   /** Hide whole placed systems (e.g. for a lightweight preview). */
   without?: string[];
+  /** Assemblies drawn at full detail whatever `state.detail` says (the scene's subjects). */
+  full?: ReadonlySet<string>;
+}
+
+/** The view state for one placed assembly: full detail when it is a subject or holds the selection. */
+function placedState(state: ViewState, a: { id: string; root: { id: string } }, hide: string[] | undefined, full: ReadonlySet<string> | undefined): ViewState {
+  const inside = (id: string | null) => !!id && (id === a.root.id || id.startsWith(`${a.root.id}.`));
+  const fullDetail = state.detail !== undefined && (full?.has(a.id) || inside(state.selected) || inside(state.isolate));
+  if (!hide && !fullDetail) return state;
+  return { ...state, ...(hide ? { skip: new Set(hide) } : {}), ...(fullDetail ? { detail: undefined } : {}) };
 }
 
 /** The integrated facility: CRF structure and every placed assembly, centred on the origin. */
-export function Facility({ bank, state = DEFAULT_VIEW, onPick, onHover, without = [] }: FacilityProps) {
+export function Facility({ bank, state = DEFAULT_VIEW, onPick, onHover, without = [], full }: FacilityProps) {
   const placed = useMemo(() => PLACEMENTS.filter((p) => !without.includes(p.assembly)).map((p) => ({ p, a: ASSEMBLIES.find((x) => x.id === p.assembly)! })), [without]);
   return (
     <group position={FACILITY_OFFSET}>
@@ -143,7 +153,7 @@ export function Facility({ bank, state = DEFAULT_VIEW, onPick, onHover, without 
       {placed.map(({ p, a }) => (
         <group key={p.assembly} position={p.at} rotation={[0, p.rotY ?? 0, 0]}>
           <DriversContext.Provider value={bank.get(a.id)}>
-            <PartView node={a.root} state={p.hide ? { ...state, skip: new Set(p.hide) } : state} onPick={onPick} onHover={onHover} />
+            <PartView node={a.root} state={placedState(state, a, p.hide, full)} onPick={onPick} onHover={onHover} />
           </DriversContext.Provider>
         </group>
       ))}
