@@ -189,7 +189,7 @@
 /* The header's top-left brand. On aerospace.stellrspace.com, where
    SpaceBrandHostFlag sets html[data-space-brand="stellr"] before first paint,
    STELLR SPACE (rendered with the hidden attribute) takes the place of
-   "ISHAVASYAM.ORG /space". */
+   "ISHAVASYAM.ORG /space"; GAMYAA does the same on aerospace.gamyaa.in. */
 .brandDefault {
   display: flex;
   align-items: center;
@@ -207,6 +207,48 @@
 
 :global(html[data-space-brand="stellr"]) .brandStellr {
   display: flex;
+}
+
+/* On aerospace.gamyaa.in (html[data-space-brand="gamyaa"]) the GAMYAA mark and
+   wordmark take the place of "ISHAVASYAM.ORG /space". */
+.brandGamyaa {
+  align-items: center;
+  gap: 10px;
+}
+
+.brandGamyaaMark {
+  display: block;
+  width: auto;
+  height: 32px;
+  flex-shrink: 0;
+}
+
+.brandGamyaaWordmark {
+  display: block;
+  width: auto;
+  height: 15px;
+}
+
+:global(html[data-space-brand="gamyaa"]) .brandDefault {
+  display: none;
+}
+
+:global(html[data-space-brand="gamyaa"]) .brandGamyaa {
+  display: flex;
+}
+
+@media (max-width: 420px) {
+  .brandGamyaa {
+    gap: 8px;
+  }
+
+  .brandGamyaaMark {
+    height: 28px;
+  }
+
+  .brandGamyaaWordmark {
+    height: 13px;
+  }
 }
 
 .headerNavDesktop,

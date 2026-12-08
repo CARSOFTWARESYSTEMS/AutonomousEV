@@ -228,6 +228,67 @@
   font-weight: 600;
 }
 
+/* The source document: what every requirement on the page traces to, one click away. */
+.reference {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px 18px;
+  margin: 14px 0 0;
+  padding: 16px 18px;
+  max-width: 980px;
+  border: 1px solid var(--line-soft);
+  border-radius: 14px;
+  background: var(--glass);
+}
+
+.referenceIcon {
+  color: var(--ink-3);
+}
+
+.referenceLabel {
+  margin: 0;
+  font: 500 11px / 1.4 var(--mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.referenceTitle {
+  margin: 4px 0 0;
+  font-size: 14.5px;
+  font-weight: 550;
+  line-height: 1.45;
+  color: var(--ink);
+  text-wrap: pretty;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+.referenceMeta {
+  margin: 4px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 640px) {
+  .reference {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .referenceIcon {
+    display: none;
+  }
+
+  .reference > a {
+    justify-self: start;
+  }
+}
+
 /* Figures as large light numerals over hairlines, not boxed tiles. */
 .stats {
   display: grid;

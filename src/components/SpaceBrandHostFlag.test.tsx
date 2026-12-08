@@ -17,8 +17,13 @@ describe("SpaceBrandHostFlag", () => {
     expect(brandOn("AEROSPACE.STELLRSPACE.COM.")).toBe("stellr");
   });
 
+  it("marks aerospace.gamyaa.in as GAMYAA before first paint", () => {
+    expect(brandOn("aerospace.gamyaa.in")).toBe("gamyaa");
+    expect(brandOn("Aerospace.Gamyaa.IN.")).toBe("gamyaa");
+  });
+
   it("leaves every other host on the ISHAVASYAM.ORG brand", () => {
-    for (const host of ["aerospace.ishavasyam.org", "autonomous.ev.engineer", "aerospace.gamyaa.in", "stellrspace.com", "aerospacexstellrspace.com", "localhost"]) {
+    for (const host of ["aerospace.ishavasyam.org", "autonomous.ev.engineer", "aerospace.ev.engineer", "gamyaa.in", "www.gamyaa.in", "login.gamyaa.in", "aerospacexgamyaa.in", "stellrspace.com", "aerospacexstellrspace.com", "localhost", "hasOwnProperty", "__proto__"]) {
       expect(brandOn(host)).toBeNull();
     }
   });

@@ -8,7 +8,7 @@ import { EOI_FORM_URL } from "@/lib/eoi";
 import { FONT_MANROPE } from "../fonts";
 import styles from "../space.module.css";
 import { SPACE_INITIATIVE } from "@/data/space-initiative";
-import { STELLR_SPACE } from "@/data/space-host-brands";
+import { GAMYAA_SPACE, STELLR_SPACE } from "@/data/space-host-brands";
 import { useHostBrand } from "@/components/HostBrandContext";
 import { ITELEMATICS } from "@/data/public-entities";
 
@@ -151,6 +151,14 @@ export default function SpaceHeader({
                 <span className={styles.headerBrandName} style={brandNameStyle}>
                   {STELLR_SPACE.name}
                 </span>
+              </a>
+              {/* On aerospace.gamyaa.in the brand is GAMYAA (its mark and wordmark), leading to the top of Space.
+                  Hidden until <html data-space-brand="gamyaa">; lazy, so no other host downloads the artwork. */}
+              <a href={`${basePath}#home`} hidden className={styles.brandGamyaa} style={{ minWidth: 0, textDecoration: "none" }}>
+                {/* eslint-disable-next-line @next/next/no-img-element -- small vector brand artwork at its own ratio */}
+                <img src={GAMYAA_SPACE.mark} alt="" width={39} height={32} loading="lazy" decoding="async" className={styles.brandGamyaaMark} />
+                {/* eslint-disable-next-line @next/next/no-img-element -- small vector brand artwork at its own ratio */}
+                <img src={GAMYAA_SPACE.wordmark} alt={GAMYAA_SPACE.name} width={145} height={15} loading="lazy" decoding="async" className={styles.brandGamyaaWordmark} />
               </a>
             </>
           )}

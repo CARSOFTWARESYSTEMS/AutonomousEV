@@ -650,6 +650,10 @@ it("offers an 'On this page' section navigation whose links all resolve", () => 
     expect(links.length).toBeLessThanOrEqual(9);
     links.filter((a) => a.getAttribute("href")?.startsWith("#")).forEach((a) => expect(document.getElementById((a.getAttribute("href") as string).slice(1))).not.toBeNull());
     expect(within(nav).getByRole("link", { name: "Space Academy" })).toHaveAttribute("href", "/space/academy");
+    // The Human Spaceflight lab, in page order straight after Tutorials.
+    const labels = links.map((a) => a.textContent);
+    expect(within(nav).getByRole("link", { name: "Human Spaceflight" })).toHaveAttribute("href", "#human-spaceflight-lab");
+    expect(labels.indexOf("Human Spaceflight")).toBe(labels.indexOf("Tutorials") + 1);
   });
 
 it("keeps the long mission explanation in the HTML behind a native disclosure", () => {

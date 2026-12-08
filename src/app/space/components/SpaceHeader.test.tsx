@@ -79,7 +79,7 @@ describe("Shared Space header", () => {
     const header = screen.getByRole("banner");
     // Not shown, nor announced, on any other host.
     expect(within(header).queryByRole("link", { name: "STELLR SPACE" })).toBeNull();
-    const stellr = header.querySelector("a[hidden]") as HTMLAnchorElement;
+    const stellr = header.querySelector("a[hidden]:not([class*=brandGamyaa])") as HTMLAnchorElement;
     expect(stellr).toHaveTextContent(/^STELLR SPACE$/);
     expect(stellr).toHaveAttribute("href", "/space#home");
     expect(stellr).not.toHaveAttribute("target");
@@ -90,6 +90,29 @@ describe("Shared Space header", () => {
     const defaultBrand = within(header).getByRole("link", { name: "ISHAVASYAM.ORG" }).parentElement!;
     expect(defaultBrand).toContainElement(within(header).getByRole("link", { name: /^\/space/ }));
     expect(defaultBrand.nextElementSibling).toBe(stellr);
+  });
+
+  it("carries the GAMYAA mark and wordmark for aerospace.gamyaa.in, hidden elsewhere and leading to the top of Space", () => {
+    render(<SpaceHeader basePath="/space" />);
+    const header = screen.getByRole("banner");
+    // Not shown, nor announced, on any other host.
+    expect(within(header).queryByRole("link", { name: "GAMYAA" })).toBeNull();
+    const gamyaa = header.querySelector("a[hidden][class*=brandGamyaa]") as HTMLAnchorElement;
+    expect(gamyaa).not.toBeNull();
+    expect(gamyaa).toHaveAttribute("href", "/space#home");
+    expect(gamyaa).not.toHaveAttribute("target");
+    // The mark is decorative; the wordmark names the link.
+    const [mark, wordmark] = Array.from(gamyaa.querySelectorAll("img"));
+    expect(mark).toHaveAttribute("src", "/space/brand/gamyaa-mark-light.svg");
+    expect(mark).toHaveAttribute("alt", "");
+    expect(wordmark).toHaveAttribute("src", "/space/brand/gamyaa-wordmark-light.svg");
+    expect(wordmark).toHaveAttribute("alt", "GAMYAA");
+    // Lazy, so hosts that never show it never download it.
+    for (const img of [mark, wordmark]) expect(img).toHaveAttribute("loading", "lazy");
+    for (const file of ["gamyaa-mark-light.svg", "gamyaa-wordmark-light.svg"]) expect(fs.existsSync(path.resolve(import.meta.dirname, "../../../../public/space/brand", file))).toBe(true);
+    // On that host the flag swaps it in for "ISHAVASYAM.ORG /space".
+    expect(css).toMatch(/:global\(html\[data-space-brand="gamyaa"\]\) \.brandDefault \{\s*display: none;/);
+    expect(css).toMatch(/:global\(html\[data-space-brand="gamyaa"\]\) \.brandGamyaa \{\s*display: flex;/);
   });
 
   it("offers iTelematics and EV.ENGINEER beside the navigation, and no longer UFlight", () => {

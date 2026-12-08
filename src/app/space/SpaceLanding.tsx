@@ -143,6 +143,7 @@ const SECTION_NAV: SectionNavItem[] = [
   { label: "Ages 14–18", href: "#education" },
   { label: "Mission", href: "#mission" },
   { label: "Tutorials", href: "#simulations" },
+  { label: "Human Spaceflight", href: "#human-spaceflight-lab" },
   { label: "Research & Partners", href: "#programme" },
   { label: "FAQ", href: "#faq" },
   { label: "Get Involved", href: "#community" },

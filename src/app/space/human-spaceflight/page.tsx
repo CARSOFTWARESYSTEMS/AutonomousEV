@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, FlaskConical, Gauge, PlayCircle } from "lucide-react";
+import { ArrowRight, ArrowUpRight, FileText, FlaskConical, Gauge, PlayCircle } from "lucide-react";
 import LabShell, { Badge } from "@/components/mission-antariksh/lab/LabShell";
 import Catalogue, { type CatalogueItem } from "@/components/mission-antariksh/lab/Catalogue";
 import RequirementsExplorer from "@/components/mission-antariksh/lab/RequirementsExplorer";
@@ -12,7 +12,7 @@ import { REQUIREMENTS, isEngineering } from "@/data/mission-antariksh/requiremen
 import { MODELS } from "@/data/mission-antariksh/models";
 import { CLARIFICATIONS } from "@/data/mission-antariksh/clarifications";
 import { CATEGORY, STATUS_LABEL, type Category, type ImplStatus } from "@/data/mission-antariksh/types";
-import { EOI, QUANTUM } from "@/data/mission-antariksh/source";
+import { EOI, EOI_PDF, QUANTUM } from "@/data/mission-antariksh/source";
 import { campaignPlan, contractTimeline } from "@/lib/mission-antariksh/scenario";
 import { LAB_DESCRIPTION, LAB_PATH, LAB_TITLE, ORIGIN, PUBLISHED, labMetadata } from "./seo";
 
@@ -82,6 +82,10 @@ export default function HumanSpaceflightLab() {
             <a href="#requirements" className={styles.btnGhost}>
               <Gauge size={18} aria-hidden /> Requirements explorer
             </a>
+            <a href={EOI_PDF.url} target="_blank" rel="noopener noreferrer" className={styles.btnGhost} data-track-event="antariksh_reference_click">
+              <FileText size={18} aria-hidden /> EoI reference (PDF)
+              <span className={styles.srOnly}> {EOI.reference}, opens in a new tab</span>
+            </a>
           </div>
         </div>
       </header>
@@ -106,6 +110,27 @@ export default function HumanSpaceflightLab() {
               <strong>Independent demonstrator.</strong> Prepared by the EV.ENGINEER™ engineering team from the public EoI ({EOI.acronym}). Not affiliated with, endorsed by, or selected by any government agency. Gaganyaan and BAS configurations here are representative, not official geometry. Nothing
               is physically validated; no hardware is connected; every value shown is simulated and labelled.
             </p>
+            <aside className={styles.reference} aria-labelledby="reference-title">
+              <FileText className={styles.referenceIcon} size={22} aria-hidden />
+              <div>
+                <p id="reference-title" className={styles.referenceLabel}>
+                  Reference document
+                </p>
+                <p className={styles.referenceTitle}>{EOI.title}</p>
+                <p className={styles.referenceMeta}>
+                  {[EOI.reference, `dated ${EOI.date}`, `${EOI.pages} pages`, `PDF, ${EOI_PDF.size}`].map((part, i) => (
+                    <span key={part}>
+                      {i > 0 && " · "}
+                      <span className={styles.nowrap}>{part}</span>
+                    </span>
+                  ))}
+                </p>
+              </div>
+              <a href={EOI_PDF.url} target="_blank" rel="noopener noreferrer" className={styles.btnGhost} data-track-event="antariksh_reference_click">
+                Open the EoI <ArrowUpRight size={16} aria-hidden />
+                <span className={styles.srOnly}> (PDF, opens in a new tab)</span>
+              </a>
+            </aside>
           </div>
           <div className={styles.aboutAside}>
             <ul className={styles.stats} aria-label="At a glance">

@@ -17,6 +17,17 @@ export const EOI = {
   reviewed: "5 December 2026",
 } as const;
 
+/**
+ * The EoI PDF itself, which the lab page links as its reference document (owner request,
+ * 8 December 2026). Kept out of `neutralise`, which would rewrite the host name inside the
+ * address; the visible link text names only the document number, so the public naming rule
+ * still holds. Checked 8 December 2026: HTTP 200, application/pdf, 1,266,372 bytes.
+ */
+export const EOI_PDF = {
+  url: "https://www.isro.gov.in/media_isro/pdf/Tenders/2026/EOI_26112026.pdf",
+  size: "1.3 MB",
+} as const;
+
 /** Table 1, page 6. No time of day is given (clarification RFP-ADM-02). */
 export const EOI_DATES = [
   { id: "MA-DATE-01", label: "Pre-EoI meeting (hybrid)", date: "2026-12-11" },

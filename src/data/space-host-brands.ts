@@ -1,7 +1,8 @@
 /**
- * Hosts that show the Space pages under their own name. Only
- * aerospace.stellrspace.com does: every change made for it applies on that
- * host alone, and every other host serves exactly what it served before.
+ * Hosts that show the Space pages under their own name. aerospace.stellrspace.com
+ * does throughout (below); aerospace.gamyaa.in swaps the header brand only
+ * (GAMYAA_SPACE). Every change made for a host applies on that host alone, and
+ * every other host serves exactly what it served before.
  *
  * The host serves its own copies of the pages listed in `paths`. A
  * host-matched rewrite in next.config.ts sends each one to the same path under
@@ -56,6 +57,26 @@ export const STELLR_SPACE = {
     "/space/space-station",
   ],
 } as const;
+
+/**
+ * aerospace.gamyaa.in: the Space header shows the GAMYAA mark and wordmark in
+ * place of "ISHAVASYAM.ORG /space", leading to the top of Space. Header only:
+ * the page body, metadata and footer are the shared ones.
+ */
+export const GAMYAA_SPACE = {
+  /** The value of <html data-space-brand> on these hosts. */
+  id: "gamyaa",
+  /** Always written exactly so (the wordmark's accessible name). */
+  name: "GAMYAA",
+  /** Exact hostnames, no wildcards. */
+  hosts: ["aerospace.gamyaa.in"],
+  /** Light versions of the brand's mark and wordmark, for the dark header. */
+  mark: "/space/brand/gamyaa-mark-light.svg",
+  wordmark: "/space/brand/gamyaa-wordmark-light.svg",
+} as const;
+
+/** Every host brand the header can swap in before first paint (SpaceBrandHostFlag). */
+export const SPACE_HEADER_BRANDS = [STELLR_SPACE, GAMYAA_SPACE] as const;
 
 /**
  * The page a host's own copy stands for: /stellrspace-space/space/cubesat is
