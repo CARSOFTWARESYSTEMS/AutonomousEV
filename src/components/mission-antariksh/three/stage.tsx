@@ -6,7 +6,7 @@
 // measured device (see useStageQuality), never the user agent.
 import { useEffect, useMemo } from "react";
 import { useThree } from "@react-three/fiber";
-import { Bloom, EffectComposer, N8AO, ToneMapping, Vignette } from "@react-three/postprocessing";
+import { EffectComposer, N8AO, ToneMapping, Vignette } from "@react-three/postprocessing";
 import { ToneMappingMode } from "postprocessing";
 import {
   AgXToneMapping,
@@ -44,7 +44,7 @@ export function Effects({ ao = true, aoRadius = 1.6, intensity = 2.2, msaa }: { 
   return (
     <EffectComposer multisampling={msaa ?? (ao ? 4 : 0)} enableNormalPass={false}>
       <N8AO enabled={ao} halfRes quality="medium" aoRadius={aoRadius} distanceFalloff={1} intensity={intensity} color="#05070a" />
-      <Bloom mipmapBlur luminanceThreshold={1.15} luminanceSmoothing={0.15} intensity={0.32} radius={0.5} />
+      {/* No bloom: it turned sub-pixel specular glints on rails, bolts and the floor into blinking glows while the camera moved (R2 UI pass, 8 Dec). */}
       <Vignette eskil={false} offset={0.32} darkness={0.42} />
       <ToneMapping mode={ToneMappingMode.AGX} />
     </EffectComposer>

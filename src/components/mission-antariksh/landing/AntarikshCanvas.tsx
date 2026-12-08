@@ -28,7 +28,9 @@ import { TwinProbe } from "../three/probe";
 import { ROOF_CUTAWAY, SCENES, driversAt, type V3 } from "./cinematic";
 import type { CinematicClock } from "./clock";
 
-const ease = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+/** In-shot camera drift. Smoothstep peaks at 1.5× the average speed (a cubic ease peaked at 3×, and
+ *  thin rails, trusses and floor joints strobed during that mid-shot rush). Same paths and timings. */
+const ease = (x: number) => x * x * (3 - 2 * x);
 const smooth = (x: number) => x * x * (3 - 2 * x);
 
 /** Narrow (portrait) frames pull the camera back so the shot's subject still fits across. */
@@ -321,12 +323,13 @@ function LabelProjector({ anchor, label, enabled, reserveRight }: { anchor: Reac
   const size = useThree((s) => s.size);
   const v = useMemo(() => new Vector3(), []);
   const dir = useMemo(() => new Vector3(), []);
+  const avoid = useRef<{ at: number; rects: Box[] }>({ at: -Infinity, rects: [] });
   useFrame(() => {
     const el = label.current;
     const a = anchor.current;
     if (!el) return;
     if (!enabled || !a) {
-      placeLabel(el, 0, 0, false, false);
+      placeLabel(el, 0, 0, false, false, 0);
       return;
     }
     camera.getWorldDirection(dir);
@@ -335,13 +338,46 @@ function LabelProjector({ anchor, label, enabled, reserveRight }: { anchor: Reac
     const x = ((v.x + 1) / 2) * size.width;
     const y = ((1 - v.y) / 2) * size.height;
     const inside = ahead && x > 8 && x < size.width - 8 - reserveRight && y > 140 && y < size.height - 96;
-    placeLabel(el, x, y, inside, x > size.width - reserveRight - 340);
+    const flip = x > size.width - reserveRight - 340;
+    // Keep the card on screen (narrow frames), and off the hero copy, buttons and tool rail.
+    const card = el.lastElementChild as HTMLElement | null;
+    const w = card?.offsetWidth ?? 0;
+    const h = card?.offsetHeight ?? 0;
+    let left = flip ? x - 22 - w : x + 22;
+    const right = size.width - reserveRight - 8;
+    const shift = left < 8 ? 8 - left : left + w > right ? Math.max(8 - left, right - left - w) : 0;
+    left += shift;
+    const now = performance.now();
+    if (now - avoid.current.at > 500) avoid.current = { at: now, rects: avoidRects(el.parentElement) };
+    const top = y - 20 - h;
+    const clear = !avoid.current.rects.some((r) => left < r.r + 10 && left + w > r.l - 10 && top < r.b + 10 && y > r.t - 10);
+    placeLabel(el, x, y, inside && clear, flip, shift);
   });
   return null;
 }
 
-function placeLabel(el: HTMLElement, x: number, y: number, show: boolean, flip: boolean) {
+type Box = { l: number; t: number; r: number; b: number };
+
+/** Stage-relative boxes of the overlays marked data-label-avoid; "text" measures the text itself, not the block. */
+function avoidRects(stage: HTMLElement | null): Box[] {
+  if (!stage) return [];
+  const origin = stage.getBoundingClientRect();
+  const range = document.createRange();
+  const boxes: Box[] = [];
+  stage.querySelectorAll<HTMLElement>("[data-label-avoid]").forEach((node) => {
+    let r: DOMRect;
+    if (node.dataset.labelAvoid === "text") {
+      range.selectNodeContents(node);
+      r = range.getBoundingClientRect();
+    } else r = node.getBoundingClientRect();
+    if (r.width && r.height) boxes.push({ l: r.left - origin.left, t: r.top - origin.top, r: r.right - origin.left, b: r.bottom - origin.top });
+  });
+  return boxes;
+}
+
+function placeLabel(el: HTMLElement, x: number, y: number, show: boolean, flip: boolean, shift: number) {
   el.style.transform = `translate3d(${Math.round(x)}px, ${Math.round(y)}px, 0)`;
+  el.style.setProperty("--ma-label-shift", `${Math.round(shift)}px`);
   el.style.opacity = show ? "1" : "0";
   el.style.visibility = show ? "visible" : "hidden";
   if (flip) el.dataset.flip = "";

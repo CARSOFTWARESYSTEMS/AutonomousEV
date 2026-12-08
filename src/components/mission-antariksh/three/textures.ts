@@ -282,7 +282,7 @@ function brushed(a: number, base: [number, number, number], seed: number): Surfa
   return { map: tex(colour, 0.5, a, true), roughnessMap: tex(rough, 0.5, a, false) };
 }
 
-/** Polished epoxy floor: mottled grey, saw-cut joints every 6 m, glossy and matte patches from wear. */
+/** Satin epoxy floor: mottled grey, saw-cut joints every 6 m, smoother and duller patches from wear. */
 function epoxyFloor(a: number): SurfaceSet {
   const S = 1024;
   const metres = 6;
@@ -294,7 +294,9 @@ function epoxyFloor(a: number): SurfaceSet {
     const j = joint(u * S) || joint(v * S) ? -38 : 0;
     return [clamp255(122 + m + j), clamp255(128 + m + j), clamp255(136 + m + j)];
   });
-  const rough = paint(S, (u, v) => clamp255(70 + (n(u * 6 + 7, v * 6) - 0.5) * 90 + (f(u * 64, v * 64) - 0.5) * 30 + (joint(u * S) || joint(v * S) ? 120 : 0)));
+  // A satin epoxy, not a mirror: at the old gloss the ceiling light strips slid across the floor's
+  // roughness grain and shimmered whenever the camera moved (R2 UI pass, 8 Dec).
+  const rough = paint(S, (u, v) => clamp255(140 + (n(u * 6 + 7, v * 6) - 0.5) * 50 + (f(u * 64, v * 64) - 0.5) * 10 + (joint(u * S) || joint(v * S) ? 70 : 0)));
   return { map: tex(colour, metres, a, true), roughnessMap: tex(rough, metres, a, false) };
 }
 
@@ -328,10 +330,11 @@ function cladding(a: number): SurfaceSet {
     const x = u * S;
     const k = rib(x);
     const m = (n(u * 8, v * 8) - 0.5) * 8;
-    return [clamp255(150 + k * 18 + m), clamp255(158 + k * 18 + m), clamp255(166 + k * 16 + m)];
+    return [clamp255(150 + k * 10 + m), clamp255(158 + k * 10 + m), clamp255(166 + k * 9 + m)];
   });
   const bump = paint(S, (u) => clamp255(60 + rib(u * S) * 190));
-  return { map: tex(colour, metres, a, true), normalMap: relief(bump, metres, a, 6) };
+  // Softer ribs: across the hangar they are a sub-pixel stripe pattern, which strobed while the camera moved.
+  return { map: tex(colour, metres, a, true), normalMap: relief(bump, metres, a, 3.5) };
 }
 
 /** Ablative heat-shield finish: charcoal honeycomb cells with a burnished sheen. */

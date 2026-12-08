@@ -16,7 +16,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, ChevronDown, Crosshair, Hand, Info, ListOrdered, Maximize2, Minimize2, Pause, Play, SkipBack, SkipForward, Tag, Volume2, VolumeX, X } from "lucide-react";
+import { ArrowRight, ChevronDown, ChevronUp, Crosshair, Hand, Info, ListOrdered, Maximize2, Minimize2, Pause, Play, SkipBack, SkipForward, Tag, Volume2, VolumeX, X } from "lucide-react";
 import { useReducedMotion, useStageQuality } from "@/app/space/components/showcase/useStage";
 import { getWebGLSupport } from "@/components/satellite-explorer/lib/capabilities";
 import { system as systemEntry } from "@/data/mission-antariksh/systems";
@@ -250,6 +250,22 @@ export default function AntarikshHero() {
       document.removeEventListener("visibilitychange", onVis);
     };
   }, []);
+  // The section sits below the showcase, so its 3D mounts only once the visitor scrolls near it.
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return;
+        setNear(true);
+        io.disconnect();
+      },
+      { rootMargin: "1200px 0px" },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
   // Narration (Web Speech API), only after the visitor turns it on.
   useEffect(() => {
     if (!voice || !("speechSynthesis" in window)) return;
@@ -265,9 +281,11 @@ export default function AntarikshHero() {
   const presentScroll = useRef<number | null>(null);
   const enterPresent = () => {
     presentScroll.current = window.scrollY;
-    setSpacer(sectionRef.current?.offsetHeight ?? 0);
-    setPresent(true);
     const el = sectionRef.current as FsElement | null;
+    // The section's height plus its margins, so nothing behind it moves while it is full screen.
+    const box = el ? getComputedStyle(el) : null;
+    setSpacer(el && box ? el.offsetHeight + parseFloat(box.marginTop) + parseFloat(box.marginBottom) : 0);
+    setPresent(true);
     try {
       if (el?.requestFullscreen) el.requestFullscreen({ navigationUI: "hide" }).catch(() => {});
       else el?.webkitRequestFullscreen?.();
@@ -390,35 +408,35 @@ export default function AntarikshHero() {
       <section ref={sectionRef} id="human-spaceflight-lab" className={`${tokens.theme} ${styles.hero}`} aria-labelledby="antariksh-title" data-scene={def.id} data-present={present || undefined} data-panel={panelOpen || undefined}>
         <div className={styles.stage} data-ready={ready || undefined} data-interact={interactive || undefined}>
           <div className={styles.poster} aria-hidden="true" />
-          {quality && (
+          {quality && near && (
             <AntarikshCanvas clock={clock} quality={quality} reducedMotion={reducedMotion} active={visible} userCamera={userCamera} interactive={interactive} panel={panelOpen && wide} labels={labels} pick={pick} label={labelRef} onReady={onReady} onUserCamera={onUserCamera} onPick={onPick} />
           )}
           <div className={styles.fade} data-on={fading || undefined} aria-hidden="true" />
           <div className={styles.scrim} aria-hidden="true" />
 
           <div className={styles.copy}>
-            <p className={styles.eyebrow}>
+            <p className={styles.eyebrow} data-label-avoid="text">
               <span>{EOI.mission}</span>
               <span className={styles.eyebrowSep} aria-hidden="true" />
               <span>Terrestrial analog research facility · India</span>
             </p>
-            <h2 id="antariksh-title" className={styles.title}>
+            <h2 id="antariksh-title" className={styles.title} data-label-avoid="text">
               Human Spaceflight Engineering &amp; Digital Twin Research Lab
             </h2>
-            <p className={styles.tagline}>Design. Develop. Simulate. Validate.</p>
+            <p className={styles.tagline} data-label-avoid="text">Design. Develop. Simulate. Validate.</p>
             <div className={styles.ctas}>
-              <Link href={LAB_HREF} className={styles.primary} onClick={(e) => toLab(e)} aria-label="Explore Research Lab: Human Spaceflight Engineering & Digital Twin Research Lab" data-track-event="antariksh_lab_click" data-track-placement="space_hero">
+              <Link href={LAB_HREF} className={styles.primary} data-label-avoid onClick={(e) => toLab(e)} aria-label="Explore Research Lab: Human Spaceflight Engineering & Digital Twin Research Lab" data-track-event="antariksh_lab_click" data-track-placement="space_hero">
                 <span>Explore Research Lab</span>
                 <ArrowRight size={17} aria-hidden />
               </Link>
-              <a href={`#${PROTECT_ID}`} className={styles.secondary} onClick={toProtect} data-track-event="antariksh_protect_click">
+              <a href={`#${PROTECT_ID}`} className={styles.secondary} data-label-avoid onClick={toProtect} data-track-event="antariksh_protect_click">
                 <span>Learn to Protect Missions</span>
-                <ChevronDown size={17} aria-hidden />
+                <ChevronUp size={17} aria-hidden />
               </a>
             </div>
           </div>
 
-          <nav className={styles.groups} aria-label="Engineering categories">
+          <nav className={styles.groups} aria-label="Engineering categories" data-label-avoid>
             {GROUPS.map((g) => (
               <button key={g.id} type="button" className={styles.group} aria-current={def.group === g.id ? "true" : undefined} onClick={() => goto(groupOf(g.id))} title={g.name}>
                 <span>{g.label}</span>
@@ -427,7 +445,7 @@ export default function AntarikshHero() {
             ))}
           </nav>
 
-          <div className={styles.tools} role="toolbar" aria-label="Viewer tools" aria-orientation="vertical">
+          <div className={styles.tools} data-label-avoid role="toolbar" aria-label="Viewer tools" aria-orientation="vertical">
             <button type="button" className={styles.tool} onClick={resetView} aria-label="Return the camera to the tour" title="Reset view" data-on={!userCamera || undefined}>
               <Crosshair size={17} aria-hidden />
             </button>
@@ -640,7 +658,7 @@ export default function AntarikshHero() {
           <p className={styles.lede}>An advanced engineering research and simulation platform for representative spacecraft systems, space station modules, human spaceflight operations, robotics, mission control, hardware-software integration and engineering validation.</p>
           <ul className={styles.positioning} aria-label="Technology positioning">
             {POSITIONING.map((p) => (
-              <li key={p.label} data-planned={p.state === "Planned" || undefined}>
+              <li key={p.label} data-state={p.state.split(" ")[0].toLowerCase()}>
                 <span>{p.label}</span>
                 <em>{p.state}</em>
               </li>

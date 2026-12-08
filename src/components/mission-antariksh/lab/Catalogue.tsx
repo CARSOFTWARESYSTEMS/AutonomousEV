@@ -53,7 +53,7 @@ export default function Catalogue({ items }: { items: CatalogueItem[] }) {
       </div>
       {ORDER.filter((c) => shown.some((s) => s.category === c)).map((c) => (
         <section key={c} id={`cat-${c.toLowerCase()}`} aria-labelledby={`cat-${c}-title`} style={{ marginTop: 28 }}>
-          <h3 id={`cat-${c}-title`} className={styles.h3}>
+          <h3 id={`cat-${c}-title`} className={`${styles.h3} ${styles.catTitle}`}>
             <span className={styles.id}>{CATEGORY[c].letter}</span> {CATEGORY[c].name}
           </h3>
           <p className={styles.small} style={{ margin: "0 0 14px" }}>

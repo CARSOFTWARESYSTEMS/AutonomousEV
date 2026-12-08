@@ -237,9 +237,6 @@ export default function SpaceLanding({ entityGraph, branding = ISHAVASYAM_BRANDI
       <SpaceHeader brandName={branding.headerBrand} />
 
       <main id="main-content">
-        {/* ── 0. Flagship: Human Spaceflight Engineering & Digital Twin Research Lab (Mission ANTARIKSH), full viewport ── */}
-        <AntarikshHero />
-
         {/* ── 1. Hero: one mission statement, Space Academy first (#home) ── */}
         <section id="home" style={{ display: "flex", alignItems: "center", position: "relative", overflow: "hidden" }} className={`${styles.gridBg} ${styles.heroSection} ${portal.hero}`}>
           <div className={styles.orb} style={{ width: 600, height: 600, background: "#7C3AED", top: -100, left: -200 }} />
@@ -468,6 +465,10 @@ export default function SpaceLanding({ entityGraph, branding = ISHAVASYAM_BRANDI
             <TutorialShowcase />
           </div>
         </section>
+
+        {/* ── 5b. Human Spaceflight Engineering & Digital Twin Research Lab (Mission ANTARIKSH), full viewport,
+             straight after the last showcase row (Advanced Rocket Propulsion Digital Twin) ── */}
+        <AntarikshHero />
 
         {/* ── 6. Research, programme and partners: collapsible panels (#programme) ── */}
         <div id="programme" className={portal.section}>

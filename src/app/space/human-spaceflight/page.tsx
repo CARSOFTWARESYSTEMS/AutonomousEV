@@ -90,44 +90,50 @@ export default function HumanSpaceflightLab() {
       <span id="overview" aria-hidden="true" />
 
       <section className={styles.section} aria-labelledby="about-title" id="about">
-        <div className={styles.wrap}>
-          <div className={styles.sectionHead}>
-            <span className={styles.index}>01 · About this lab</span>
-            <h2 id="about-title" className={styles.h2}>
-              One integrated facility, every system in place
-            </h2>
+        <div className={`${styles.wrap} ${styles.about}`}>
+          <div>
+            <div className={styles.sectionHead}>
+              <span className={styles.index}>01 · About this lab</span>
+              <h2 id="about-title" className={styles.h2}>
+                One integrated facility, every system in place
+              </h2>
+            </div>
+            <p className={styles.lede}>
+              A digital representation of the Earth-based human spaceflight engineering simulation facility described in the public Expression of Interest of {EOI.date}: the Closed Roof Facility, ten analog infrastructure modules, seven support facilities, the space specific engineering systems and
+              the in-house subsystems that tie them together — each with its EoI requirement, a representative engineering assembly and, where the physics allows, a tested model you can run.
+            </p>
+            <p className={styles.notice}>
+              <strong>Independent demonstrator.</strong> Prepared by the EV.ENGINEER™ engineering team from the public EoI ({EOI.acronym}). Not affiliated with, endorsed by, or selected by any government agency. Gaganyaan and BAS configurations here are representative, not official geometry. Nothing
+              is physically validated; no hardware is connected; every value shown is simulated and labelled.
+            </p>
           </div>
-          <p className={styles.lede}>
-            A digital representation of the Earth-based human spaceflight engineering simulation facility described in the public Expression of Interest of {EOI.date}: the Closed Roof Facility, ten analog infrastructure modules, seven support facilities, the space specific engineering systems and the in-house subsystems that tie them together — each with its EoI requirement, a representative engineering assembly and, where the physics allows, a tested model you can run.
-          </p>
-          <p className={styles.notice}>
-            <strong>Independent demonstrator.</strong> Prepared by the EV.ENGINEER™ engineering team from the public EoI ({EOI.acronym}). Not affiliated with, endorsed by, or selected by any government agency. Gaganyaan and BAS configurations here are representative, not official geometry. Nothing is physically validated; no hardware is connected; every value shown is simulated and labelled.
-          </p>
-          <ul className={styles.stats} aria-label="At a glance">
-            <li>
-              <b>{SYSTEMS.length}</b>
-              <span>systems from the EoI (A–F)</span>
-            </li>
-            <li>
-              <b>{REQUIREMENTS.length}</b>
-              <span>requirements from all 35 pages</span>
-            </li>
-            <li>
-              <b>{MODELS.length}</b>
-              <span>engineering models, each with automated tests</span>
-            </li>
-            <li>
-              <b>{CLARIFICATIONS.length}</b>
-              <span>RFP clarifications recorded</span>
-            </li>
-            <li>
-              <b>0</b>
-              <span>systems physically validated</span>
-            </li>
-          </ul>
-          <p className={styles.p} style={{ marginTop: 18 }}>
-            The 72 × 50 m hangar meets CRF-02, 03, 04 and 07 together; the layout model checks it. Select any system or part in the workspace above to see its engineering record; the project pages and engineering studios hold the full detail. The near walls and roof are cut away.
-          </p>
+          <div className={styles.aboutAside}>
+            <ul className={styles.stats} aria-label="At a glance">
+              <li>
+                <b>{SYSTEMS.length}</b>
+                <span>systems from the EoI (A–F)</span>
+              </li>
+              <li>
+                <b>{REQUIREMENTS.length}</b>
+                <span>requirements from all 35 pages</span>
+              </li>
+              <li>
+                <b>{MODELS.length}</b>
+                <span>engineering models, each with automated tests</span>
+              </li>
+              <li>
+                <b>{CLARIFICATIONS.length}</b>
+                <span>RFP clarifications recorded</span>
+              </li>
+              <li>
+                <b>0</b>
+                <span>systems physically validated</span>
+              </li>
+            </ul>
+            <p className={styles.p}>
+              The 72 × 50 m hangar meets CRF-02, 03, 04 and 07 together; the layout model checks it. Select any system or part in the workspace above to see its engineering record; the project pages and engineering studios hold the full detail. The near walls and roof are cut away.
+            </p>
+          </div>
         </div>
       </section>
 

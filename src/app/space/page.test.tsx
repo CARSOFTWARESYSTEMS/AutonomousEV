@@ -332,11 +332,11 @@ describe("Space page", () => {
     const simulations = container.querySelector("#simulations");
     expect(simulations).not.toBeNull();
     expect(within(simulations as HTMLElement).getByRole("link", { name: "Explore CubeTwin" })).toHaveAttribute("href", "/space/cubesat");
-    // The flagship Human Spaceflight Lab section first (5 Dec 2026), then the UX refinement's order: hero, the four
-    // pathways, Space Academy, the mission, tutorials, then the research, programme and partner panels, the FAQ and
-    // the call to take part. Every earlier anchor is still a section.
+    // The UX refinement's order: hero, the four pathways, Space Academy, the mission, tutorials, then the Human
+    // Spaceflight Lab section (moved below the showcase, 8 Dec 2026), the research, programme and partner panels, the
+    // FAQ and the call to take part. Every earlier anchor is still a section.
     const ids = Array.from(container.querySelectorAll("section[id]")).map(section => section.id);
-    expect(ids).toEqual(["human-spaceflight-lab", "home", "pathway", "education", "mission", "simulations", "vision", "internships", "labs", "research", "projects", "roadmap", "access", "partners", "ecosystem", "faq", "community"]);
+    expect(ids).toEqual(["home", "pathway", "education", "mission", "simulations", "human-spaceflight-lab", "vision", "internships", "labs", "research", "projects", "roadmap", "access", "partners", "ecosystem", "faq", "community"]);
   });
 
 it("keeps the research, programme and partner detail in the HTML behind closed panels whose heading and status line stay visible", () => {
@@ -749,10 +749,13 @@ it("makes the Discover hero a playable 3D exhibit: four stages, five parts to fi
     expect(row.querySelector("figcaption")?.textContent).toMatch(/educational 1U CubeSat model.*not flight hardware.*simulated.*Not to scale/);
   });
 
-it("opens with the Human Spaceflight Engineering & Digital Twin Research Lab section and its two calls to action", () => {
+it("shows the Human Spaceflight Engineering & Digital Twin Research Lab section, with its two calls to action, straight after the Advanced Rocket Propulsion Digital Twin row", () => {
   const { container } = render(<SpacePage />);
-  const first = container.querySelector("main section[id]") as HTMLElement;
-  expect(first.id).toBe("human-spaceflight-lab");
+  const first = container.querySelector("main section#human-spaceflight-lab") as HTMLElement;
+  expect(first.previousElementSibling?.id).toBe("simulations");
+  const rows = showcaseRows(container);
+  expect(within(rows[rows.length - 1]).getByRole("heading", { level: 3 })).toHaveTextContent("Advanced Rocket Propulsion Digital Twin");
+  expect(container.querySelector("main section[id]")?.id).toBe("home");
   expect(within(first).getByRole("heading", { level: 2, name: "Human Spaceflight Engineering & Digital Twin Research Lab" })).toBeInTheDocument();
   expect(first).toHaveTextContent("Mission ANTARIKSH");
   expect(first).toHaveTextContent("An advanced engineering research and simulation platform for representative spacecraft systems, space station modules, human spaceflight operations, robotics, mission control, hardware-software integration and engineering validation.");

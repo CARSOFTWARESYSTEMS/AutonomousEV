@@ -219,7 +219,8 @@ function StationScene() {
       {[-1, 1].map((k) => (
         <mesh key={k} position={[k * 2.1, 0, 0]}>
           <boxGeometry args={[3.6, 0.08, 13]} />
-          <meshStandardMaterial color="#1e3a8a" emissive="#1d4ed8" emissiveIntensity={0.3} metalness={0.5} roughness={0.35} />
+          {/* Matte enough that the thin wings do not glint on and off as the station turns. */}
+          <meshStandardMaterial color="#1e3a8a" emissive="#1d4ed8" emissiveIntensity={0.3} metalness={0.2} roughness={0.62} />
         </mesh>
       ))}
       <mesh>
@@ -371,8 +372,9 @@ function CanSat() {
         const dir = top.clone().sub(bottom).normalize();
         return (
           <mesh key={a} position={mid} quaternion={new Quaternion().setFromUnitVectors(new Vector3(0, 1, 0), dir)}>
-            <cylinderGeometry args={[0.05, 0.05, len, 4]} />
-            <meshBasicMaterial color="#e5e7eb" transparent opacity={0.7} />
+            {/* About two pixels wide at the showcase's framing: one-pixel lines crawled as the model turned. */}
+            <cylinderGeometry args={[0.11, 0.11, len, 6]} />
+            <meshBasicMaterial color="#e5e7eb" transparent opacity={0.5} />
           </mesh>
         );
       })}
