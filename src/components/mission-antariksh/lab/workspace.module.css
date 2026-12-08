@@ -478,6 +478,82 @@
   cursor: pointer;
 }
 
+/* Overview · Engineering · Verification: a segmented control that stays at the top of the
+   inspector while its content scrolls. */
+.inspTabs {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  gap: 2px;
+  margin: 0 20px;
+  padding: 3px;
+  border: 1px solid var(--ma-line);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ma-bg-2) 88%, transparent);
+  backdrop-filter: var(--ma-blur);
+  -webkit-backdrop-filter: var(--ma-blur);
+}
+
+.inspTabs button {
+  display: inline-flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  min-height: 34px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--ma-ink-3);
+  font: 550 12.5px/1 var(--ma-text);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease;
+}
+
+.inspTabs button:hover {
+  color: var(--ma-ink);
+}
+
+.inspTabs button[aria-selected="true"] {
+  background: var(--ma-raised);
+  color: var(--ma-ink);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset;
+}
+
+.inspTabs button:focus-visible {
+  outline: 2px solid var(--ma-accent);
+  outline-offset: 1px;
+}
+
+.inspTabs button span {
+  color: var(--ma-ink-4);
+  font: 500 10.5px/1 var(--ma-mono);
+}
+
+.inspTabs button[aria-selected="true"] span {
+  color: var(--ma-accent-2);
+}
+
+@media (pointer: coarse) {
+  .inspTabs button {
+    min-height: 44px;
+  }
+}
+
+.inspPanel {
+  padding-top: 4px;
+}
+
+.inspPanel > .section:first-child {
+  border-top: 0;
+}
+
 .section {
   margin: 0 20px;
   padding: 14px 0;

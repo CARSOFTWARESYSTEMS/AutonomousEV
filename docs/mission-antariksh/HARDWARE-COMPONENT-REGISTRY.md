@@ -26,18 +26,18 @@ Every node of every engineering assembly: the hierarchy the 3D model draws and t
 | visitor-media-area | SI-05 Visitor & Media Area | 12 | 17 | 1.0 (2026-12-05) | 1:1 metres | EoI envelope |
 | mechanical-machine-room | SI-06 Mechanical / Machine Room | 17 | 20 | 1.0 (2026-12-05) | 1:1 metres | EoI envelope |
 | pump-room | SI-07 Pump Room | 30 | 39 | 1.0 (2026-12-05) | 1:1 metres | EoI envelope |
-| iva-eva-simulation-suits | SsET 01 IVA and EVA Simulation Suits | 44 | 48 | 1.0 (2026-12-05) | 1:1 metres | Representative |
+| iva-eva-simulation-suits | SsET 01 IVA and EVA Simulation Suits | 57 | 66 | 1.0 (2026-12-05) | 1:1 metres | Representative |
 | upper-torso-compression-system | SsET 02 Upper Torso Compression System | 11 | 11 | 1.0 (2026-12-05) | 1:1 metres | Representative |
 | vibro-acoustic-simulation-system | SsET 03 Vibro-Acoustic Simulation System | 11 | 16 | 1.0 (2026-12-05) | 1:1 metres | Representative |
-| docking-simulation-kit | SsET 04 Docking Simulation Kit | 11 | 13 | 1.0 (2026-12-05) | 1:1 metres | Representative |
+| docking-simulation-kit | SsET 04 Docking Simulation Kit | 12 | 14 | 1.0 (2026-12-05) | 1:1 metres | Representative |
 | docking-adaptors-and-hatches | SsET 05 Docking Adaptors and Hatches | 100 | 201 | 1.0 (2026-12-05) | 1:1 metres | Representative |
 | mechanical-docking-platform | SsET 05.1 Mechanical Docking Platform | 17 | 21 | 1.0 (2026-12-05) | 1:1 metres | Representative |
 | internal-gravity-offload-system | SsET 06 Internal Gravity Offload System | 13 | 17 | 1.0 (2026-12-05) | 1:1 metres | Representative |
 | bharat-arm | SsET 07 Bharat Arm | 101 | 244 | 1.0 (2026-12-05) | 1:1 metres | Representative |
 | planar-air-bearing-floor | SsET 08 Non Precision Planar Air Bearing Floor and Miniature Robotic Arm | 29 | 52 | 1.0 (2026-12-05) | 1:1 metres | Representative |
-| space-motion-sickness-induction-chair | SsET 09 Space Motion Sickness Induction Chair | 14 | 15 | 1.0 (2026-12-05) | 1:1 metres | Representative |
-| eva-mobility-simulation-systems | SsET 10 Extra Vehicular Activity Mobility Simulation Systems | 15 | 22 | 1.0 (2026-12-05) | 1:1 metres | Representative |
-| deployable-solar-array | SsET 11 Deployable Solar Array | 31 | 31 | 1.0 (2026-12-05) | 1:1 metres | Representative |
+| space-motion-sickness-induction-chair | SsET 09 Space Motion Sickness Induction Chair | 17 | 18 | 1.0 (2026-12-05) | 1:1 metres | Representative |
+| eva-mobility-simulation-systems | SsET 10 Extra Vehicular Activity Mobility Simulation Systems | 20 | 26 | 1.0 (2026-12-05) | 1:1 metres | Representative |
+| deployable-solar-array | SsET 11 Deployable Solar Array | 39 | 46 | 1.0 (2026-12-05) | 1:1 metres | Representative |
 | camera-system | SsET 12 Camera System | 15 | 15 | 1.0 (2026-12-05) | 1:1 metres | Representative |
 | orbital-projection-screen | SsET 13 Orbital Projection Screen | 7 | 7 | 1.0 (2026-12-05) | 1:1 metres | Representative |
 | health-and-fitness-system | SsET 14 Health and Fitness System | 7 | 8 | 1.0 (2026-12-05) | 1:1 metres | Representative |
@@ -83,12 +83,12 @@ Every node of every engineering assembly: the hierarchy the 3D model draws and t
 | 2 | CRF.WINDOWS | Windows and blackout covers | CRF-06: glass covered entirely for complete blackout. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
 | 3 | CRF.WINDOW.GLASS | Clerestory glazing | Daylight when uncovered. |  | 12 | Not specified in EoI |  |  |  | Representative | Representative design |
 | 3 | CRF.WINDOW.COVERS | Blackout covers | Opaque covers drawn over every window for simulations. |  | 12 | Not specified in EoI |  |  |  | EoI envelope | EoI-specified |
-| 2 | CRF.DOORS | Doors and exits | CRF-05 (to be discussed): three 6 × 6 m heavy-vehicle doors and personnel exits. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
-| 3 | CRF.DOORS.SHUTTERS | Motorised rolling shutters (×3) | Heavy-vehicle entry/exit, 6 m × 6 m. | 6 m × 6 m | 3 | Not specified in EoI |  |  |  | EoI envelope | EoI-specified |
+| 2 | CRF.DOORS | Doors and exits | CRF-05 (to be discussed): a total of 03 main heavy-vehicle entry/exits, the main exits with motorised rolling shutters, minimum 6 m × 6 m. Personnel fire exits belong to fire safety (8a(c)), not to CRF-05. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | CRF.DOORS.SHUTTERS | Main heavy-vehicle entry/exits — motorised rolling shutters (×3) | CRF-05: 03 main heavy-vehicle entry/exits with motorised rolling shutters, minimum 6 m × 6 m (to be discussed). | 6 m × 6 m each (CRF-05 minimum) | 3 | Not specified in EoI |  |  |  | EoI envelope | EoI-specified |
 | 3 | CRF.DOORS.FRAMES | Door jambs | Frame each 6 m opening. |  | 6 | Not specified in EoI |  |  |  | Representative | Representative design |
 | 3 | CRF.DOORS.GUIDES | Shutter guide rails | Guide the shutter curtain in the jambs. |  | 6 | Not specified in EoI |  |  |  | Representative | Representative design |
 | 3 | CRF.DOORS.MOTORS | Shutter drive motors | Raise and lower each shutter; manual override chain on the opposite side. |  | 3 | Not specified in EoI |  |  |  | Representative | Representative design |
-| 3 | CRF.EXITS | Personnel exits | Item-2 exits: count not stated in the EoI (RFP-CRF-03). |  | 3 | Not specified in EoI |  |  |  | Representative | RFP clarification |
+| 3 | CRF.EXITS | Personnel fire exits | Escape doors for fire safety as per Indian norms (8a(c)); not a CRF-05 item. Count, size and positions to be designed. |  | 3 | Not specified in EoI |  |  |  | Representative | RFP clarification |
 | 3 | CRF.EXITS.SIGNS | Exit signs | Illuminated exit signs above each personnel exit. |  | 3 | Not specified in EoI |  |  |  | Representative | RFP clarification |
 | 3 | CRF.EXTINGUISHERS | Fire extinguishers | Portable extinguishers at the column lines (count and type to be designed). |  | 6 | Not specified in EoI |  |  |  | Representative | Representative design |
 | 2 | CRF.MARKINGS | Floor markings | Corridor and zone boundaries. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
@@ -580,57 +580,70 @@ Every node of every engineering assembly: the hierarchy the 3D model draws and t
 | 2 | PUMP.PANEL | Pump control panel | Duty/standby sequencing and alarms. |  | 1 | Not specified in EoI | Data out iot-frameworks |  |  | Representative | Representative design |
 | 2 | PUMP.SUPPLY | General water supply tank | Facility water supply (EoI: general water supply). |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
 
-## IVA and EVA Simulation Suits — representative EVA simulation suit
+## IVA and EVA Simulation Suits — representative IVA and EVA simulation suits
 
-- Representative EVA simulation suit on a stand; not a flight-qualified spacesuit.
-- Joint layout and sizing are representative.
+- Representative IVA and EVA simulation suits on donning stands; neither is a flight-qualified suit.
+- Joint layout and sizing are representative; the selected fit and characteristics are set at the RFP.
 
 | Level | ID | Name | Purpose | Dimensions | Qty | Material | Interfaces | Sensors | Failure modes | Fidelity | Source |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | SUIT | EVA simulation suit | Reproduces fit, mobility, ergonomics and handling characteristics for training. |  | 1 | Representative textiles and aluminium bearings |  |  |  | Representative | Representative design |
-| 2 | SUIT.HELMET | Helmet assembly | Head enclosure with visor and comms. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
-| 3 | SUIT.HELMET.SHELL | Helmet bubble | Pressure-shell-shaped helmet (not pressurised). |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
-| 3 | SUIT.HELMET.VISOR | Sun visor | Glare protection. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
-| 3 | SUIT.HELMET.COMMS | Comms cap | Headset and microphones. |  | 1 | Not specified in EoI | Data both mission-control-software |  |  | Representative | Representative design |
-| 3 | SUIT.NECKRING | Neck ring | Helmet-to-torso interface. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
-| 2 | SUIT.TORSO | Hard upper torso | Carries arms, helmet and life-support interfaces. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
-| 3 | SUIT.HUT | Torso shell | Rigid torso structure (representative). |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
-| 3 | SUIT.DCM | Display and control module | Chest-mounted controls (representative). |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
-| 3 | SUIT.PLSS | Backpack interface frame | Mount for cooling and monitoring umbilicals. |  | 1 | Not specified in EoI | Fluid in bas-airlock-module |  |  | Representative | Representative design |
-| 3 | SUIT.SUSP | Suspension interface ring | Attachment point for SsET 06/10 offload. |  | 1 | Not specified in EoI | Mechanical both internal-gravity-offload-system; Mechanical both eva-mobility-simulation-systems |  |  | Representative | Representative design |
-| 3 | SUIT.COOLING | Cooling-garment connector | Liquid cooling inlet/outlet. |  | 2 | Not specified in EoI | Fluid both iot-frameworks |  |  | Representative | Representative design |
-| 3 | SUIT.BIOMED | Monitoring sensor pod | Representative physiological monitoring interface (no data collected here). |  | 1 | Not specified in EoI | Data out specialized-sensor-arrays |  |  | Representative | Representative design |
-| 2 | SUIT.ARMS | Arm assemblies | Shoulder, elbow and wrist bearings with soft segments. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
-| 3 | SUIT.LUA | Left upper arm | Soft segment with a Shoulder bearing; reproduces mobility of the reference suit. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
-| 4 | SUIT.LUA.BEARING | Shoulder bearing | Rotary bearing that sets the joint's range of motion. |  | 1 | Not specified in EoI |  |  | Bearing stiffness out of range | Representative | Representative design |
-| 4 | SUIT.LUA.SEG | Left upper arm soft goods | Restraint and bladder layers (representative). |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
-| 3 | SUIT.LLA | Left lower arm | Soft segment with a Elbow bearing; reproduces mobility of the reference suit. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
-| 4 | SUIT.LLA.BEARING | Elbow bearing | Rotary bearing that sets the joint's range of motion. |  | 1 | Not specified in EoI |  |  | Bearing stiffness out of range | Representative | Representative design |
-| 4 | SUIT.LLA.SEG | Left lower arm soft goods | Restraint and bladder layers (representative). |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
-| 3 | SUIT.RUA | Right upper arm | Soft segment with a Shoulder bearing; reproduces mobility of the reference suit. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
-| 4 | SUIT.RUA.BEARING | Shoulder bearing | Rotary bearing that sets the joint's range of motion. |  | 1 | Not specified in EoI |  |  | Bearing stiffness out of range | Representative | Representative design |
-| 4 | SUIT.RUA.SEG | Right upper arm soft goods | Restraint and bladder layers (representative). |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
-| 3 | SUIT.RLA | Right lower arm | Soft segment with a Elbow bearing; reproduces mobility of the reference suit. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
-| 4 | SUIT.RLA.BEARING | Elbow bearing | Rotary bearing that sets the joint's range of motion. |  | 1 | Not specified in EoI |  |  | Bearing stiffness out of range | Representative | Representative design |
-| 4 | SUIT.RLA.SEG | Right lower arm soft goods | Restraint and bladder layers (representative). |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
-| 3 | SUIT.GLOVES | Gloves with wrist disconnects | Hand mobility and grip. |  | 2 | Not specified in EoI |  |  |  | Representative | Representative design |
-| 3 | SUIT.WRIST | Wrist bearings | Wrist rotation. |  | 2 | Not specified in EoI |  |  |  | Representative | Representative design |
-| 2 | SUIT.LEGS | Lower torso and legs | Hip, knee and ankle mobility. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
-| 3 | SUIT.BRIEF | Brief and waist bearing | Waist rotation. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
-| 3 | SUIT.LTH | Left thigh | Soft segment with a Hip bearing; reproduces mobility of the reference suit. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
-| 4 | SUIT.LTH.BEARING | Hip bearing | Rotary bearing that sets the joint's range of motion. |  | 1 | Not specified in EoI |  |  | Bearing stiffness out of range | Representative | Representative design |
-| 4 | SUIT.LTH.SEG | Left thigh soft goods | Restraint and bladder layers (representative). |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
-| 3 | SUIT.LSH | Left shin | Soft segment with a Knee bearing; reproduces mobility of the reference suit. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
-| 4 | SUIT.LSH.BEARING | Knee bearing | Rotary bearing that sets the joint's range of motion. |  | 1 | Not specified in EoI |  |  | Bearing stiffness out of range | Representative | Representative design |
-| 4 | SUIT.LSH.SEG | Left shin soft goods | Restraint and bladder layers (representative). |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
-| 3 | SUIT.RTH | Right thigh | Soft segment with a Hip bearing; reproduces mobility of the reference suit. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
-| 4 | SUIT.RTH.BEARING | Hip bearing | Rotary bearing that sets the joint's range of motion. |  | 1 | Not specified in EoI |  |  | Bearing stiffness out of range | Representative | Representative design |
-| 4 | SUIT.RTH.SEG | Right thigh soft goods | Restraint and bladder layers (representative). |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
-| 3 | SUIT.RSH | Right shin | Soft segment with a Knee bearing; reproduces mobility of the reference suit. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
-| 4 | SUIT.RSH.BEARING | Knee bearing | Rotary bearing that sets the joint's range of motion. |  | 1 | Not specified in EoI |  |  | Bearing stiffness out of range | Representative | Representative design |
-| 4 | SUIT.RSH.SEG | Right shin soft goods | Restraint and bladder layers (representative). |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
-| 3 | SUIT.BOOTS | Boots | Footwear with restraint cleats. |  | 2 | Not specified in EoI |  |  |  | Representative | Representative design |
-| 2 | SUIT.STAND | Donning stand | Holds the suit for inspection. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 1 | SUIT | IVA and EVA simulation suits | Simulation suits reproducing the fit, mobility, ergonomic and operational characteristics of intra-vehicular (IVA) and extra-vehicular (EVA) suits, with cooling, communications, monitoring and suspension interfaces. |  | 1 | Representative textiles and aluminium bearings |  |  |  | Representative | Representative design |
+| 2 | SUIT.EVA | EVA simulation suit | Extra-vehicular suit: hard upper torso, bearings at every major joint, life-support interface frame and suspension ring. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | SUIT.HELMET | Helmet assembly | Head enclosure with visor and comms. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 4 | SUIT.HELMET.SHELL | Helmet bubble | Pressure-shell-shaped helmet (not pressurised). |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 4 | SUIT.HELMET.VISOR | Sun visor | Glare protection. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 4 | SUIT.HELMET.COMMS | Comms cap | Headset and microphones. |  | 1 | Not specified in EoI | Data both mission-control-software |  |  | Representative | Representative design |
+| 4 | SUIT.NECKRING | Neck ring | Helmet-to-torso interface. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | SUIT.TORSO | Hard upper torso | Carries arms, helmet and life-support interfaces. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 4 | SUIT.HUT | Torso shell | Rigid torso structure (representative). |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 4 | SUIT.DCM | Display and control module | Chest-mounted controls (representative). |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 4 | SUIT.PLSS | Backpack interface frame | Mount for cooling and monitoring umbilicals. |  | 1 | Not specified in EoI | Fluid in bas-airlock-module |  |  | Representative | Representative design |
+| 4 | SUIT.SUSP | Suspension interface ring | Attachment point for SsET 06/10 offload. |  | 1 | Not specified in EoI | Mechanical both internal-gravity-offload-system; Mechanical both eva-mobility-simulation-systems |  |  | Representative | Representative design |
+| 4 | SUIT.COOLING | Cooling-garment connector | Liquid cooling inlet/outlet. |  | 2 | Not specified in EoI | Fluid both iot-frameworks |  |  | Representative | Representative design |
+| 4 | SUIT.BIOMED | Monitoring sensor pod | Representative physiological monitoring interface (no data collected here). |  | 1 | Not specified in EoI | Data out specialized-sensor-arrays |  |  | Representative | Representative design |
+| 3 | SUIT.ARMS | Arm assemblies | Shoulder, elbow and wrist bearings with soft segments. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 4 | SUIT.LUA | Left upper arm | Soft segment with a Shoulder bearing; reproduces mobility of the reference suit. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 5 | SUIT.LUA.BEARING | Shoulder bearing | Rotary bearing that sets the joint's range of motion. |  | 1 | Not specified in EoI |  |  | Bearing stiffness out of range | Representative | Representative design |
+| 5 | SUIT.LUA.SEG | Left upper arm soft goods | Restraint and bladder layers (representative). |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 4 | SUIT.LLA | Left lower arm | Soft segment with a Elbow bearing; reproduces mobility of the reference suit. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 5 | SUIT.LLA.BEARING | Elbow bearing | Rotary bearing that sets the joint's range of motion. |  | 1 | Not specified in EoI |  |  | Bearing stiffness out of range | Representative | Representative design |
+| 5 | SUIT.LLA.SEG | Left lower arm soft goods | Restraint and bladder layers (representative). |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 4 | SUIT.RUA | Right upper arm | Soft segment with a Shoulder bearing; reproduces mobility of the reference suit. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 5 | SUIT.RUA.BEARING | Shoulder bearing | Rotary bearing that sets the joint's range of motion. |  | 1 | Not specified in EoI |  |  | Bearing stiffness out of range | Representative | Representative design |
+| 5 | SUIT.RUA.SEG | Right upper arm soft goods | Restraint and bladder layers (representative). |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 4 | SUIT.RLA | Right lower arm | Soft segment with a Elbow bearing; reproduces mobility of the reference suit. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 5 | SUIT.RLA.BEARING | Elbow bearing | Rotary bearing that sets the joint's range of motion. |  | 1 | Not specified in EoI |  |  | Bearing stiffness out of range | Representative | Representative design |
+| 5 | SUIT.RLA.SEG | Right lower arm soft goods | Restraint and bladder layers (representative). |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 4 | SUIT.GLOVES | Gloves with wrist disconnects | Hand mobility and grip. |  | 2 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 4 | SUIT.WRIST | Wrist bearings | Wrist rotation. |  | 2 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | SUIT.LEGS | Lower torso and legs | Hip, knee and ankle mobility. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 4 | SUIT.BRIEF | Brief and waist bearing | Waist rotation. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 4 | SUIT.LTH | Left thigh | Soft segment with a Hip bearing; reproduces mobility of the reference suit. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 5 | SUIT.LTH.BEARING | Hip bearing | Rotary bearing that sets the joint's range of motion. |  | 1 | Not specified in EoI |  |  | Bearing stiffness out of range | Representative | Representative design |
+| 5 | SUIT.LTH.SEG | Left thigh soft goods | Restraint and bladder layers (representative). |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 4 | SUIT.LSH | Left shin | Soft segment with a Knee bearing; reproduces mobility of the reference suit. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 5 | SUIT.LSH.BEARING | Knee bearing | Rotary bearing that sets the joint's range of motion. |  | 1 | Not specified in EoI |  |  | Bearing stiffness out of range | Representative | Representative design |
+| 5 | SUIT.LSH.SEG | Left shin soft goods | Restraint and bladder layers (representative). |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 4 | SUIT.RTH | Right thigh | Soft segment with a Hip bearing; reproduces mobility of the reference suit. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 5 | SUIT.RTH.BEARING | Hip bearing | Rotary bearing that sets the joint's range of motion. |  | 1 | Not specified in EoI |  |  | Bearing stiffness out of range | Representative | Representative design |
+| 5 | SUIT.RTH.SEG | Right thigh soft goods | Restraint and bladder layers (representative). |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 4 | SUIT.RSH | Right shin | Soft segment with a Knee bearing; reproduces mobility of the reference suit. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 5 | SUIT.RSH.BEARING | Knee bearing | Rotary bearing that sets the joint's range of motion. |  | 1 | Not specified in EoI |  |  | Bearing stiffness out of range | Representative | Representative design |
+| 5 | SUIT.RSH.SEG | Right shin soft goods | Restraint and bladder layers (representative). |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 4 | SUIT.BOOTS | Boots | Footwear with restraint cleats. |  | 2 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | SUIT.STAND | Donning stand | Holds the suit for inspection. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 2 | SUIT.IVA | IVA simulation suit | Intra-vehicular suit: soft full-body suit worn seated in the crew module, with ventilation/cooling, communications and monitoring connections. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | SUIT.IVA.HELMET | Soft helmet | Fabric hood with a hinged visor (representative). |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | SUIT.IVA.VISOR | Visor | Hinged face visor. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | SUIT.IVA.TORSO | Torso coverall | Soft torso with chest pressure-relief and connector panel (representative). |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | SUIT.IVA.ARMS | Arms | Soft sleeves with wrist rings. |  | 2 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | SUIT.IVA.GLOVES | Gloves | Detachable gloves. |  | 2 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | SUIT.IVA.LEGS | Legs | Soft legs with knee patches. |  | 2 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | SUIT.IVA.BOOTS | Boots | Soft boots. |  | 2 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | SUIT.IVA.VENT | Ventilation/cooling connectors | Suit ventilation and cooling inlet/outlet at the thigh. |  | 2 | Not specified in EoI | Fluid both gaganyaan-crew-module |  |  | Representative | Representative design |
+| 3 | SUIT.IVA.COMMS | Communications lead | Headset lead and connector. |  | 1 | Not specified in EoI | Data both mission-control-software |  |  | Representative | Representative design |
+| 3 | SUIT.IVA.BIOMED | Monitoring connector | Representative physiological monitoring interface (no data collected here). |  | 1 | Not specified in EoI | Data out specialized-sensor-arrays |  |  | Representative | Representative design |
+| 3 | SUIT.IVA.STAND | Donning stand | Holds the suit for inspection. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
 
 ## Upper Torso Compression System — seat-integrated, virtual mannequin
 
@@ -684,6 +697,7 @@ Every node of every engineering assembly: the hierarchy the 3D model draws and t
 | 3 | DSK.RHC.BASE | RHC base | Housing with gimbal sensors. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
 | 3 | DSK.RHC.GRIP | RHC grip | Pistol grip. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
 | 2 | DSK.COMPUTER | Real-time computer | Runs the relative-motion solver and drives the platform. |  | 1 | Not specified in EoI | Data out mechanical-docking-platform |  |  | Representative | Representative design |
+| 2 | DSK.MDPIF | Docking-platform interface unit | Links the console to the Mechanical Docking Platform (SsET 05.1): motion commands out, platform state and contact signals in. |  | 1 | Not specified in EoI | Data both mechanical-docking-platform |  |  | Representative | Representative design |
 | 2 | DSK.CHAIR | Operator seat | Seating. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
 
 ## Docking Adaptors and Hatches — representative peripheral adaptor and crew hatch
@@ -1000,13 +1014,16 @@ Every node of every engineering assembly: the hierarchy the 3D model draws and t
 | 3 | SMS.BACK | Back and headrest | Supports the head on the axis. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
 | 3 | SMS.RESTRAINT | Restraint harness | Occupant restraint; interlocked with the drive. |  | 2 | Not specified in EoI |  |  |  | Representative | Representative design |
 | 3 | SMS.FOOT | Footrest | Leg support. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | SMS.MONITOR | Occupant monitoring interface | Connector for occupant monitoring sensors, carried through the slip ring (representative; no data is collected here). |  | 1 | Not specified in EoI | Data out specialized-sensor-arrays |  |  | Representative | Representative design |
 | 3 | SMS.MANNEQUIN | Virtual test mannequin | Inertia stand-in (no physiology). |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
 | 2 | SMS.CONSOLE | Operator console | Supervision, profile selection and monitoring. |  | 1 | Not specified in EoI | Data both mission-control-software |  |  | Representative | Representative design |
 | 2 | SMS.ESTOP | Emergency stop | Operator-side e-stop. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 2 | SMS.CAMMAST | Observation camera mast | Holds the occupant observation camera. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 2 | SMS.CAMERA | Occupant observation camera | Lets the operator supervise the occupant throughout a profile. |  | 1 | Not specified in EoI | Data out camera-system |  |  | Representative | Representative design |
 
 ## Extra Vehicular Activity Mobility Simulation Systems — Skylift gantry
 
-- Representative gantry over static BAS solar-array mock-ups; offload per M-OFFLOAD.
+- Representative gantry over an external task mock-up; offload per M-OFFLOAD. The static BAS solar-array assembly for EVA familiarisation is part of SsET 11.
 
 | Level | ID | Name | Purpose | Dimensions | Qty | Material | Interfaces | Sensors | Failure modes | Fidelity | Source |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -1021,19 +1038,24 @@ Every node of every engineering assembly: the hierarchy the 3D model draws and t
 | 4 | EVA.GIMBAL | Gimbal | Lets the subject rotate freely. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
 | 4 | EVA.SUBJECT | Suited mannequin | Virtual test mannequin in an EVA simulation suit. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
 | 4 | EVA.HELMET | Helmet | Suit helmet (reference). |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
-| 2 | EVA.ARRAYS | Static BAS solar-array assemblies (SsET 11) | EVA familiarisation, inspection and maintenance rehearsal. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
-| 3 | EVA.ARRAYS.MAST | Array mast | Holds the static panels. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
-| 3 | EVA.ARRAYS.PANELS | Static panels | Representative BAS array panels. |  | 4 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 2 | EVA.TASK | External task mock-up | Representative module hull panel for maintenance familiarisation and external task positioning. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | EVA.TASK.PANEL | Hull panel | Representative external surface with an access cover. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | EVA.TASK.COVER | Access cover | Removable cover for maintenance rehearsal. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | EVA.TASK.FRAME | Support frame | Holds the panel upright. |  | 2 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | EVA.TASK.HANDRAILS | Handrails | Translation handrails on the panel. |  | 2 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 2 | EVA.RESTRAINT | Portable foot restraint | Holds the suited subject at the work site. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | EVA.RESTRAINT.POST | Stanchion | Sets the restraint height. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | EVA.RESTRAINT.PLATE | Boot plate | Captures both boots. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
 | 2 | EVA.RECOVERY | Recovery stretcher and platform | Recovery arrangements. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
 
-## Deployable Solar Array — SM deployment/stowage demonstrator
+## Deployable Solar Array — SM deployment/stowage demonstrator and static BAS array
 
 - Panel size and count representative (RFP-SSET-02); hinge dynamics M-SOLAR-DEPLOY.
-- Shown on the SM envelope (2.75 m Ø × 1.8 m).
+- Deployment/stowage demonstrator shown on the SM envelope (2.75 m Ø × 1.8 m); the static BAS solar-array assembly stands beside it for EVA familiarisation, inspection and maintenance rehearsal.
 
 | Level | ID | Name | Purpose | Dimensions | Qty | Material | Interfaces | Sensors | Failure modes | Fidelity | Source |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | DSA | Deployable Solar Array | Electromechanical deployment/stowage demonstrator on the Gaganyaan SM mock-up. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 1 | DSA | Deployable Solar Array | Electromechanical deployment/stowage demonstrator on the Gaganyaan SM mock-up, and a representative static BAS solar-array assembly. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
 | 2 | DSA.SM | SM mock-up (reference) | The AIM-02 envelope the wings mount to. |  | 1 | Not specified in EoI |  |  |  | EoI envelope | EoI-specified |
 | 2 | DSA.W1 | Wing +X | Three-panel wing, deployed by the root-hinge drive. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
 | 3 | DSA.W1.ROOT | Root hinge with motor, gearbox and lock pin | Drives the wing; locks at 90°. |  | 1 | Not specified in EoI | Mechanical in gaganyaan-service-module | Hinge angle; Lock engaged | Hinge jam → stall | Representative | Representative design |
@@ -1063,6 +1085,14 @@ Every node of every engineering assembly: the hierarchy the 3D model draws and t
 | 6 | DSA.W2.P3.SUB | Panel 3 substrate | Honeycomb panel substrate (representative). |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
 | 6 | DSA.W2.P3.CELLS | Panel 3 cells | Representative photovoltaic cell layout. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
 | 3 | DSA.W2.HARNESS | Wing harness | Power and sensor wiring to the SM. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 2 | DSA.BAS | Static BAS solar-array assembly | Representative static BAS solar-array assembly for EVA familiarisation, inspection and maintenance rehearsal (no deployment mechanism). |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | DSA.BAS.BASE | Base frame | Floor-standing base. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | DSA.BAS.MAST | Mast | Carries the array yoke. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | DSA.BAS.YOKE | Yoke | Holds the panels on either side of the mast. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | DSA.BAS.FRAMES | Panel frames | Panel substrates and edge frames. |  | 4 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | DSA.BAS.PANELS | Static panels | Representative BAS array cells (static; inspection and maintenance only). |  | 4 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | DSA.BAS.HANDRAILS | EVA handrails | Translation aids along the array. |  | 2 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | DSA.BAS.JBOX | Harness junction box | Inspection point for the array harness. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
 | 2 | DSA.CTRL | Deployment controller | Sequencer and stall detection. |  | 1 | Not specified in EoI | Data out telemetry-modules |  |  | Representative | Representative design |
 
 ## Camera System — fixed module camera and portable unit

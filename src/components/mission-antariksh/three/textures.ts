@@ -10,8 +10,8 @@ import type { MaterialId } from "@/data/mission-antariksh/assemblies/types";
 export interface SurfaceSet {
   map?: Texture;
   roughnessMap?: Texture;
-  bumpMap?: Texture;
-  bumpScale?: number;
+  /** Relief as a tangent-space normal map (see `relief`). */
+  normalMap?: Texture;
   emissiveMap?: Texture;
 }
 
@@ -80,6 +80,37 @@ function tex(c: HTMLCanvasElement, metres: number, anisotropy: number, srgb: boo
 
 const clamp255 = (x: number) => Math.max(0, Math.min(255, Math.round(x)));
 
+/**
+ * Relief from a height canvas, as a tangent-space normal map. A bump map takes its slopes per screen
+ * pixel, so fine relief (cladding ribs, panel seams) sparkles and crawls whenever the camera moves at
+ * a distance or a grazing angle; a normal map is mip-filtered, so the same relief averages out
+ * smoothly with distance (R2 flicker fix, docs/mission-antariksh/R2-RENDERING-REPORT.md).
+ * `strength` is the slope per unit of height change per texel, as the former bump scale.
+ */
+function relief(height: HTMLCanvasElement, metres: number, a: number, strength: number): Texture {
+  const S = height.width;
+  const src = height.getContext("2d")!.getImageData(0, 0, S, height.height).data;
+  const h = (x: number, y: number) => src[((((y % S) + S) % S) * S + (((x % S) + S) % S)) * 4] / 255;
+  const k = strength * 0.5;
+  const { c, g } = canvas(S);
+  const img = g.createImageData(S, S);
+  for (let y = 0; y < S; y++) {
+    for (let x = 0; x < S; x++) {
+      // Canvas rows run down; the texture's v runs up (flipY), so the v slope changes sign.
+      const nx = -(h(x + 1, y) - h(x - 1, y)) * k;
+      const ny = (h(x, y + 1) - h(x, y - 1)) * k;
+      const l = Math.hypot(nx, ny, 1);
+      const i = (y * S + x) * 4;
+      img.data[i] = clamp255((nx / l) * 127.5 + 127.5);
+      img.data[i + 1] = clamp255((ny / l) * 127.5 + 127.5);
+      img.data[i + 2] = clamp255((1 / l) * 127.5 + 127.5);
+      img.data[i + 3] = 255;
+    }
+  }
+  g.putImageData(img, 0, 0);
+  return tex(c, metres, a, false);
+}
+
 /** Painted panels: 1.2 m seams, fastener rows, faint tonal variation from panel to panel. */
 function paintedPanels(a: number, { metres = 2.4, base = [233, 236, 239] as [number, number, number], seed = 3, pitch = 2 } = {}): SurfaceSet {
   const S = 1024;
@@ -116,7 +147,7 @@ function paintedPanels(a: number, { metres = 2.4, base = [233, 236, 239] as [num
     const y = v * S;
     return clamp255(200 - Math.max(seam(x), seam(y)) * 170 + (rivet(x, y) ? 40 : 0));
   });
-  return { map: tex(colour, metres, a, true), roughnessMap: tex(rough, metres, a, false), bumpMap: tex(bump, metres, a, false), bumpScale: 1.5 };
+  return { map: tex(colour, metres, a, true), roughnessMap: tex(rough, metres, a, false), normalMap: relief(bump, metres, a, 1.5) };
 }
 
 /** MMOD shield panels: square bolted panels, each a slightly different white, with corner bolts. */
@@ -152,7 +183,7 @@ function shieldPanels(a: number): SurfaceSet {
     return clamp255((g < 3 ? 40 : g < 10 ? 40 + (g - 3) * 22 : 200) + (bolt(x, y) ? 50 : 0));
   });
   const rough = paint(S, (u, v) => clamp255(150 + (n(u * 32, v * 32) - 0.5) * 60));
-  return { map: tex(colour, metres, a, true), roughnessMap: tex(rough, metres, a, false), bumpMap: tex(bump, metres, a, false), bumpScale: 2.2 };
+  return { map: tex(colour, metres, a, true), roughnessMap: tex(rough, metres, a, false), normalMap: relief(bump, metres, a, 2.2) };
 }
 
 /** Quilted beta-cloth blanket: woven fabric with stitched quilting and soft pillows between stitches. */
@@ -181,7 +212,7 @@ function quilted(a: number): SurfaceSet {
     const cy = Math.sin(((y % q) / q) * Math.PI);
     return clamp255(60 + 170 * Math.pow(cx * cy, 0.6) + (n(u * 64, v * 64) - 0.5) * 30);
   });
-  return { map: tex(colour, metres, a, true), bumpMap: tex(bump, metres, a, false), bumpScale: 3.5 };
+  return { map: tex(colour, metres, a, true), normalMap: relief(bump, metres, a, 3.5) };
 }
 
 /** Crinkled multi-layer insulation (silver or gold): soft facets catch the light at different angles. */
@@ -234,7 +265,7 @@ function foil(a: number, tint: "gold" | "silver"): SurfaceSet {
   colour.g.imageSmoothingQuality = bump.g.imageSmoothingQuality = "high";
   colour.g.drawImage(small.c, 0, 0, S, S);
   bump.g.drawImage(bumpSmall.c, 0, 0, S, S);
-  return { map: tex(colour.c, 0.7, a, true), bumpMap: tex(bump.c, 0.7, a, false), bumpScale: 4 };
+  return { map: tex(colour.c, 0.7, a, true), normalMap: relief(bump.c, 0.7, a, 4) };
 }
 
 /** Brushed metal: fine directional streaks in roughness and a whisper in colour. */
@@ -300,7 +331,7 @@ function cladding(a: number): SurfaceSet {
     return [clamp255(150 + k * 18 + m), clamp255(158 + k * 18 + m), clamp255(166 + k * 16 + m)];
   });
   const bump = paint(S, (u) => clamp255(60 + rib(u * S) * 190));
-  return { map: tex(colour, metres, a, true), bumpMap: tex(bump, metres, a, false), bumpScale: 6 };
+  return { map: tex(colour, metres, a, true), normalMap: relief(bump, metres, a, 6) };
 }
 
 /** Ablative heat-shield finish: charcoal honeycomb cells with a burnished sheen. */
@@ -324,7 +355,7 @@ function ablative(a: number): SurfaceSet {
     return [clamp255(46 + m + wall), clamp255(41 + m + wall), clamp255(38 + m + wall)];
   });
   const bump = paint(S, (u, v) => clamp255(hex(u * S, v * S) > 0.86 ? 220 : 110 + (n(u * 48, v * 48) - 0.5) * 50));
-  return { map: tex(colour, metres, a, true), bumpMap: tex(bump, metres, a, false), bumpScale: 2 };
+  return { map: tex(colour, metres, a, true), normalMap: relief(bump, metres, a, 2) };
 }
 
 /** Radiator panels: white face sheets with flow tubes every 0.1 m. */
@@ -338,7 +369,7 @@ function radiator(a: number): SurfaceSet {
     return [clamp255(238 + t + seam), clamp255(240 + t + seam), clamp255(242 + t + seam)];
   });
   const bump = paint(S, (u) => (tube(u * S) ? 230 : 90));
-  return { map: tex(colour, metres, a, true), bumpMap: tex(bump, metres, a, false), bumpScale: 2 };
+  return { map: tex(colour, metres, a, true), normalMap: relief(bump, metres, a, 2) };
 }
 
 /** Solar cells with cropped corners, gridlines and busbars on a dark substrate (0.4 m tile). */

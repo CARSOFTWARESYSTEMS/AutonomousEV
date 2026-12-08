@@ -154,7 +154,7 @@ function Telemetry({ clock, scene }: { clock: CinematicClock; scene: number }) {
         return (
           <div key={r.label} className={styles.readout}>
             <dt>{r.label}</dt>
-            <dd>
+            <dd className={styles.reading}>
               <span className={styles.value}>{v.text}</span>
               {v.state && (
                 <span className={styles.state} data-state={v.state}>
@@ -504,7 +504,7 @@ export default function AntarikshHero() {
                 </Link>
               </section>
             )}
-            <section className={styles.card} aria-labelledby="antariksh-scene">
+            <section className={`${styles.card} ${styles.sceneCard}`} aria-labelledby="antariksh-scene">
               <div className={styles.cardHead}>
                 <span className={styles.kicker}>
                   Scene {def.number} · {def.group}
@@ -524,35 +524,41 @@ export default function AntarikshHero() {
                   Inspect in the Research Lab <ArrowRight size={14} aria-hidden />
                 </Link>
               )}
-            </section>
-            <section className={styles.card} aria-labelledby="antariksh-telemetry">
-              <div className={styles.cardHead}>
-                <span id="antariksh-telemetry" className={styles.kicker}>
-                  Engineering values
-                </span>
-                <span className={styles.simTag}>Simulated</span>
+              {/* One card, three layers: the scene, its live values, then the systems in view behind a
+                  disclosure (the panel used to stack three cards and hide the last on short screens). */}
+              <div className={styles.cardPart} role="group" aria-labelledby="antariksh-telemetry">
+                <div className={styles.cardHead}>
+                  <span id="antariksh-telemetry" className={styles.kicker}>
+                    Engineering values
+                  </span>
+                  <span className={styles.simTag}>Simulated</span>
+                </div>
+                <Telemetry clock={clock} scene={scene} />
               </div>
-              <Telemetry clock={clock} scene={scene} />
-            </section>
-            <section className={styles.card} aria-labelledby="antariksh-inview">
-              <span id="antariksh-inview" className={styles.kicker}>
-                Systems in view
-              </span>
-              <ul className={styles.systems}>
-                {def.systems.map((slug) => {
-                  const s = systemEntry(slug);
-                  if (!s) return null;
-                  return (
-                    <li key={slug}>
-                      <Link href={`${LAB_HREF}/projects/${slug}`} onClick={(e) => toLab(e, `${LAB_HREF}/projects/${slug}`)}>
-                        <span className={styles.sysId}>{s.eoiId ?? s.category}</span>
-                        <span>{s.name}</span>
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
-              <p className={styles.honesty}>{def.honesty}</p>
+              <details className={styles.inView}>
+                <summary>
+                  <span id="antariksh-inview" className={styles.kicker}>
+                    Systems in view
+                  </span>
+                  <span className={styles.inViewCount}>{def.systems.filter((slug) => systemEntry(slug)).length}</span>
+                  <ChevronDown size={15} aria-hidden className={styles.inViewChevron} />
+                </summary>
+                <ul className={styles.systems} aria-labelledby="antariksh-inview">
+                  {def.systems.map((slug) => {
+                    const s = systemEntry(slug);
+                    if (!s) return null;
+                    return (
+                      <li key={slug}>
+                        <Link href={`${LAB_HREF}/projects/${slug}`} onClick={(e) => toLab(e, `${LAB_HREF}/projects/${slug}`)}>
+                          <span className={styles.sysId}>{s.eoiId ?? s.category}</span>
+                          <span>{s.name}</span>
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+                <p className={styles.honesty}>{def.honesty}</p>
+              </details>
             </section>
           </aside>
 

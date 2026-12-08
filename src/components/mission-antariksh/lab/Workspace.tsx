@@ -301,10 +301,65 @@ function nearestModel(path: PartNode[] | null): ModelEntry | undefined {
   return undefined;
 }
 
+// The inspector's sections fall into three tabs, so a selection opens on a short overview and the
+// engineering detail and the evidence are one tap away (no section is dropped). The tab chosen is
+// kept as the selection changes; a tab a selection has nothing for is skipped.
+type InspView = "overview" | "engineering" | "verification";
+type InspGroups = Record<InspView, { n: number; body: React.ReactNode }>;
+const INSP_TABS: { id: InspView; label: string; hint: string }[] = [
+  { id: "overview", label: "Overview", hint: "What it is, its hardware and its specifications" },
+  { id: "engineering", label: "Engineering", hint: "Interfaces, physics, behaviour, software and telemetry" },
+  { id: "verification", label: "Verification", hint: "Safety, tests, the EoI source and what is not claimed" },
+];
+
+function InspTabs({ groups, view, onView }: { groups: InspGroups; view: InspView; onView: (v: InspView) => void }) {
+  const tabs = INSP_TABS.filter((t) => groups[t.id].n > 0);
+  const active = tabs.find((t) => t.id === view) ?? tabs[0];
+  const refs = useRef<(HTMLButtonElement | null)[]>([]);
+  const onKey = (e: KeyboardEvent, i: number) => {
+    const to = e.key === "ArrowRight" ? i + 1 : e.key === "ArrowLeft" ? i - 1 : e.key === "Home" ? 0 : e.key === "End" ? tabs.length - 1 : null;
+    if (to === null) return;
+    e.preventDefault();
+    const j = (to + tabs.length) % tabs.length;
+    onView(tabs[j].id);
+    refs.current[j]?.focus();
+  };
+  return (
+    <>
+      <div className={styles.inspTabs} role="tablist" aria-label="Inspector sections">
+        {tabs.map((t, i) => (
+          <button
+            key={t.id}
+            ref={(el) => {
+              refs.current[i] = el;
+            }}
+            type="button"
+            role="tab"
+            id={`ws-insp-tab-${t.id}`}
+            aria-selected={t.id === active.id}
+            aria-controls="ws-insp-panel"
+            tabIndex={t.id === active.id ? 0 : -1}
+            title={t.hint}
+            onClick={() => onView(t.id)}
+            onKeyDown={(e) => onKey(e, i)}
+          >
+            {t.label}
+            <span aria-label={`${groups[t.id].n} sections`}>{groups[t.id].n}</span>
+          </button>
+        ))}
+      </div>
+      <div id="ws-insp-panel" className={styles.inspPanel} role="tabpanel" aria-labelledby={`ws-insp-tab-${active.id}`}>
+        {groups[active.id].body}
+      </div>
+    </>
+  );
+}
+
 const finish = (mat?: string) => (mat ? mat.replace(/-/g, " ").replace(/^./, (c) => c.toUpperCase()) : null);
 
 function Inspector({ node, onSelect, onClose }: { node: TreeNode; onSelect: (key: string, from: "inspector") => void; onClose?: () => void }) {
   const select = (k: string) => onSelect(k, "inspector");
+  const [view, setView] = useState<InspView>("overview");
   const crumbs = ancestry(TREE, node.key)
     .slice(1, -1)
     .map((k) => TREE.byKey.get(k)!)
@@ -407,126 +462,153 @@ function Inspector({ node, onSelect, onClose }: { node: TreeNode; onSelect: (key
     return (
       <>
         {head(`${s.eoiId ?? CATEGORY[s.category].letter} · ${CATEGORY[s.category].name}`, s.name, <Badge tone={s.maturity === "Simulation (tested)" ? "tested" : s.maturity === "Visualisation" ? "visual" : s.maturity === "Specification" ? "spec" : "planned"}>{s.maturity}</Badge>)}
-        <Section title="Overview">
-          <p className={styles.text}>{s.summary}</p>
-        </Section>
-        {(a || node.shared) && (
-          <Section title="Hardware" note={<Badge tone="visual">Representative design</Badge>}>
-            {a && (
-              <>
-                <p className={styles.text}>
-                  {a.name}. {countParts(a.root).toLocaleString("en-IN")} parts counting repeated fasteners, {node.placed ? "placed in the facility view" : "shown on its project page (not placed in the facility view)"}.
-                </p>
-                <ul className={styles.list}>
-                  {a.notes.map((n) => (
-                    <li key={n}>{n}</li>
-                  ))}
-                </ul>
-              </>
-            )}
-            {node.shared && <p className={styles.text}>Shares the {node.shared} assembly with another system.</p>}
-          </Section>
-        )}
-        {s.specs.length > 0 && (
-          <Section title="Specifications">
-            <dl className={styles.specs}>
-              {s.specs.map((x) => (
-                <div key={x.label}>
-                  <dt>{x.label}</dt>
-                  <dd>
-                    {x.value} <Badge tone={SOURCE_TONE[x.source]}>{CLASSIFICATIONS[x.source].label}</Badge>
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          </Section>
-        )}
-        {s.interfaces.length > 0 && (
-          <Section title="Interfaces">
-            <InterfaceList items={s.interfaces} onSelect={select} />
-          </Section>
-        )}
-        {models.length > 0 && (
-          <Section title="Physics and mathematics">
-            {models.map((m) => (
-              <ModelBlock key={m.id} m={m} />
-            ))}
-          </Section>
-        )}
-        {s.simulations.length > 0 && (
-          <Section title="Behaviour and simulation">
-            <ul className={styles.statusList}>
-              {s.simulations.map((x) => (
-                <li key={x.name}>
-                  <span>{x.name}</span> <Badge tone={STATUS_TONE[x.status]}>{STATUS_LABEL[x.status]}</Badge>
-                </li>
-              ))}
-            </ul>
-          </Section>
-        )}
-        {s.softwareDev.length > 0 && (
-          <Section title="Software and firmware">
-            <ul className={styles.list}>
-              {s.softwareDev.map((x) => (
-                <li key={x}>{x}</li>
-              ))}
-            </ul>
-          </Section>
-        )}
-        {s.telemetry.length > 0 && (
-          <Section title="Telemetry" note={<Badge tone="assumption">Simulated or planned · no live data</Badge>}>
-            <ul className={styles.list}>
-              {s.telemetry.map((x) => (
-                <li key={x}>{x}</li>
-              ))}
-            </ul>
-          </Section>
-        )}
-        {s.safety.length > 0 && (
-          <Section title="Safety">
-            <ul className={styles.list}>
-              {s.safety.map((x) => (
-                <li key={x}>{x}</li>
-              ))}
-            </ul>
-          </Section>
-        )}
-        {(s.testing.length > 0 || models.length > 0) && (
-          <Section title="Verification">
-            <ul className={styles.list}>
-              {s.testing.map((x) => (
-                <li key={x}>{x}</li>
-              ))}
-              {models.map((m) => (
-                <li key={m.id}>
-                  {m.id}: <span className={styles.mono}>{m.tests}</span>
-                </li>
-              ))}
-            </ul>
-            <p className={styles.note}>No hardware-in-the-loop or physical validation has been performed.</p>
-          </Section>
-        )}
-        <Section title="Source" note={<Badge tone="eoi">EoI pages {s.pages.join(", ")}</Badge>}>
-          <blockquote className={styles.quote}>{s.eoiText}</blockquote>
-          {reqs.length > 0 && (
-            <p className={styles.reqs}>
-              {reqs.map((r) => (
-                <span key={r.id} className={styles.mono} title={r.text}>
-                  {r.eoiId ?? r.id}
-                </span>
-              ))}
-            </p>
-          )}
-        </Section>
-        {s.cautions.length > 0 && (
-          <Section title="Not claimed">
-            <ul className={styles.list}>
-              {s.cautions.map((x) => (
-                <li key={x}>{x}</li>
-              ))}
-            </ul>
-          </Section>
-        )}
+        <InspTabs
+          view={view}
+          onView={setView}
+          groups={{
+            overview: {
+              n: 1 + Number(!!(a || node.shared)) + Number(s.specs.length > 0),
+              body: (
+                <>
+                  <Section title="Overview">
+                    <p className={styles.text}>{s.summary}</p>
+                  </Section>
+                  {(a || node.shared) && (
+                    <Section title="Hardware" note={<Badge tone="visual">Representative design</Badge>}>
+                      {a && (
+                        <>
+                          <p className={styles.text}>
+                            {a.name}. {countParts(a.root).toLocaleString("en-IN")} parts counting repeated fasteners, {node.placed ? "placed in the facility view" : "shown on its project page (not placed in the facility view)"}.
+                          </p>
+                          <ul className={styles.list}>
+                            {a.notes.map((n) => (
+                              <li key={n}>{n}</li>
+                            ))}
+                          </ul>
+                        </>
+                      )}
+                      {node.shared && <p className={styles.text}>Shares the {node.shared} assembly with another system.</p>}
+                    </Section>
+                  )}
+                  {s.specs.length > 0 && (
+                    <Section title="Specifications">
+                      <dl className={styles.specs}>
+                        {s.specs.map((x) => (
+                          <div key={x.label}>
+                            <dt>{x.label}</dt>
+                            <dd>
+                              {x.value} <Badge tone={SOURCE_TONE[x.source]}>{CLASSIFICATIONS[x.source].label}</Badge>
+                            </dd>
+                          </div>
+                        ))}
+                      </dl>
+                    </Section>
+                  )}
+                </>
+              ),
+            },
+            engineering: {
+              n: [s.interfaces, models, s.simulations, s.softwareDev, s.telemetry].filter((x) => x.length > 0).length,
+              body: (
+                <>
+                  {s.interfaces.length > 0 && (
+                    <Section title="Interfaces">
+                      <InterfaceList items={s.interfaces} onSelect={select} />
+                    </Section>
+                  )}
+                  {models.length > 0 && (
+                    <Section title="Physics and mathematics">
+                      {models.map((m) => (
+                        <ModelBlock key={m.id} m={m} />
+                      ))}
+                    </Section>
+                  )}
+                  {s.simulations.length > 0 && (
+                    <Section title="Behaviour and simulation">
+                      <ul className={styles.statusList}>
+                        {s.simulations.map((x) => (
+                          <li key={x.name}>
+                            <span>{x.name}</span> <Badge tone={STATUS_TONE[x.status]}>{STATUS_LABEL[x.status]}</Badge>
+                          </li>
+                        ))}
+                      </ul>
+                    </Section>
+                  )}
+                  {s.softwareDev.length > 0 && (
+                    <Section title="Software and firmware">
+                      <ul className={styles.list}>
+                        {s.softwareDev.map((x) => (
+                          <li key={x}>{x}</li>
+                        ))}
+                      </ul>
+                    </Section>
+                  )}
+                  {s.telemetry.length > 0 && (
+                    <Section title="Telemetry" note={<Badge tone="assumption">Simulated or planned · no live data</Badge>}>
+                      <ul className={styles.list}>
+                        {s.telemetry.map((x) => (
+                          <li key={x}>{x}</li>
+                        ))}
+                      </ul>
+                    </Section>
+                  )}
+                </>
+              ),
+            },
+            verification: {
+              n: 1 + Number(s.safety.length > 0) + Number(s.testing.length > 0 || models.length > 0) + Number(s.cautions.length > 0),
+              body: (
+                <>
+                  {s.safety.length > 0 && (
+                    <Section title="Safety">
+                      <ul className={styles.list}>
+                        {s.safety.map((x) => (
+                          <li key={x}>{x}</li>
+                        ))}
+                      </ul>
+                    </Section>
+                  )}
+                  {(s.testing.length > 0 || models.length > 0) && (
+                    <Section title="Verification">
+                      <ul className={styles.list}>
+                        {s.testing.map((x) => (
+                          <li key={x}>{x}</li>
+                        ))}
+                        {models.map((m) => (
+                          <li key={m.id}>
+                            {m.id}: <span className={styles.mono}>{m.tests}</span>
+                          </li>
+                        ))}
+                      </ul>
+                      <p className={styles.note}>No hardware-in-the-loop or physical validation has been performed.</p>
+                    </Section>
+                  )}
+                  <Section title="Source" note={<Badge tone="eoi">EoI pages {s.pages.join(", ")}</Badge>}>
+                    <blockquote className={styles.quote}>{s.eoiText}</blockquote>
+                    {reqs.length > 0 && (
+                      <p className={styles.reqs}>
+                        {reqs.map((r) => (
+                          <span key={r.id} className={styles.mono} title={r.text}>
+                            {r.eoiId ?? r.id}
+                          </span>
+                        ))}
+                      </p>
+                    )}
+                  </Section>
+                  {s.cautions.length > 0 && (
+                    <Section title="Not claimed">
+                      <ul className={styles.list}>
+                        {s.cautions.map((x) => (
+                          <li key={x}>{x}</li>
+                        ))}
+                      </ul>
+                    </Section>
+                  )}
+                </>
+              ),
+            },
+          }}
+        />
         <div className={styles.inspLinks}>
           <Link href={projectHref(s.slug)}>Project page</Link>
           {(s.models.length > 0 || s.assembly) && <Link href={studioHref(s.slug)}>Engineering studio</Link>}
@@ -555,124 +637,151 @@ function Inspector({ node, onSelect, onClose }: { node: TreeNode; onSelect: (key
           {node.internal && <Badge tone="documented">Internal</Badge>}
         </>,
       )}
-      <Section title="Overview">
-        <p className={styles.text}>{p.fn}</p>
-        {node.placed === false && <p className={styles.note}>Not drawn in the facility view: open the engineering studio to see it in 3D.</p>}
-      </Section>
-      {(dims || p.material || p.mat || (p.instances?.length ?? 0) > 1) && (
-        <Section title="Hardware">
-          <dl className={styles.facts}>
-            {dims && (
-              <div>
-                <dt>Size</dt>
-                <dd>{dims}</dd>
-              </div>
-            )}
-            {(p.instances?.length ?? 0) > 1 && (
-              <div>
-                <dt>Quantity</dt>
-                <dd>{p.instances!.length}</dd>
-              </div>
-            )}
-            {p.material && (
-              <div>
-                <dt>Material</dt>
-                <dd>{p.material}</dd>
-              </div>
-            )}
-            {p.mat && (
-              <div>
-                <dt>Finish (model)</dt>
-                <dd>{finish(p.mat)}</dd>
-              </div>
-            )}
-          </dl>
-        </Section>
-      )}
-      {(p.children?.length ?? 0) > 0 && (
-        <Section title="Internal construction">
-          <ul className={styles.navList}>
-            {p.children!.map((c) => (
-              <li key={c.id}>
-                <button type="button" onClick={() => select(`part:${c.id}`)}>
-                  {c.name}
-                  {c.internal && <span>int</span>}
-                  {(c.instances?.length ?? 0) > 1 && <span>×{c.instances!.length}</span>}
-                </button>
-              </li>
-            ))}
-          </ul>
-        </Section>
-      )}
-      {(p.interfaces?.length ?? 0) > 0 && (
-        <Section title="Interfaces">
-          <InterfaceList items={p.interfaces!} onSelect={select} />
-        </Section>
-      )}
-      {(p.joint || (p.states?.length ?? 0) > 0) && (
-        <Section title="Behaviour">
-          {p.joint && (
-            <p className={styles.text}>
-              {p.joint.kind === "revolute" ? "Revolute" : "Prismatic"} joint about local ({p.joint.axis.join(", ")}), driven by <span className={styles.mono}>{p.joint.driver}</span>
-              {model ? ` from ${model.id}` : ""}.
-            </p>
-          )}
-          {(p.states?.length ?? 0) > 0 && (
-            <p className={styles.chips}>
-              {p.states!.map((x) => (
-                <span key={x}>{x}</span>
-              ))}
-            </p>
-          )}
-        </Section>
-      )}
-      {model && (
-        <Section title="Physics and mathematics">
-          <ModelBlock m={model} />
-        </Section>
-      )}
-      {(p.sensors?.length ?? 0) > 0 && (
-        <Section title="Sensors and telemetry" note={<Badge tone="assumption">Representative · no live data</Badge>}>
-          <ul className={styles.list}>
-            {p.sensors!.map((x) => (
-              <li key={x}>{x}</li>
-            ))}
-          </ul>
-        </Section>
-      )}
-      {(p.failures?.length ?? 0) > 0 && (
-        <Section title="Fault modes" note={<Badge tone="assumption">Simulated</Badge>}>
-          <ul className={styles.list}>
-            {p.failures!.map((x) => (
-              <li key={x}>{x}</li>
-            ))}
-          </ul>
-        </Section>
-      )}
-      {p.maintenance && (
-        <Section title="Maintenance">
-          <p className={styles.text}>{p.maintenance}</p>
-        </Section>
-      )}
-      {model && (
-        <Section title="Verification">
-          <p className={styles.text}>
-            {model.id} is verified by <span className={styles.mono}>{model.tests}</span>. No hardware-in-the-loop or physical validation has been performed.
-          </p>
-        </Section>
-      )}
-      <Section title="Source">
-        <p className={styles.text}>{CLASSIFICATIONS[source].text}</p>
-        {s && (
-          <p className={styles.text}>
-            Belongs to{" "}
-            <button type="button" className={styles.linkish} onClick={() => select(`sys:${s.slug}`)}>
-              {sysName(s.slug)}
-            </button>{" "}
-            (EoI pages {s.pages.join(", ")}).
-          </p>
-        )}
-      </Section>
+      <InspTabs
+        view={view}
+        onView={setView}
+        groups={{
+          overview: {
+            n: 1 + Number(!!(dims || p.material || p.mat || (p.instances?.length ?? 0) > 1)) + Number((p.children?.length ?? 0) > 0),
+            body: (
+              <>
+                <Section title="Overview">
+                  <p className={styles.text}>{p.fn}</p>
+                  {node.placed === false && <p className={styles.note}>Not drawn in the facility view: open the engineering studio to see it in 3D.</p>}
+                </Section>
+                {(dims || p.material || p.mat || (p.instances?.length ?? 0) > 1) && (
+                  <Section title="Hardware">
+                    <dl className={styles.facts}>
+                      {dims && (
+                        <div>
+                          <dt>Size</dt>
+                          <dd>{dims}</dd>
+                        </div>
+                      )}
+                      {(p.instances?.length ?? 0) > 1 && (
+                        <div>
+                          <dt>Quantity</dt>
+                          <dd>{p.instances!.length}</dd>
+                        </div>
+                      )}
+                      {p.material && (
+                        <div>
+                          <dt>Material</dt>
+                          <dd>{p.material}</dd>
+                        </div>
+                      )}
+                      {p.mat && (
+                        <div>
+                          <dt>Finish (model)</dt>
+                          <dd>{finish(p.mat)}</dd>
+                        </div>
+                      )}
+                    </dl>
+                  </Section>
+                )}
+                {(p.children?.length ?? 0) > 0 && (
+                  <Section title="Internal construction">
+                    <ul className={styles.navList}>
+                      {p.children!.map((c) => (
+                        <li key={c.id}>
+                          <button type="button" onClick={() => select(`part:${c.id}`)}>
+                            {c.name}
+                            {c.internal && <span>int</span>}
+                            {(c.instances?.length ?? 0) > 1 && <span>×{c.instances!.length}</span>}
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  </Section>
+                )}
+              </>
+            ),
+          },
+          engineering: {
+            n: [(p.interfaces?.length ?? 0) > 0, !!(p.joint || (p.states?.length ?? 0) > 0), !!model, (p.sensors?.length ?? 0) > 0, (p.failures?.length ?? 0) > 0, !!p.maintenance].filter(Boolean).length,
+            body: (
+              <>
+                {(p.interfaces?.length ?? 0) > 0 && (
+                  <Section title="Interfaces">
+                    <InterfaceList items={p.interfaces!} onSelect={select} />
+                  </Section>
+                )}
+                {(p.joint || (p.states?.length ?? 0) > 0) && (
+                  <Section title="Behaviour">
+                    {p.joint && (
+                      <p className={styles.text}>
+                        {p.joint.kind === "revolute" ? "Revolute" : "Prismatic"} joint about local ({p.joint.axis.join(", ")}), driven by <span className={styles.mono}>{p.joint.driver}</span>
+                        {model ? ` from ${model.id}` : ""}.
+                      </p>
+                    )}
+                    {(p.states?.length ?? 0) > 0 && (
+                      <p className={styles.chips}>
+                        {p.states!.map((x) => (
+                          <span key={x}>{x}</span>
+                        ))}
+                      </p>
+                    )}
+                  </Section>
+                )}
+                {model && (
+                  <Section title="Physics and mathematics">
+                    <ModelBlock m={model} />
+                  </Section>
+                )}
+                {(p.sensors?.length ?? 0) > 0 && (
+                  <Section title="Sensors and telemetry" note={<Badge tone="assumption">Representative · no live data</Badge>}>
+                    <ul className={styles.list}>
+                      {p.sensors!.map((x) => (
+                        <li key={x}>{x}</li>
+                      ))}
+                    </ul>
+                  </Section>
+                )}
+                {(p.failures?.length ?? 0) > 0 && (
+                  <Section title="Fault modes" note={<Badge tone="assumption">Simulated</Badge>}>
+                    <ul className={styles.list}>
+                      {p.failures!.map((x) => (
+                        <li key={x}>{x}</li>
+                      ))}
+                    </ul>
+                  </Section>
+                )}
+                {p.maintenance && (
+                  <Section title="Maintenance">
+                    <p className={styles.text}>{p.maintenance}</p>
+                  </Section>
+                )}
+              </>
+            ),
+          },
+          verification: {
+            n: 1 + Number(!!model),
+            body: (
+              <>
+                {model && (
+                  <Section title="Verification">
+                    <p className={styles.text}>
+                      {model.id} is verified by <span className={styles.mono}>{model.tests}</span>. No hardware-in-the-loop or physical validation has been performed.
+                    </p>
+                  </Section>
+                )}
+                <Section title="Source">
+                  <p className={styles.text}>{CLASSIFICATIONS[source].text}</p>
+                  {s && (
+                    <p className={styles.text}>
+                      Belongs to{" "}
+                      <button type="button" className={styles.linkish} onClick={() => select(`sys:${s.slug}`)}>
+                        {sysName(s.slug)}
+                      </button>{" "}
+                      (EoI pages {s.pages.join(", ")}).
+                    </p>
+                  )}
+                </Section>
+              </>
+            ),
+          },
+        }}
+      />
       {s && (
         <div className={styles.inspLinks}>
           <Link href={studioHref(s.slug)}>Open in engineering studio</Link>

@@ -77,7 +77,7 @@ function makeMaterial(f: Finish, surface: SurfaceSet | null): Material {
     color: new Color(surface?.map && !surface.emissiveMap ? "#ffffff" : f.color),
     ...(surface?.map ? { map: surface.map } : {}),
     ...(surface?.roughnessMap ? { roughnessMap: surface.roughnessMap } : {}),
-    ...(surface?.bumpMap ? { bumpMap: surface.bumpMap, bumpScale: surface.bumpScale ?? 1 } : {}),
+    ...(surface?.normalMap ? { normalMap: surface.normalMap } : {}),
     ...(surface?.emissiveMap ? { emissiveMap: surface.emissiveMap } : {}),
     metalness: f.metalness,
     roughness: f.roughness,
