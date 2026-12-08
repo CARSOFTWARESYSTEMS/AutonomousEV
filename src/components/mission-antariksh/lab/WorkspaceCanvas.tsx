@@ -12,6 +12,7 @@ import { DEFAULT_VIEW, type ViewState } from "../three/AssemblyView";
 import { DriverBank, Facility, HangarLighting, LibraryProvider } from "../three/scene";
 import { Apron, Effects, ToneMapper } from "../three/stage";
 import { Cell, setBackground } from "../three/mutate";
+import { TwinProbe } from "../three/probe";
 
 export interface WorkspaceHover {
   id: string;
@@ -176,6 +177,7 @@ function WorkspaceCanvas({ quality, selected, accent, focus, blackout, xray, imm
       <OrbitControls ref={controls} makeDefault target={OVERVIEW.target.toArray()} enableDamping dampingFactor={0.12} maxPolarAngle={Math.PI / 2.02} minDistance={0.6} maxDistance={180} />
       <Focus focus={focus} controls={controls} />
       <WheelPolicy immersive={immersive} />
+      <TwinProbe />
       {high && <Effects ao={!touch} msaa={touch ? 0 : 4} aoRadius={1.2} intensity={2} />}
     </Canvas>
   );

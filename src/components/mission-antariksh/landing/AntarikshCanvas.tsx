@@ -24,6 +24,7 @@ import { OrbitalScene, STATION_ROT } from "../three/OrbitalScene";
 import { DEFAULT_VIEW, LibraryContext, type ViewState } from "../three/AssemblyView";
 import { Cell, setBackground, setEnvironmentIntensity, setInfoAutoReset, setLocalClipping, setTouchAction } from "../three/mutate";
 import { Apron, Effects, ToneMapper, makeHangarEnvironment } from "../three/stage";
+import { TwinProbe } from "../three/probe";
 import { ROOF_CUTAWAY, SCENES, driversAt, type V3 } from "./cinematic";
 import type { CinematicClock } from "./clock";
 
@@ -266,7 +267,8 @@ function PageFriendlyControls({ controls, interactive, onUserCamera }: { control
 /**
  * Pixel ratio with hysteresis: after a warm-up, step down 0.25 when two consecutive windows run
  * below 45 fps, step up when four run above 58; after the third change the ratio is fixed, so it
- * never oscillates. At ratio 1, a further slow window switches the post chain to economy (no AO).
+ * never oscillates. At ratio 1, a further slow window switches the post chain to economy (no AO;
+ * multisampling stays, so edges do not suddenly start to crawl).
  * The ceiling is the screen's own ratio (capped at `max`): a 1× screen is never rendered above 1×.
  */
 function Adaptive({ max, onEconomy }: { max: number; onEconomy: () => void }) {
@@ -476,9 +478,10 @@ function AntarikshCanvas({ clock, quality, reducedMotion, active, userCamera, in
       <Framing panel={panel} />
       <PageFriendlyControls controls={controls} interactive={interactive} onUserCamera={onUserCamera} />
       <LabelProjector anchor={anchor} label={label} enabled={labels} reserveRight={panel ? 420 : 0} />
-      {high && <Effects ao={!touch && !economy} msaa={touch || economy ? 0 : 4} aoRadius={env === "orbit" ? 3 : 1.6} intensity={env === "orbit" ? 1.2 : 2.2} />}
+      {high && <Effects ao={!touch && !economy} msaa={touch ? 0 : 4} aoRadius={env === "orbit" ? 3 : 1.6} intensity={env === "orbit" ? 1.2 : 2.2} />}
       {high && <Adaptive max={maxDpr} onEconomy={() => setEconomy(true)} />}
       <DebugInfo />
+      <TwinProbe />
     </Canvas>
   );
 }

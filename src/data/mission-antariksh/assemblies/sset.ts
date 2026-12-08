@@ -2,7 +2,7 @@
 // representative engineering assembly; articulated parts carry joints driven by the simulations.
 // Origin at the floor centre of each system.
 import type { Assembly, PartNode, V3 } from "./types";
-import { ALONG_X, ALONG_Z, box, cyl, group, lathe, part, ring, sphere, torus } from "./build";
+import { ALONG_X, ALONG_Z, box, cyl, group, lathe, part, rbox, ring, sphere, torus } from "./build";
 import { ARM_ASSEMBLY } from "./arm";
 import { DOCK_ADAPTOR } from "./dock";
 
@@ -17,10 +17,11 @@ const limb = (id: string, name: string, at: V3, len: number, r: number, joint: s
 export const SUITS: Assembly = {
   id: "iva-eva-simulation-suits",
   system: "iva-eva-simulation-suits",
-  name: "IVA and EVA Simulation Suits — representative EVA simulation suit",
-  view: { target: [0, 1.1, 0], distance: 4, az: 25, el: 10 },
-  notes: ["Representative EVA simulation suit on a stand; not a flight-qualified spacesuit.", "Joint layout and sizing are representative."],
-  root: group("SUIT", "EVA simulation suit", "Reproduces fit, mobility, ergonomics and handling characteristics for training.", [
+  name: "IVA and EVA Simulation Suits — representative IVA and EVA simulation suits",
+  view: { target: [-0.65, 1.1, 0], distance: 5, az: 25, el: 10 },
+  notes: ["Representative IVA and EVA simulation suits on donning stands; neither is a flight-qualified suit.", "Joint layout and sizing are representative; the selected fit and characteristics are set at the RFP."],
+  root: group("SUIT", "IVA and EVA simulation suits", "Simulation suits reproducing the fit, mobility, ergonomic and operational characteristics of intra-vehicular (IVA) and extra-vehicular (EVA) suits, with cooling, communications, monitoring and suspension interfaces.", [
+   group("SUIT.EVA", "EVA simulation suit", "Extra-vehicular suit: hard upper torso, bearings at every major joint, life-support interface frame and suspension ring.", [
     group("SUIT.HELMET", "Helmet assembly", "Head enclosure with visor and comms.", [
       part("SUIT.HELMET.SHELL", "Helmet bubble", "Pressure-shell-shaped helmet (not pressurised).", { shape: sphere(0.17), at: [0, 0, 0], mat: "glass" }),
       part("SUIT.HELMET.VISOR", "Sun visor", "Glare protection.", { shape: sphere(0.18, 0.45), at: [0, 0.01, 0.01], rot: [-0.4, 0, 0], mat: "visor", joint: { kind: "revolute", axis: [1, 0, 0], driver: "visor" } }),
@@ -52,6 +53,23 @@ export const SUITS: Assembly = {
       part("SUIT.BOOTS", "Boots", "Footwear with restraint cleats.", { shape: box(0.12, 0.1, 0.28), instances: [[-0.11, 0.05, 0.04], [0.11, 0.05, 0.04]], mat: "fabric-white" }),
     ], { explode: [0, -0.3, 0] }),
     part("SUIT.STAND", "Donning stand", "Holds the suit for inspection.", { shape: cyl(0.03, 1.6), at: [0, 0.8, -0.45], mat: "brushed-steel" }),
+   ]),
+   group("SUIT.IVA", "IVA simulation suit", "Intra-vehicular suit: soft full-body suit worn seated in the crew module, with ventilation/cooling, communications and monitoring connections.", [
+    part("SUIT.IVA.HELMET", "Soft helmet", "Fabric hood with a hinged visor (representative).", { shape: sphere(0.15), at: [0, 1.64, 0], mat: "fabric-white" }),
+    part("SUIT.IVA.VISOR", "Visor", "Hinged face visor.", { shape: sphere(0.155, 0.45), at: [0, 1.65, 0.02], rot: [-0.5, 0, 0], mat: "glass", joint: { kind: "revolute", axis: [1, 0, 0], driver: "visor" } }),
+    part("SUIT.IVA.TORSO", "Torso coverall", "Soft torso with chest pressure-relief and connector panel (representative).", { shape: lathe([[0.13, 0], [0.18, 0.06], [0.195, 0.3], [0.185, 0.46], [0.12, 0.56]], 40), at: [0, 0.96, 0], mat: "fabric-white" }),
+    part("SUIT.IVA.NECK", "Helmet ring", "Hood-to-torso closure.", { shape: torus(0.115, 0.02), at: [0, 1.52, 0], rot: [Math.PI / 2, 0, 0], mat: "aluminium" }),
+    part("SUIT.IVA.BELT", "Waist belt", "Adjusts the fit at the waist.", { shape: torus(0.17, 0.022), at: [0, 0.99, 0], rot: [Math.PI / 2, 0, 0], mat: "plastic-dark" }),
+    part("SUIT.IVA.CUFFS", "Wrist rings", "Glove disconnects.", { shape: torus(0.05, 0.012), instances: [[-0.25, 0.9, 0.02], [0.25, 0.9, 0.02]], rot: [Math.PI / 2, 0, 0], mat: "aluminium" }),
+    part("SUIT.IVA.ARMS", "Arms", "Soft sleeves with wrist rings.", { shape: cyl(0.055, 0.58, 0.05, 20), instances: [[-0.25, 1.18, 0.02], [0.25, 1.18, 0.02]], mat: "fabric-white" }),
+    part("SUIT.IVA.GLOVES", "Gloves", "Detachable gloves.", { shape: sphere(0.055), instances: [[-0.27, 0.85, 0.04], [0.27, 0.85, 0.04]], mat: "fabric-white" }),
+    part("SUIT.IVA.LEGS", "Legs", "Soft legs with knee patches.", { shape: cyl(0.075, 0.82, 0.065, 20), instances: [[-0.1, 0.52, 0], [0.1, 0.52, 0]], mat: "fabric-white" }),
+    part("SUIT.IVA.BOOTS", "Boots", "Soft boots.", { shape: rbox(0.11, 0.09, 0.26, 0.03), instances: [[-0.1, 0.05, 0.04], [0.1, 0.05, 0.04]], mat: "plastic-dark" }),
+    part("SUIT.IVA.VENT", "Ventilation/cooling connectors", "Suit ventilation and cooling inlet/outlet at the thigh.", { shape: cyl(0.028, 0.07), instances: [[-0.12, 0.88, 0.12], [0.12, 0.88, 0.12]], rot: ALONG_Z, mat: "safety-red", interfaces: [{ kind: "Fluid", direction: "both", to: "gaganyaan-crew-module" }] }),
+    part("SUIT.IVA.COMMS", "Communications lead", "Headset lead and connector.", { shape: cyl(0.015, 0.4), at: [0.14, 1.32, 0.15], mat: "plastic-dark", interfaces: [{ kind: "Data", direction: "both", to: "mission-control-software" }] }),
+    part("SUIT.IVA.BIOMED", "Monitoring connector", "Representative physiological monitoring interface (no data collected here).", { shape: box(0.07, 0.04, 0.025), at: [-0.1, 1.3, 0.17], mat: "pcb", interfaces: [{ kind: "Data", direction: "out", to: "specialized-sensor-arrays" }] }),
+    part("SUIT.IVA.STAND", "Donning stand", "Holds the suit for inspection.", { shape: cyl(0.03, 1.6), at: [0, 0.8, -0.35], mat: "brushed-steel" }),
+   ], { at: [-1.3, 0, 0], explode: [-0.5, 0, 0] }),
   ], { model: undefined, material: "Representative textiles and aluminium bearings" }),
 };
 
@@ -121,6 +139,7 @@ export const DOCKING_KIT: Assembly = {
       part("DSK.RHC.GRIP", "RHC grip", "Pistol grip.", { shape: box(0.05, 0.16, 0.06), at: [0, 0.12, 0], mat: "rubber", joint: { kind: "revolute", axis: [1, 0, 0], driver: "rhcY" } }),
     ], { at: [0.5, 0.84, -0.15] }),
     part("DSK.COMPUTER", "Real-time computer", "Runs the relative-motion solver and drives the platform.", { shape: box(0.45, 0.45, 0.6), at: [0.5, 0.3, 0.1], mat: "plastic-grey", internal: true, model: "M-CW-REL", interfaces: [{ kind: "Data", direction: "out", to: "mechanical-docking-platform" }] }),
+    part("DSK.MDPIF", "Docking-platform interface unit", "Links the console to the Mechanical Docking Platform (SsET 05.1): motion commands out, platform state and contact signals in.", { shape: box(0.3, 0.12, 0.25), at: [-0.5, 0.3, 0.1], mat: "dark-anodised", internal: true, interfaces: [{ kind: "Data", direction: "both", to: "mechanical-docking-platform" }] }),
     part("DSK.CHAIR", "Operator seat", "Seating.", { shape: box(0.55, 0.9, 0.55), at: [0, 0.45, -0.9], mat: "plastic-grey" }),
   ], { model: "M-CW-REL" }),
 };
@@ -242,10 +261,13 @@ export const SMS_CHAIR: Assembly = {
       part("SMS.BACK", "Back and headrest", "Supports the head on the axis.", { shape: box(0.6, 1.0, 0.1), at: [0, 1.2, -0.28], mat: "cushion" }),
       part("SMS.RESTRAINT", "Restraint harness", "Occupant restraint; interlocked with the drive.", { shape: box(0.05, 0.6, 0.02), instances: [[-0.15, 1.1, -0.22], [0.15, 1.1, -0.22]], mat: "fabric-orange" }),
       part("SMS.FOOT", "Footrest", "Leg support.", { shape: box(0.5, 0.05, 0.35), at: [0, 0.45, 0.45], mat: "dark-anodised" }),
+      part("SMS.MONITOR", "Occupant monitoring interface", "Connector for occupant monitoring sensors, carried through the slip ring (representative; no data is collected here).", { shape: box(0.12, 0.08, 0.05), at: [0.25, 1.0, -0.33], mat: "pcb", interfaces: [{ kind: "Data", direction: "out", to: "specialized-sensor-arrays" }] }),
       part("SMS.MANNEQUIN", "Virtual test mannequin", "Inertia stand-in (no physiology).", { shape: cyl(0.16, 0.9, 0.18), at: [0, 1.15, -0.05], mat: "plastic-grey" }),
     ], { joint: { kind: "revolute", axis: [0, 1, 0], driver: "yaw" }, model: "M-SMS-YAW" }),
     part("SMS.CONSOLE", "Operator console", "Supervision, profile selection and monitoring.", { shape: box(0.8, 1.0, 0.5), at: [1.6, 0.5, 0.8], mat: "plastic-dark", interfaces: [{ kind: "Data", direction: "both", to: "mission-control-software" }] }),
     part("SMS.ESTOP", "Emergency stop", "Operator-side e-stop.", { shape: cyl(0.05, 0.05), at: [1.6, 1.03, 0.95], mat: "safety-red" }),
+    part("SMS.CAMMAST", "Observation camera mast", "Holds the occupant observation camera.", { shape: cyl(0.02, 1.4), at: [1.05, 0.7, 0.55], mat: "brushed-steel" }),
+    part("SMS.CAMERA", "Occupant observation camera", "Lets the operator supervise the occupant throughout a profile.", { shape: rbox(0.1, 0.08, 0.14, 0.015), at: [1.05, 1.44, 0.55], rot: [0, -0.9, 0], mat: "white-paint", interfaces: [{ kind: "Data", direction: "out", to: "camera-system" }] }),
   ]),
 };
 
@@ -256,7 +278,7 @@ export const EVA_MOBILITY: Assembly = {
   name: "Extra Vehicular Activity Mobility Simulation Systems — Skylift gantry",
   view: { target: [0, 3, 0], distance: 13, az: 30, el: 18 },
   drivers: { hoistX: 0, hoistY: 0 },
-  notes: ["Representative gantry over static BAS solar-array mock-ups; offload per M-OFFLOAD."],
+  notes: ["Representative gantry over an external task mock-up; offload per M-OFFLOAD. The static BAS solar-array assembly for EVA familiarisation is part of SsET 11."],
   root: group("EVA", "EVA Mobility Simulation Systems", "Skylift and suspended EVA configurations for maintenance familiarisation and gravity-offloaded translation.", [
     part("EVA.COLUMNS", "Gantry columns", "Support the bridge.", { shape: box(0.3, 8, 0.3), instances: [[-3.3, 4, -3.8], [3.3, 4, -3.8], [-3.3, 4, 3.8], [3.3, 4, 3.8]], mat: "safety-yellow" }),
     part("EVA.RUNWAYS", "Runway beams", "Carry the bridge.", { shape: box(0.3, 0.4, 7.9), instances: [[-3.3, 8.1, 0], [3.3, 8.1, 0]], mat: "safety-yellow" }),
@@ -270,9 +292,15 @@ export const EVA_MOBILITY: Assembly = {
         part("EVA.HELMET", "Helmet", "Suit helmet (reference).", { shape: sphere(0.17), at: [0, 3.15, 0], mat: "glass" }),
       ], { joint: { kind: "prismatic", axis: [1, 0, 0], driver: "hoistX" } }),
     ], { joint: { kind: "prismatic", axis: [0, 0, 1], driver: "hoistY" } }),
-    group("EVA.ARRAYS", "Static BAS solar-array assemblies (SsET 11)", "EVA familiarisation, inspection and maintenance rehearsal.", [
-      part("EVA.ARRAYS.MAST", "Array mast", "Holds the static panels.", { shape: box(0.2, 3.6, 0.2), at: [0, 1.8, 2.6], mat: "aluminium" }),
-      part("EVA.ARRAYS.PANELS", "Static panels", "Representative BAS array panels.", { shape: box(2.4, 1.4, 0.04), instances: [[-1.3, 2.6, 2.6], [1.3, 2.6, 2.6], [-1.3, 1.1, 2.6], [1.3, 1.1, 2.6]], mat: "solar-cell" }),
+    group("EVA.TASK", "External task mock-up", "Representative module hull panel for maintenance familiarisation and external task positioning.", [
+      part("EVA.TASK.PANEL", "Hull panel", "Representative external surface with an access cover.", { shape: rbox(3.0, 2.4, 0.1, 0.03), at: [0, 1.7, 2.7], mat: "white-paint" }),
+      part("EVA.TASK.COVER", "Access cover", "Removable cover for maintenance rehearsal.", { shape: rbox(0.8, 0.6, 0.04, 0.015), at: [0.6, 1.9, 2.63], mat: "mmod" }),
+      part("EVA.TASK.FRAME", "Support frame", "Holds the panel upright.", { shape: box(0.12, 0.5, 0.12), instances: [[-1.3, 0.25, 2.75], [1.3, 0.25, 2.75]], mat: "mild-steel" }),
+      part("EVA.TASK.HANDRAILS", "Handrails", "Translation handrails on the panel.", { shape: cyl(0.018, 1.0), instances: [[-0.9, 1.7, 2.6], [-0.3, 1.7, 2.6]], mat: "safety-yellow" }),
+    ]),
+    group("EVA.RESTRAINT", "Portable foot restraint", "Holds the suited subject at the work site.", [
+      part("EVA.RESTRAINT.POST", "Stanchion", "Sets the restraint height.", { shape: cyl(0.04, 0.5), at: [0, 0.25, 1.9], mat: "brushed-steel" }),
+      part("EVA.RESTRAINT.PLATE", "Boot plate", "Captures both boots.", { shape: rbox(0.55, 0.06, 0.38, 0.02), at: [0, 0.52, 1.9], mat: "safety-yellow" }),
     ]),
     part("EVA.RECOVERY", "Recovery stretcher and platform", "Recovery arrangements.", { shape: box(2.0, 0.15, 0.7), at: [-2.2, 0.4, -2.5], mat: "safety-red" }),
   ]),
@@ -301,14 +329,23 @@ const wing = (id: string, side: 1 | -1): PartNode =>
 export const SOLAR: Assembly = {
   id: "deployable-solar-array",
   system: "deployable-solar-array",
-  name: "Deployable Solar Array — SM deployment/stowage demonstrator",
-  view: { target: [0, 1.0, 0], distance: 9, az: 20, el: 30 },
+  name: "Deployable Solar Array — SM deployment/stowage demonstrator and static BAS array",
+  view: { target: [0, 1.2, 2.2], distance: 12.5, az: 28, el: 26 },
   drivers: { theta: Math.PI / 2, fold: 0 },
-  notes: ["Panel size and count representative (RFP-SSET-02); hinge dynamics M-SOLAR-DEPLOY.", "Shown on the SM envelope (2.75 m Ø × 1.8 m)."],
-  root: group("DSA", "Deployable Solar Array", "Electromechanical deployment/stowage demonstrator on the Gaganyaan SM mock-up.", [
+  notes: ["Panel size and count representative (RFP-SSET-02); hinge dynamics M-SOLAR-DEPLOY.", "Deployment/stowage demonstrator shown on the SM envelope (2.75 m Ø × 1.8 m); the static BAS solar-array assembly stands beside it for EVA familiarisation, inspection and maintenance rehearsal."],
+  root: group("DSA", "Deployable Solar Array", "Electromechanical deployment/stowage demonstrator on the Gaganyaan SM mock-up, and a representative static BAS solar-array assembly.", [
     part("DSA.SM", "SM mock-up (reference)", "The AIM-02 envelope the wings mount to.", { shape: cyl(1.375, 1.8, 1.375, 64), at: [0, 0.9, 0], mat: "white-paint", fidelity: "EoI envelope", source: "eoi" }),
     wing("DSA.W1", 1),
     wing("DSA.W2", -1),
+    group("DSA.BAS", "Static BAS solar-array assembly", "Representative static BAS solar-array assembly for EVA familiarisation, inspection and maintenance rehearsal (no deployment mechanism).", [
+      part("DSA.BAS.BASE", "Base frame", "Floor-standing base.", { shape: rbox(1.2, 0.12, 1.2, 0.03), at: [0, 0.06, 0], mat: "dark-anodised" }),
+      part("DSA.BAS.MAST", "Mast", "Carries the array yoke.", { shape: box(0.18, 2.9, 0.18), at: [0, 1.55, 0], mat: "aluminium" }),
+      part("DSA.BAS.YOKE", "Yoke", "Holds the panels on either side of the mast.", { shape: box(5.6, 0.12, 0.12), at: [0, 2.95, 0.02], mat: "aluminium" }),
+      part("DSA.BAS.FRAMES", "Panel frames", "Panel substrates and edge frames.", { shape: box(2.5, 1.36, 0.03), instances: [[-1.4, 2.15, 0.09], [1.4, 2.15, 0.09], [-1.4, 0.75, 0.09], [1.4, 0.75, 0.09]], mat: "aluminium" }),
+      part("DSA.BAS.PANELS", "Static panels", "Representative BAS array cells (static; inspection and maintenance only).", { shape: box(2.4, 1.28, 0.04), instances: [[-1.4, 2.15, 0.12], [1.4, 2.15, 0.12], [-1.4, 0.75, 0.12], [1.4, 0.75, 0.12]], mat: "solar-cell" }),
+      part("DSA.BAS.HANDRAILS", "EVA handrails", "Translation aids along the array.", { shape: cyl(0.018, 2.2), instances: [[-1.4, 1.45, 0.32], [1.4, 1.45, 0.32]], rot: ALONG_X, mat: "safety-yellow" }),
+      part("DSA.BAS.JBOX", "Harness junction box", "Inspection point for the array harness.", { shape: rbox(0.22, 0.18, 0.1, 0.02), at: [0.22, 1.2, 0.12], mat: "white-paint" }),
+    ], { at: [0, 0, 5.0] }),
     part("DSA.CTRL", "Deployment controller", "Sequencer and stall detection.", { shape: box(0.4, 0.3, 0.2), at: [0, 0.2, 1.5], mat: "plastic-dark", interfaces: [{ kind: "Data", direction: "out", to: "telemetry-modules" }] }),
   ], { model: "M-SOLAR-DEPLOY" }),
 };
