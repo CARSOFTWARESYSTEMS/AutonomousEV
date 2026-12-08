@@ -15,7 +15,15 @@ export type Shape =
   | { kind: "lathe"; profile: [number, number][]; seg?: number }
   /** Tube through points. */
   | { kind: "tube"; path: V3[]; r: number }
-  | { kind: "plane"; size: [number, number] };
+  | { kind: "plane"; size: [number, number] }
+  /** Box with rounded edges and corners (radius r): machined, moulded and sheet-metal parts. */
+  | { kind: "rbox"; size: V3; r: number; seg?: number }
+  /**
+   * A closed 2D profile (x, y) extruded along local Z by `depth`, centred on z = 0. `bevel` rounds
+   * the extruded edges; `holes` cut through (bolt holes, lightening holes). For sections such as
+   * I-beams, channels, hooks, brackets and petals.
+   */
+  | { kind: "extrude"; profile: [number, number][]; depth: number; bevel?: number; holes?: [number, number][][] };
 
 export type MaterialId =
   | "white-paint"

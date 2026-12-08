@@ -67,6 +67,10 @@ Every assembly is procedural geometry generated from the component trees in `src
 | SsET 13 | 400 km circular, β = 0°, cylindrical shadow | `orbitView.ts`, RFP-SSET-03 |
 | CORE | Gaussian sensor noise from a seeded PRNG; no device bindings | `telemetry.ts` |
 | OPS | Compressed 290 s representative rehearsal with twelve phases | `scenario.ts` |
+| SsET 05 (R2) | Representative peripheral adaptor on a ground test stand: port axis 1.4 m above the floor; mounting ring Ø 2.24 m; flange Ø 1.9 m with 36 bolts; twelve structural hooks on Ø 1.64 m; guide ring with three petals on six actuators; two seal rings; crew hatch hinged at the side, opening away from the approaching vehicle. Counts and sizes are illustrative, not an interface definition. Ring travel, hook closure and hatch swing follow M-HATCH | `assemblies/dock.ts` |
+| SsET 07 (R2) | Joint drives drawn as a drum with motor, harmonic gear, crossed-roller bearing, encoder and brake inside; booms as tubes with bolted end fittings; grapple end-effector with force/torque sensor and camera; control cabinet, operator console, keep-out marking (r = 2.9–3.0 m), light-curtain posts and beacon. Only the M-ARM-KIN link lengths and joint axes are model values; all other sizes are representative | `assemblies/arm.ts` |
+| CRF (R2) | Column anchor nuts, door guides and motors, exit signs, extinguishers, duct hangers and diffusers, cable-tray supports and forklift detail are representative fit-out, placed by eye; none is a stated requirement | `assemblies/facility.ts` |
+| All (R2) | A part without a stated size shows its modelled envelope (from the drawn shape) and is labelled representative; it is not a specification | `assemblies/dims.ts` |
 
 ## What is never assumed
 

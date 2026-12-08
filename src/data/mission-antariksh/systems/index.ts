@@ -5,6 +5,7 @@ import { SI_SYSTEMS } from "./si";
 import { SSET_SYSTEMS } from "./sset";
 import { CORE_SYSTEMS } from "./core";
 import { OPS_SYSTEMS } from "./ops";
+import { neutralise } from "../naming";
 
 export { SSET_PREAMBLE } from "./sset";
 
@@ -15,3 +16,5 @@ export const system = (slug: string) => SYSTEMS.find((s) => s.slug === slug);
 export const systemsIn = (c: Category) => SYSTEMS.filter((s) => s.category === c);
 export const projectHref = (slug: string) => `/space/human-spaceflight/projects/${slug}`;
 export const studioHref = (slug: string) => `/space/human-spaceflight/projects/${slug}/studio`;
+
+neutralise(SYSTEMS);

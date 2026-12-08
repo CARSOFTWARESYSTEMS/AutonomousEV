@@ -1,6 +1,6 @@
 # Master requirements baseline — Mission ANTARIKSH
 
-Generated 2026-12-05 from `src/data/mission-antariksh/requirements.ts` by `scripts/mission-antariksh-docs.mts`. Source: Invitation for Expression of Interest [EoI] for End-to-End Realization of Mission ANTARIKSH, Ref. HSFC/EoI/02/2026-27, 26 November 2026 (35 pages).
+Generated 2026-12-05 from `src/data/mission-antariksh/requirements.ts` by `scripts/mission-antariksh-docs.mts`. Source: Invitation for Expression of Interest [EoI] for End-to-End Realization of Mission ANTARIKSH, Ref. EoI No. 02/2026-27, 26 November 2026 (35 pages).
 
 196 requirements. Engineering and work requirements are kept separate from bid-process and bidder-evaluation items by `kind`. Bidder eligibility and evaluation items are never marked satisfied: their status is "Bidder evidence (private)".
 
@@ -60,8 +60,8 @@ Generated 2026-12-05 from `src/data/mission-antariksh/requirements.ts` by `scrip
 | ID | EoI ID | Page | § | Requirement | Mandatory |
 |---|---|---|---|---|---|
 | MA-ADM-01 |  | 1 | Cover letter | EoI invited from Indian Industries/Vendors, individually or in consortium, for End-to-End Realization followed by mission operations over two (02) years. |  |
-| MA-ADM-03 |  | 1 | Cover letter | EoI documents can be downloaded from www.isro.gov.in. |  |
-| MA-ADM-06 |  | 2 | Cover letter | HSFC reserves the right to cancel/re-issue the EoI process or to seek further information. |  |
+| MA-ADM-03 |  | 1 | Cover letter | EoI documents can be downloaded from the issuing agency's website. |  |
+| MA-ADM-06 |  | 2 | Cover letter | The agency reserves the right to cancel/re-issue the EoI process or to seek further information. |  |
 | MA-ADM-07 |  | 2 | Cover letter | Companies found in corrupt or fraudulent practices will be debarred and their EoI not considered. |  |
 | MA-ADM-I01 |  | 2 | Information item 1 | Registered address of the companies with phone, fax, e-mail, web. |  |
 | MA-ADM-I02 |  | 3 | Information item 2 | Company status (Proprietary/Partnership/Private/Public Ltd.) with names and addresses of proprietor, partners, board of directors. |  |
@@ -84,13 +84,13 @@ Generated 2026-12-05 from `src/data/mission-antariksh/requirements.ts` by `scrip
 | MA-ADM-C-b |  | 4 | Completion (b) | The response must be full and complete; failure to furnish required information may result in rejection. |  |
 | MA-ADM-C-c |  | 4 | Completion (c) | All pages of the EoI submitted must be numbered and signed by the authorised signatory. |  |
 | MA-ADM-C-d |  | 4 | Completion (d) | Canvassing is strictly prohibited; canvassed EoIs are liable to be rejected. |  |
-| MA-ADM-C-e |  | 4 | Completion (e) | A Pre-EoI meeting will be arranged by HSFC to explain the scope of work and clarify queries. |  |
+| MA-ADM-C-e |  | 4 | Completion (e) | A Pre-EoI meeting will be arranged by the agency to explain the scope of work and clarify queries. |  |
 | MA-ADM-C-f |  | 4, 5 | Completion (f) | Representatives' details to the Focal Point in advance for security clearance; an "Authorization Letter" is required; maximum two (2) representatives per bidder. |  |
-| MA-ADM-C-g |  | 5 | Completion (g) | Pre-EoI queries must reach HSFC at least five (5) days before the Pre-EoI meeting; requests to advance or postpone the meeting will not be entertained. |  |
+| MA-ADM-C-g |  | 5 | Completion (g) | Pre-EoI queries must reach the agency at least five (5) days before the Pre-EoI meeting; requests to advance or postpone the meeting will not be entertained. |  |
 | MA-ADM-C-h |  | 5 | Completion (h) | The EoI with all information shall reach the address, quoting the reference number, on or before the due date and time. |  |
-| MA-ADM-C-i |  | 5 | Completion (i) | Hard-copy submission to the postal address; bulky responses in person to HSFC's authorised representative; EoI number and due date on the cover; wrong tender box may be rejected; no acknowledgement for post/courier; e-mail or fax not accepted; late responses not considered. |  |
-| MA-ADM-08 |  | 6 | Submission | Send the EoI to the Purchase and Stores Officer, HSFC, ATF Building, Doddenakundi (URSC Sports Complex), Karthik Nagar, Bengaluru 560037. HSFC may accept or reject any or all responses without assigning reasons. |  |
-| MA-FORM-NDA |  | 30 | 11 | Organisation shall sign a Non-Disclosure Agreement with HSFC before the Pre-EoI meeting and if the purchase order is awarded. |  |
+| MA-ADM-C-i |  | 5 | Completion (i) | Hard-copy submission to the postal address; bulky responses in person to the agency's authorised representative; EoI number and due date on the cover; wrong tender box may be rejected; no acknowledgement for post/courier; e-mail or fax not accepted; late responses not considered. |  |
+| MA-ADM-08 |  | 6 | Submission | Send the EoI to the Purchase and Stores Officer of the issuing agency, Bengaluru (full postal address in the EoI, page 6). The agency may accept or reject any or all responses without assigning reasons. |  |
+| MA-FORM-NDA |  | 30 | 11 | Organisation shall sign a Non-Disclosure Agreement with the agency before the Pre-EoI meeting and if the purchase order is awarded. |  |
 
 ## Schedule (5)
 
@@ -108,18 +108,18 @@ Generated 2026-12-05 from `src/data/mission-antariksh/requirements.ts` by `scrip
 |---|---|---|---|---|---|
 | MA-OBJ-2c |  | 10 | 2 | Detailed scope, technical requirements and contractual terms will be specified in the Request for Proposal (RFP) to be issued subsequently. |  |
 | MA-PROC-01 |  | 11 | 3 | Procedure: Call for EoI → Pre-EoI Conference → EoI Response → Evaluation & shortlisting → RFP release → RFP response → Technical bid opening & evaluation → Price bid opening & evaluation → Purchase Order. |  |
-| MA-PROC-02 |  | 11 | 3 Note 1 | A consortium shall be headed by a single agency, the focal point to HSFC. |  |
-| MA-PROC-03 |  | 11 | 3 Note 2 | Authorised HSFC team members will visit vendor facilities to ascertain infrastructure availability. |  |
+| MA-PROC-02 |  | 11 | 3 Note 1 | A consortium shall be headed by a single agency, the focal point to the agency. |  |
+| MA-PROC-03 |  | 11 | 3 Note 2 | Authorised agency team members will visit vendor facilities to ascertain infrastructure availability. |  |
 | MA-EP-h |  | 22 | 10 | An RFP will be issued to shortlisted respondents for a detailed technical proposal and price (two-part bid). |  |
 
 ## Objective (5)
 
 | ID | EoI ID | Page | § | Requirement | Mandatory |
 |---|---|---|---|---|---|
-| MA-INT-00 |  | 1 | Cover letter | HSFC proposes to establish Mission ANTARIKSH, an Earth-based Human Spaceflight Engineering Simulation Facility for crew training, mission rehearsal, systems validation and evaluation of crew–system interactions. |  |
-| MA-SRC-01 |  | 7 | Title page | Mission ANTARIKSH: Advanced Native Testbed for Analog Research in Indian Kinetography & Station Hardware. Human Space Flight Centre, ISRO, Bengaluru. |  |
+| MA-INT-00 |  | 1 | Cover letter | The agency proposes to establish Mission ANTARIKSH, an Earth-based Human Spaceflight Engineering Simulation Facility for crew training, mission rehearsal, systems validation and evaluation of crew–system interactions. |  |
+| MA-SRC-01 |  | 7 | Title page | Mission ANTARIKSH: Advanced Native Testbed for Analog Research in Indian Kinetography & Station Hardware. Government of India, Bengaluru. |  |
 | MA-SRC-02 |  | 8 | Table of contents | Eleven sections: Introduction; Objective; Procedure for Finalizing Contract; Scope of Work; Transfer of Technology; Quantum of Work; Resources; Responsibility; Technical Evaluation Matrix; Eligibility and Evaluation Criteria; Response Forms. |  |
-| MA-INT-1.1 |  | 9 | 1.1 | HSFC proposes to increase industry participation in ground-based facilities for human spaceflight engineering, crew training and mission simulation through End-to-End Realization of Mission ANTARIKSH. |  |
+| MA-INT-1.1 |  | 9 | 1.1 | The agency proposes to increase industry participation in ground-based facilities for human spaceflight engineering, crew training and mission simulation through End-to-End Realization of Mission ANTARIKSH. |  |
 | MA-OBJ-2a |  | 9, 10 | 2 | Identify Indian vendors/consortia with the technical capability, experience, infrastructure, manpower and financial capacity for the End-to-End Realization. |  |
 
 ## Scope of work (9)
@@ -128,11 +128,11 @@ Generated 2026-12-05 from `src/data/mission-antariksh/requirements.ts` by `scrip
 |---|---|---|---|---|---|
 | MA-ADM-02 |  | 1, 2 | Cover letter | Mission ANTARIKSH comprises representative spacecraft and space station simulator modules, a Mission Control Centre and associated support infrastructure to simulate selected human spaceflight activities under controlled terrestrial conditions. |  |
 | MA-ADM-04 |  | 2 | Cover letter | Scope: design, development, procurement, fabrication, assembly, deployment, integration, testing and commissioning of the facility and its systems, followed by operation, maintenance and management of the specified mission campaigns. |  |
-| MA-INT-1.2 |  | 9 | 1.2 | Realization includes design through commissioning of the simulation facility, analog modules, hardware, software and support infrastructure; conduct of campaigns; operation and maintenance; inter-mission servicing and modifications; handover of identified systems. The facility shall meet the technical, functional, operational and safety requirements specified by HSFC. |  |
+| MA-INT-1.2 |  | 9 | 1.2 | Realization includes design through commissioning of the simulation facility, analog modules, hardware, software and support infrastructure; conduct of campaigns; operation and maintenance; inter-mission servicing and modifications; handover of identified systems. The facility shall meet the technical, functional, operational and safety requirements specified by the agency. |  |
 | MA-INT-1.6a |  | 9 | 1.6 | The facility comprises representative Gaganyaan and Bharatiya Antariksh Station simulator modules, a Mission Control Centre, a Neutral Buoyancy Simulator, specialised SsET systems, and crew, medical, ground support and utility infrastructure. |  |
 | MA-INT-1.6b |  | 9 | 1.6 | Simulated activities: operations within the modules, extravehicular activities, docking, robotic operations, crew coordination and contingency response. |  |
 | MA-INT-1.6c |  | 9 | 1.6 | Hardware and software integrated to support Human-in-the-Loop (HITL) and Hardware-in-the-Loop (HIL) simulations under controlled terrestrial conditions. |  |
-| MA-INT-1.6d |  | 9 | 1.6 | The facility shall provide for repeated mission campaigns, maintenance, reconfiguration and incorporation of modifications specified by HSFC. |  |
+| MA-INT-1.6d |  | 9 | 1.6 | The facility shall provide for repeated mission campaigns, maintenance, reconfiguration and incorporation of modifications specified by the agency. |  |
 | MA-OBJ-2b |  | 10 | 2 | Activities: design, development, fabrication, assembly, integration, testing, commissioning, operation and maintenance of the facility and systems, including support for analog mission campaigns. |  |
 | MA-SOW-00 |  | 12 | 4 | The vendor is responsible for End-to-End Realization (design through commissioning) of the analog simulation facility, modules, hardware, software and support infrastructure, plus operation and maintenance, technical support for campaigns, and documentation and reports. Detailed requirements in the RFP. |  |
 
@@ -156,64 +156,64 @@ Generated 2026-12-05 from `src/data/mission-antariksh/requirements.ts` by `scrip
 | MA-SOW-V5 |  | 12 | 4 Vendor 5 | Subsystem testing, integrated testing, commissioning and submission of test reports. |  |
 | MA-SOW-V6 |  | 12 | 4 Vendor 6 | Deployment of technical manpower and execution of mission operations support. |  |
 | MA-SOW-V7 |  | 12 | 4 Vendor 7 | Operation, maintenance, approved modifications, documentation and handover of identified Mission ANTARIKSH systems. |  |
-| MA-SOW-V8 |  | 12, 13 | 4 Vendor 8 | Storage, packaging and delivery of identified systems, sub-systems, hardware and software to HSFC after completion of the full contract period. |  |
-| MA-V8A-a | 8a(a) | 14 | 8a(a) | Establish the facility at the site identified/approved by HSFC: simulator modules, Mission Control Centre and support infrastructure for HITL and HIL analog simulations. |  |
-| MA-V8A-b | 8a(b) | 14 | 8a(b) | Design, development, construction, procurement, fabrication, assembly, installation, integration, testing and commissioning per HSFC specifications; sub-contractors allowed; the vendor retains full responsibility. |  |
+| MA-SOW-V8 |  | 12, 13 | 4 Vendor 8 | Storage, packaging and delivery of identified systems, sub-systems, hardware and software to the agency after completion of the full contract period. |  |
+| MA-V8A-a | 8a(a) | 14 | 8a(a) | Establish the facility at the site identified/approved by the agency: simulator modules, Mission Control Centre and support infrastructure for HITL and HIL analog simulations. |  |
+| MA-V8A-b | 8a(b) | 14 | 8a(b) | Design, development, construction, procurement, fabrication, assembly, installation, integration, testing and commissioning per agency specifications; sub-contractors allowed; the vendor retains full responsibility. |  |
 | MA-V8A-c | 8a(c) | 14 | 8a(c) | Civil, electrical, HVAC, plumbing, fire safety (as per Indian norms) and other utility infrastructure. |  |
 | MA-V8A-d | 8a(d) | 14 | 8a(d) | Procure capital/minor equipment, tools, jigs and fixtures for realization, testing and operation. |  |
 | MA-V8A-e | 8a(e) | 14 | 8a(e) | Develop, integrate and maintain in-house critical subsystems — IoT frameworks, sensor arrays, telemetry modules and mission control software. |  |
 | MA-V8A-f | 8a(f) | 14 | 8a(f) | Calibration and maintenance/servicing of capital equipment, sensors and instrumentation. |  |
-| MA-V8A-g | 8a(g) | 14 | 8a(g) | Subsystem testing, integrated testing, Factory Acceptance Tests and Site Acceptance Tests per HSFC-approved procedures, following all QA guidelines. |  |
+| MA-V8A-g | 8a(g) | 14 | 8a(g) | Subsystem testing, integrated testing, Factory Acceptance Tests and Site Acceptance Tests per agency-approved procedures, following all QA guidelines. |  |
 | MA-V8A-h | 8a(h) | 14 | 8a(h) | Support the campaigns: technical and ground-crew manpower, mission control operations, crew support, data recording and post-mission reporting. |  |
-| MA-V8A-i | 8a(i) | 14 | 8a(i) | Inter-mission maintenance, servicing, reconfiguration and incorporation of HSFC-approved modifications. |  |
+| MA-V8A-i | 8a(i) | 14 | 8a(i) | Inter-mission maintenance, servicing, reconfiguration and incorporation of agency-approved modifications. |  |
 | MA-V8A-j | 8a(j) | 14 | 8a(j) | Prepare, maintain and supply documentation meeting quality standards: design documents, test reports, mission logs, O&M manuals. |  |
 | MA-V8A-k | 8a(k) | 14 | 8a(k) | Quality management system limited to the facility build-up, with online quality control and monitoring, online assessment during realisation, and non-conformance reporting and management. |  |
-| MA-V8A-l | 8a(l) | 15 | 8a(l) | Employ sufficient skilled manpower; replacements trained by the vendor, with HSFC certification if needed. |  |
+| MA-V8A-l | 8a(l) | 15 | 8a(l) | Employ sufficient skilled manpower; replacements trained by the vendor, with agency certification if needed. |  |
 | MA-V8A-m | 8a(m) | 15 | 8a(m) | Safety practices for crew/personnel, facility and hardware, including emergency egress and medical contingency support, through design, development, deployment and conduct phases. |  |
-| MA-V8A-n | 8a(n) | 15 | 8a(n) | Maintain an asset register for all equipment procured, as specified by HSFC. |  |
+| MA-V8A-n | 8a(n) | 15 | 8a(n) | Maintain an asset register for all equipment procured, as specified by the agency. |  |
 | MA-V8A-o | 8a(o) | 15 | 8a(o) | Maintain a register with calibration details for all equipment. |  |
 | MA-V8A-p | 8a(p) | 15 | 8a(p) | QC audits of all design deliverables and documentation; records of findings and corrective-action closure. |  |
-| MA-V8A-q | 8a(q) | 15 | 8a(q) | Confidentiality and controlled handling of all mission data, telemetry, crew data and documents provided by or generated for HSFC. |  |
+| MA-V8A-q | 8a(q) | 15 | 8a(q) | Confidentiality and controlled handling of all mission data, telemetry, crew data and documents provided by or generated for the agency. |  |
 | MA-V8A-r | 8a(r) | 15 | 8a(r) | Handle, pack, transport and deliver identified deliverables, and hand over identified systems at contract completion. |  |
 | MA-V8A-s | 8a(s) | 15 | 8a(s) | Complete each work order for the specified scope within the indicated timeframe. |  |
-| MA-V8A-t | 8a(t) | 15 | 8a(t) | Perform all work strictly in accordance with the acceptance specifications of HSFC. |  |
+| MA-V8A-t | 8a(t) | 15 | 8a(t) | Perform all work strictly in accordance with the acceptance specifications of the agency. |  |
 
-## HSFC responsibility (18)
+## Issuing-agency responsibility (18)
 
 | ID | EoI ID | Page | § | Requirement | Mandatory |
 |---|---|---|---|---|---|
-| MA-SOW-H1 |  | 12 | 4 HSFC 1 | Supply of mission requirements and functional and operational specifications. |  |
-| MA-SOW-H2 |  | 12 | 4 HSFC 2 | Supply of agreed reference drawings, interface data and mission procedures. |  |
-| MA-SOW-H3 |  | 12 | 4 HSFC 3 | Review and approval of designs, drawings and integration plans. |  |
-| MA-SOW-H4 |  | 12 | 4 HSFC 4 | Definition of mission profiles, campaign schedules and simulation scenarios. |  |
-| MA-SOW-H5 |  | 12 | 4 HSFC 5 | Review of testing procedures, test results and acceptance (FATs & SATs). |  |
-| MA-SOW-H6 |  | 12 | 4 HSFC 6 | Technical direction and coordination of HSFC mission activities. |  |
-| MA-SOW-H7 |  | 12 | 4 HSFC 7 | Approval of modifications and acceptance of identified deliverables. |  |
-| MA-H8B-a | 8b(a) | 15 | 8b(a) | HSFC steering and monitoring committee monitors facility build-up and campaign conduct. |  |
+| MA-SOW-H1 |  | 12 | 4 Agency 1 | Supply of mission requirements and functional and operational specifications. |  |
+| MA-SOW-H2 |  | 12 | 4 Agency 2 | Supply of agreed reference drawings, interface data and mission procedures. |  |
+| MA-SOW-H3 |  | 12 | 4 Agency 3 | Review and approval of designs, drawings and integration plans. |  |
+| MA-SOW-H4 |  | 12 | 4 Agency 4 | Definition of mission profiles, campaign schedules and simulation scenarios. |  |
+| MA-SOW-H5 |  | 12 | 4 Agency 5 | Review of testing procedures, test results and acceptance (FATs & SATs). |  |
+| MA-SOW-H6 |  | 12 | 4 Agency 6 | Technical direction and coordination of agency mission activities. |  |
+| MA-SOW-H7 |  | 12 | 4 Agency 7 | Approval of modifications and acceptance of identified deliverables. |  |
+| MA-H8B-a | 8b(a) | 15 | 8b(a) | The agency's steering and monitoring committee monitors facility build-up and campaign conduct. |  |
 | MA-H8B-b | 8b(b) | 15 | 8b(b) | Provide mission objectives, functional and operational requirements, reference configurations, interface data and mission procedures. |  |
 | MA-H8B-c | 8b(c) | 15 | 8b(c) | Review and approve designs, drawings, integration plans and test procedures. |  |
 | MA-H8B-d | 8b(d) | 15 | 8b(d) | Define mission profiles, campaign schedules, crew requirements and simulation scenarios. |  |
 | MA-H8B-e | 8b(e) | 15 | 8b(e) | Inspect and certify the facility; witness and accept the FAT/SAT. |  |
-| MA-H8B-f | 8b(f) | 15 | 8b(f) | Provide technical direction and coordination of HSFC mission activities. |  |
+| MA-H8B-f | 8b(f) | 15 | 8b(f) | Provide technical direction and coordination of agency mission activities. |  |
 | MA-H8B-g | 8b(g) | 15 | 8b(g) | Review mission data, test results and reports submitted by the vendor. |  |
 | MA-H8B-h | 8b(h) | 15 | 8b(h) | Liaise with the vendor throughout the contract period. |  |
 | MA-H8B-i | 8b(i) | 15 | 8b(i) | Approve modifications and accept the identified deliverables. |  |
 | MA-H8B-j | 8b(j) | 15 | 8b(j) | Major changes to the agreed configuration before contract: financial implications reviewed and mutually agreed. |  |
-| MA-H8B-k | 8b(k) | 16 | 8b(k) | Additional financial requirements during execution evaluated by the HSFC committee; commitments subject to mutual agreement. |  |
+| MA-H8B-k | 8b(k) | 16 | 8b(k) | Additional financial requirements during execution evaluated by agency committee; commitments subject to mutual agreement. |  |
 
 ## Resources (2)
 
 | ID | EoI ID | Page | § | Requirement | Mandatory |
 |---|---|---|---|---|---|
 | MA-RES-01 |  | 13 | 7 | Deploy qualified, experienced and trained engineering, supervisory, technical and operational personnel for design through commissioning of analog modules, SsET systems and facilities. |  |
-| MA-RES-02 |  | 13 | 7 | Provide personnel for mission control, crew and ground support, mission operations, safety, maintenance and documentation, commensurate with HSFC-approved scope and schedule. |  |
+| MA-RES-02 |  | 13 | 7 | Provide personnel for mission control, crew and ground support, mission operations, safety, maintenance and documentation, commensurate with agency-approved scope and schedule. |  |
 
 ## Transfer of technology (2)
 
 | ID | EoI ID | Page | § | Requirement | Mandatory |
 |---|---|---|---|---|---|
-| MA-TOT-01 |  | 13 | 5 | HSFC may, where required, extend technical support and make identified know-how, reference configurations, interface information, simulation logic and operational procedures available to the selected vendor. |  |
-| MA-TOT-02 |  | 13 | 5 | Any ToT is limited to systems/processes identified by HSFC, under applicable ISRO procedures; scope, documentation and training support in the RFP and agreements. |  |
+| MA-TOT-01 |  | 13 | 5 | The agency may, where required, extend technical support and make identified know-how, reference configurations, interface information, simulation logic and operational procedures available to the selected vendor. |  |
+| MA-TOT-02 |  | 13 | 5 | Any ToT is limited to systems/processes identified by the agency, under applicable government procedures; scope, documentation and training support in the RFP and agreements. |  |
 
 ## Technical evaluation (23)
 
@@ -230,16 +230,16 @@ Generated 2026-12-05 from `src/data/mission-antariksh/requirements.ts` by `scrip
 | MA-EVAL-1d |  | 17 | 9.1(d) | Cumulative simulation experience — 15 marks (>60 days: 15; 46–60: 12; 30–45: 9; <30: 6). |  |
 | MA-EVAL-2 |  | 18, 19 | 9.2 | Infrastructure Capabilities — 40 marks (Form D); minimum 20; 2(a) mandatory. | Yes |
 | MA-EVAL-2a |  | 18 | 9.2(a) | Validated infrastructure — 20 marks: deployed, fully operational, independently validated/certified Space/Analog Habitat with HITL under the IGSA standard Adherence Matrix. | Yes |
-| MA-EVAL-2b |  | 18 | 9.2(b) | Integrated fabrication facility — 5 marks, owned or accessible through a documented arrangement, available for HSFC verification. |  |
+| MA-EVAL-2b |  | 18 | 9.2(b) | Integrated fabrication facility — 5 marks, owned or accessible through a documented arrangement, available for agency verification. |  |
 | MA-EVAL-2c |  | 19 | 9.2(c) | Self-reliance — 10 marks: proprietary in-house capability for IoT frameworks, specialised sensor arrays, telemetry modules and mission control software (2.5 each), with proof of IP and mission deployment. |  |
 | MA-EVAL-2d |  | 19 | 9.2(d) | Documented analog capability — 5 marks: three analog infrastructures, two completed and deployed with human subjects (4), one under development (1); definition of Analog Infrastructure given. |  |
 | MA-EVAL-3 |  | 20 | 9.3 | Financial Soundness & Leadership Credibility — 10 marks, mandatory and qualifying: a Promoter/Founding Board Member with verifiable turnover ≥ ₹50 crore from other business(es) (Forms H, I, J). | Yes |
 | MA-EVAL-T |  | 20 | 9 Total | Total 100 marks; minimum 50 to qualify. Evaluated on the compliance matrix (Form L); a mere "YES" is not acceptable; incomplete details are non-compliance. |  |
-| MA-EP-a |  | 21 | 10 Process (a) | HSFC technical evaluation committee evaluates the responses. |  |
+| MA-EP-a |  | 21 | 10 Process (a) | The agency's technical evaluation committee evaluates the responses. |  |
 | MA-EP-b |  | 21 | 10 Process (b) | The committee evaluates all supporting documents; missing evidence may lead to rejection. |  |
 | MA-EP-c |  | 21 | 10 Process (c) | Each response validated against eligibility, technical evaluation forms and supporting documents. |  |
 | MA-EP-d |  | 21 | 10 Process (d) | The committee's decision is final; no correspondence outside the evaluation process. |  |
-| MA-EP-e |  | 22 | 10 Process (e) | An authorised HSFC team visits vendor facilities with prior notice; evaluation is based on the forms and that verification. |  |
+| MA-EP-e |  | 22 | 10 Process (e) | An authorised agency team visits vendor facilities with prior notice; evaluation is based on the forms and that verification. |  |
 | MA-EP-f |  | 22 | 10 Process (f) | The committee reserves the right to reject any or all proposals. |  |
 | MA-EP-g |  | 22 | 10 Process (g) | Minimum technical score 50/100 plus all mandatory criteria; responses below 50 rejected. |  |
 
@@ -272,7 +272,7 @@ Generated 2026-12-05 from `src/data/mission-antariksh/requirements.ts` by `scrip
 
 | ID | EoI ID | Page | § | Requirement | Mandatory |
 |---|---|---|---|---|---|
-| MA-APX-00 |  | 31 | Appendix preamble | The vendor shall design, develop, construct, procure, install, integrate, test and commission the terrestrial simulation facilities and systems listed, and provide O&M and technical support for campaigns. Detailed configurations, quantities, performance criteria and acceptance requirements will be defined by HSFC in the RFP and approved design documents. |  |
+| MA-APX-00 |  | 31 | Appendix preamble | The vendor shall design, develop, construct, procure, install, integrate, test and commission the terrestrial simulation facilities and systems listed, and provide O&M and technical support for campaigns. Detailed configurations, quantities, performance criteria and acceptance requirements will be defined by the agency in the RFP and approved design documents. |  |
 | MA-CRF-A |  | 31 | Appendix A | The Closed Roof Facility shall accommodate all analog infrastructure modules, supporting infrastructure and associated engineering systems within a common integrated facility. |  |
 | MA-CRF-01 | CRF-01 | 31 | Appendix A | Facility Type: rectangular existing/leased/rented/owned industrial warehouse or hangar structure with heavy-duty concrete floor. |  |
 | MA-CRF-02 | CRF-02 | 31 | Appendix A | Built-Up Area: minimum 3,600 m² internal clear all four sides area. |  |
@@ -318,5 +318,5 @@ Generated 2026-12-05 from `src/data/mission-antariksh/requirements.ts` by `scrip
 | MA-SSET-11 | SsET 11 | 35 | SsET 11 | Deployable Solar Array: electromechanical deployment/stowage demonstrators for the Gaganyaan service module and representative static BAS solar-array assemblies for EVA familiarisation, inspection and maintenance rehearsal. |  |
 | MA-SSET-12 | SsET 12 | 35 | SsET 12 | Camera System: fixed and portable cameras for crew/activity observation, operations monitoring, inspection and recording, integrated with module locations and the Mission Control Centre. |  |
 | MA-SSET-13 | SsET 13 | 35 | SsET 13 | Orbital Projection Screen: integrated visual display of synchronised orbital Earth views, space backgrounds and day/night transitions for module viewports and EVA simulation activities. |  |
-| MA-SSET-14 | SsET 14 | 35 | SsET 14 | Health and Fitness System: agreed exercise, physiological countermeasure and crew-monitoring hardware for analog human-performance studies; final selection, scope and protocols confirmed by HSFC in the RFP. |  |
-| MA-SSET-15 | SsET 15 | 35 | SsET 15 | Virtual Reality Systems: VR equipment and simulation interfaces for HSFC-specified training scenarios; final scenarios, hardware and integration scope confirmed in the RFP. |  |
+| MA-SSET-14 | SsET 14 | 35 | SsET 14 | Health and Fitness System: agreed exercise, physiological countermeasure and crew-monitoring hardware for analog human-performance studies; final selection, scope and protocols confirmed by the agency in the RFP. |  |
+| MA-SSET-15 | SsET 15 | 35 | SsET 15 | Virtual Reality Systems: VR equipment and simulation interfaces for the agency-specified training scenarios; final scenarios, hardware and integration scope confirmed in the RFP. |  |

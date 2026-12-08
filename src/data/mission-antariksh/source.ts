@@ -1,4 +1,5 @@
 // The authoritative source document and its bid-process facts (pages 1–8, 16–30).
+import { neutralise } from "./naming";
 
 export const EOI = {
   title: "Invitation for Expression of Interest [EoI] for End-to-End Realization of Mission ANTARIKSH",
@@ -147,3 +148,5 @@ export const ELIGIBILITY = [
   { id: "MA-ELIG-d", text: "A minimum of five (05) documented analog missions or analog simulations, totalling at least thirty (30) days of active simulation operations, with field deployments." },
   { id: "MA-ELIG-e", text: "At least one Promoter / Founding Board Member with verifiable turnover of ₹50 crore or more from other business(es), supported by a CA certificate for FY 2024-25." },
 ] as const;
+
+neutralise([EOI, QUANTUM, EVALUATION, FORMS, ELIGIBILITY, PROCUREMENT_STEPS]);

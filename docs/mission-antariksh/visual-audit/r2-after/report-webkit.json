@@ -1,0 +1,141 @@
+[
+ {
+  "name": "webkit-space-phone-390",
+  "engine": "webkit",
+  "loadMs": 784,
+  "audit": {
+   "overlaps": [],
+   "outside": [],
+   "small": [
+    "Scene 01: Closed Roof Facility 30×22",
+    "Scene 02: Gaganyaan Crew & Service Modules 30×22",
+    "Scene 03: BAS Station Modules 30×22",
+    "Scene 04: Inside the Modules 30×22",
+    "Scene 05: Docking and Robotics 30×22",
+    "Scene 06: Orbital Context 30×22",
+    "Scene 07: Crew Training Systems 30×22",
+    "Scene 08: Neutral Buoyancy and EVA 30×22",
+    "Scene 09: Mission Control Centre 30×22",
+    "Scene 10: One Integrated Facility 30×22"
+   ],
+   "overflowX": 0
+  },
+  "info": {
+   "calls": 1100,
+   "triangles": 405860,
+   "geometries": 473,
+   "textures": 56,
+   "programs": 39,
+   "fps": 0.7,
+   "p95FrameMs": 4430,
+   "dpr": 1
+  },
+  "errors": []
+ },
+ {
+  "name": "webkit-space-tablet-820",
+  "engine": "webkit",
+  "loadMs": 522,
+  "audit": {
+   "overlaps": [],
+   "outside": [],
+   "small": [
+    "Scene 01: Closed Roof Facility 31×32",
+    "Scene 02: Gaganyaan Crew & Service Modules 31×32",
+    "Scene 03: BAS Station Modules 31×32",
+    "Scene 04: Inside the Modules 31×32",
+    "Scene 05: Docking and Robotics 31×32",
+    "Scene 06: Orbital Context 31×32",
+    "Scene 07: Crew Training Systems 31×32",
+    "Scene 08: Neutral Buoyancy and EVA 31×32",
+    "Scene 09: Mission Control Centre 31×32",
+    "Scene 10: One Integrated Facility 31×32"
+   ],
+   "overflowX": 0
+  },
+  "info": {
+   "calls": 1100,
+   "triangles": 405860,
+   "geometries": 473,
+   "textures": 56,
+   "programs": 39,
+   "fps": 58.7,
+   "p95FrameMs": 18,
+   "dpr": 1
+  },
+  "errors": []
+ },
+ {
+  "name": "webkit-space-laptop-1440",
+  "engine": "webkit",
+  "loadMs": 489,
+  "audit": {
+   "overlaps": [],
+   "outside": [],
+   "small": [],
+   "overflowX": 0
+  },
+  "info": {
+   "calls": 1155,
+   "triangles": 423677,
+   "geometries": 474,
+   "textures": 66,
+   "programs": 46,
+   "fps": 12.2,
+   "p95FrameMs": 78,
+   "dpr": 1
+  },
+  "errors": []
+ },
+ {
+  "name": "webkit-lab-phone-390",
+  "engine": "webkit",
+  "loadMs": 504,
+  "audit": {
+   "overflowX": 0,
+   "workspace": [
+    390,
+    772
+   ],
+   "toolbar": 238,
+   "rows": 0,
+   "tabs": 2
+  },
+  "info": null,
+  "errors": []
+ },
+ {
+  "name": "webkit-lab-tablet-820",
+  "engine": "webkit",
+  "loadMs": 770,
+  "audit": {
+   "overflowX": 0,
+   "workspace": [
+    820,
+    1012
+   ],
+   "toolbar": 238,
+   "rows": 0,
+   "tabs": 2
+  },
+  "info": null,
+  "errors": []
+ },
+ {
+  "name": "webkit-lab-laptop-1440",
+  "engine": "webkit",
+  "loadMs": 709,
+  "audit": {
+   "overflowX": 0,
+   "workspace": [
+    1440,
+    732
+   ],
+   "toolbar": 248,
+   "rows": 77,
+   "tabs": 0
+  },
+  "info": null,
+  "errors": []
+ }
+]

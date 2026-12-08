@@ -92,7 +92,7 @@ export default function ComplianceExplorer() {
                       <td>{i === 0 ? `${c.number}. ${c.title} (${c.marks}; minimum ${c.minimum}; ${c.forms}; p${c.pages.join("–")})` : ""}</td>
                       <td style={{ fontFamily: "inherit", whiteSpace: "normal" }}>
                         {l.label}
-                        {l.mandatory && <strong style={{ color: "#fcd34d" }}> Mandatory.</strong>}
+                        {l.mandatory && <strong style={{ color: "#ffb454" }}> Mandatory.</strong>}
                       </td>
                       <td>{l.marks}</td>
                       <td>{l.scale.join("; ")}</td>
@@ -139,7 +139,7 @@ export default function ComplianceExplorer() {
             ))}
           </dl>
           <p className={styles.small} style={{ marginTop: 10 }}>
-            An NDA with HSFC is to be signed before the Pre-EoI meeting and if a purchase order is awarded (page 30).
+            An NDA with the issuing agency is to be signed before the Pre-EoI meeting and if a purchase order is awarded (page 30).
           </p>
         </div>
       </details>
@@ -156,7 +156,7 @@ export default function ComplianceExplorer() {
             ))}
           </dl>
           <p className={styles.small} style={{ marginTop: 10 }}>
-            Pre-EoI queries must reach HSFC at least five days before the meeting (page 5), which falls earlier than the Table 1 clarification date (RFP-ADM-01). No time of day is given (RFP-ADM-02). Responses are submitted in hard copy; e-mail and fax are not accepted.
+            Pre-EoI queries must reach the issuing agency at least five days before the meeting (page 5), which falls earlier than the Table 1 clarification date (RFP-ADM-01). No time of day is given (RFP-ADM-02). Responses are submitted in hard copy; e-mail and fax are not accepted.
           </p>
           <ol className={styles.list} style={{ marginTop: 10 }}>
             {PROCUREMENT_STEPS.map((s) => (

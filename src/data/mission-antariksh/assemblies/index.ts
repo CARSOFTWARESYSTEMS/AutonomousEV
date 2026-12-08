@@ -4,7 +4,8 @@ import { SI_ASSEMBLIES } from "./si";
 import { SSET_ASSEMBLIES } from "./sset";
 import { FACILITY, BAS_AXIS_Y, BAS_AXIS_Z } from "./facility";
 import { BENCH } from "./core";
-import type { Assembly, V3 } from "./types";
+import { findPart, type Assembly, type PartNode, type V3 } from "./types";
+import { neutralise } from "../naming";
 
 export * from "./types";
 export { FACILITY };
@@ -57,4 +58,18 @@ export const PLACEMENTS: Placement[] = [
 ];
 
 /** Systems with an assembly that is not placed in the facility overview (shown on their own pages). */
+/** Finds a part anywhere in the facility: its node, its assembly and the system that owns it. */
+export function locatePart(id: string): { part: PartNode; assembly: Assembly; system: string } | null {
+  const inFacility = findPart(FACILITY.root, id);
+  if (inFacility) return { part: inFacility, assembly: FACILITY, system: FACILITY.system };
+  for (const a of ASSEMBLIES) {
+    if (a.id === "facility") continue;
+    const p = findPart(a.root, id);
+    if (p) return { part: p, assembly: a, system: a.system };
+  }
+  return null;
+}
+
 export const UNPLACED = ASSEMBLIES.filter((a) => a.id !== "facility" && !PLACEMENTS.some((p) => p.assembly === a.id)).map((a) => a.id);
+
+neutralise(ASSEMBLIES);

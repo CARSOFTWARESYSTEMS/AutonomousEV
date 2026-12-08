@@ -1,18 +1,19 @@
 /* Human Spaceflight Engineering & Digital Twin Research Lab — shared page styles.
-   Dark engineering palette: ink on near-black navy, telemetry cyan accent, amber for
-   assumptions and clarifications, violet only from the /space brand. */
+   R2 palette (design/tokens.module.css): graphite surfaces, white for interactive emphasis,
+   orange only for selection and small index labels, colour for meaning (green tested,
+   blue representative/data, amber assumptions and clarifications). */
 .page {
-  --bg: #04080e;
-  --surface: #0a1320;
-  --surface-2: #0f1b2b;
-  --line: rgba(148, 163, 184, 0.16);
-  --line-2: rgba(148, 163, 184, 0.28);
-  --ink: #f8fafc;
-  --ink-2: #c3cddb;
-  --ink-3: #93a1b5;
-  --accent: #22d3ee;
-  --amber: #fcd34d;
-  --ok: #34d399;
+  --bg: #080808;
+  --surface: #121212;
+  --surface-2: #1a1a1a;
+  --line: rgba(255, 255, 255, 0.1);
+  --line-2: rgba(255, 255, 255, 0.18);
+  --ink: #f5f5f5;
+  --ink-2: #c9c9c9;
+  --ink-3: #a3a3a3;
+  --accent: #ffa071;
+  --amber: #ffb454;
+  --ok: #a5e86d;
   --violet: #c4b5fd;
   --mono: ui-monospace, "SFMono-Regular", "JetBrains Mono", Menlo, Consolas, monospace;
   --display: var(--font-space-manrope), "Manrope", system-ui, sans-serif;
@@ -63,6 +64,43 @@
   padding: calc(60px + clamp(28px, 5vw, 56px)) 0 clamp(28px, 4vw, 44px);
 }
 
+/* R2: a compact bar above the research workspace (the workspace is the first screen). */
+.labBar {
+  padding: calc(60px + 16px) 0 14px;
+}
+
+.labBarInner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px 24px;
+  padding: 0 clamp(16px, 2.4vw, 32px);
+}
+
+.labBar .crumbs {
+  margin-bottom: 8px;
+}
+
+.labBar .eyebrow {
+  margin-bottom: 6px;
+  font-size: 11px;
+  letter-spacing: 0.16em;
+}
+
+.labTitle {
+  margin: 0;
+  font: 600 clamp(20px, 2.1vw, 30px) / 1.15 var(--font-space-inter), Inter, system-ui, sans-serif;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.labActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 .crumbs {
   display: flex;
   flex-wrap: wrap;
@@ -78,7 +116,7 @@
 .crumbs li + li::before {
   content: "/";
   margin-right: 6px;
-  color: #475569;
+  color: #6b6b6b;
 }
 
 .crumbs a {
@@ -123,16 +161,16 @@
   margin: 20px 0 0;
   padding: 12px 14px;
   max-width: 980px;
-  border: 1px solid rgba(252, 211, 77, 0.28);
+  border: 1px solid rgba(255, 180, 84, 0.28);
   border-radius: 12px;
-  background: rgba(252, 211, 77, 0.05);
+  background: rgba(255, 180, 84, 0.05);
   font-size: 13.5px;
   line-height: 1.6;
-  color: #fde68a;
+  color: #ffd29a;
 }
 
 .notice strong {
-  color: #fef3c7;
+  color: #fff1de;
 }
 
 .stats {
@@ -186,19 +224,23 @@
 }
 
 .btn {
-  color: #021018 !important;
-  background: linear-gradient(135deg, #22d3ee, #0891b2);
+  color: #0a0a0a !important;
+  background: #f5f5f5;
   border: 0;
+}
+
+.btn:hover {
+  background: #ffffff;
 }
 
 .btnGhost {
   color: var(--ink) !important;
   border: 1px solid var(--line-2);
-  background: rgba(10, 19, 32, 0.6);
+  background: rgba(18, 18, 18, 0.6);
 }
 
 .btnGhost:hover {
-  border-color: rgba(248, 250, 252, 0.5);
+  border-color: rgba(245, 245, 245, 0.5);
 }
 
 .btn:focus-visible,
@@ -309,13 +351,13 @@
   padding: 18px;
   border: 1px solid var(--line);
   border-radius: 14px;
-  background: linear-gradient(180deg, var(--surface), rgba(10, 19, 32, 0.6));
+  background: linear-gradient(180deg, var(--surface), rgba(18, 18, 18, 0.6));
   text-decoration: none;
   transition: border-color 0.2s ease, transform 0.2s ease;
 }
 
 .card:hover {
-  border-color: rgba(34, 211, 238, 0.45);
+  border-color: rgba(255, 255, 255, 0.45);
   transform: translateY(-1px);
 }
 
@@ -365,7 +407,7 @@
 .cardLinks a {
   color: var(--ink-2);
   text-decoration: none;
-  border-bottom: 1px solid rgba(103, 232, 249, 0.35);
+  border-bottom: 1px solid rgba(255, 160, 113, 0.35);
 }
 
 .cardLinks a:hover {
@@ -401,12 +443,12 @@
 
 .badge[data-tone="tested"] {
   color: var(--ok);
-  border-color: rgba(52, 211, 153, 0.4);
+  border-color: rgba(165, 232, 109, 0.4);
 }
 
 .badge[data-tone="visual"] {
-  color: var(--accent);
-  border-color: rgba(34, 211, 238, 0.4);
+  color: #9cc7ff;
+  border-color: rgba(156, 199, 255, 0.4);
 }
 
 .badge[data-tone="spec"],
@@ -419,7 +461,7 @@
 .badge[data-tone="assumption"],
 .badge[data-tone="rfp"] {
   color: var(--amber);
-  border-color: rgba(252, 211, 77, 0.4);
+  border-color: rgba(255, 180, 84, 0.4);
 }
 
 .badge[data-tone="private"],
@@ -428,8 +470,8 @@
 }
 
 .badge[data-tone="eoi"] {
-  color: #93c5fd;
-  border-color: rgba(147, 197, 253, 0.4);
+  color: var(--ink);
+  border-color: rgba(255, 255, 255, 0.4);
 }
 
 /* Filters */
@@ -490,9 +532,9 @@
 }
 
 .chip[aria-pressed="true"] {
-  color: #021018;
-  background: var(--accent);
-  border-color: var(--accent);
+  color: #0a0a0a;
+  background: var(--ink);
+  border-color: var(--ink);
 }
 
 .count {
@@ -643,7 +685,7 @@
   border: 1px solid var(--line);
   border-radius: 16px;
   overflow: hidden;
-  background: #070d15;
+  background: #0d0d0d;
 }
 
 .viewerPoster {
@@ -677,11 +719,11 @@
 }
 
 .timeline li[data-phase="1"] {
-  border-color: rgba(34, 211, 238, 0.3);
+  border-color: rgba(255, 255, 255, 0.3);
 }
 
 .timeline li[data-phase="2"] {
-  border-color: rgba(52, 211, 153, 0.3);
+  border-color: rgba(165, 232, 109, 0.3);
 }
 
 .bars {
@@ -701,7 +743,7 @@
 .barTrack {
   height: 10px;
   border-radius: 999px;
-  background: rgba(148, 163, 184, 0.12);
+  background: rgba(255, 255, 255, 0.12);
   overflow: hidden;
   display: flex;
 }
@@ -733,7 +775,7 @@
   overflow-x: auto;
   padding: 10px 12px;
   border-radius: 10px;
-  background: rgba(2, 6, 12, 0.6);
+  background: rgba(0, 0, 0, 0.6);
   border: 1px solid var(--line);
   color: var(--ink);
 }

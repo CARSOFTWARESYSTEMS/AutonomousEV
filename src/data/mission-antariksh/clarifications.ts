@@ -1,6 +1,7 @@
 // RFP clarification register: every point where the EoI is silent, ambiguous or internally
 // inconsistent. The demonstrator never resolves one silently; `interim` says what it shows meanwhile.
 import type { Clarification } from "./types";
+import { neutralise } from "./naming";
 
 export const CLARIFICATIONS: Clarification[] = [
   // ── Bid process ──
@@ -45,3 +46,5 @@ export const CLARIFICATIONS: Clarification[] = [
 ];
 
 export const clarification = (id: string) => CLARIFICATIONS.find((c) => c.id === id);
+
+neutralise(CLARIFICATIONS);

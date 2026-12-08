@@ -1,6 +1,6 @@
 # RFP clarification register — Mission ANTARIKSH
 
-Generated 2026-12-05 from `src/data/mission-antariksh/clarifications.ts` by `scripts/mission-antariksh-docs.mts`. Source: Invitation for Expression of Interest [EoI] for End-to-End Realization of Mission ANTARIKSH, Ref. HSFC/EoI/02/2026-27, 26 November 2026 (35 pages).
+Generated 2026-12-05 from `src/data/mission-antariksh/clarifications.ts` by `scripts/mission-antariksh-docs.mts`. Source: Invitation for Expression of Interest [EoI] for End-to-End Realization of Mission ANTARIKSH, Ref. EoI No. 02/2026-27, 26 November 2026 (35 pages).
 
 Every point where the EoI is silent, ambiguous or inconsistent. The demonstrator never resolves one silently; the last column says what it shows meanwhile.
 
@@ -18,7 +18,7 @@ Every point where the EoI is silent, ambiguous or inconsistent. The demonstrator
 | RFP-EVAL-04 | 16, 20, 22 | Forms E, F, G | Forms A, B, C, D, H, I, J, K and L exist; E, F and G are not defined. | No Form E, F or G is invented. |  |
 | RFP-CRF-01 | 31 | CRF-02 wording | "Minimum 3,600 m² internal clear all four sides area": whether this is clear-span area, net of columns, or gross internal area. | Checked as net internal floor area inside the walls; columns shown on the wall line. | CRF-01…CRF-10 Closed Roof Facility (CRF) |
 | RFP-CRF-02 | 31 | CRF-04 layout drawing | CRF-04 says "refer the drawing for layout"; no drawing is included. | A conceptual layout, labelled "pending the approved reference drawing". | CRF-01…CRF-10 Closed Roof Facility (CRF) |
-| RFP-CRF-03 | 31 | CRF-05 doors | "A total of: 1. 03 Main Heavy Vehicle entry/exits and 2. main exits with motorized rolling shutter, minimum 6 m × 6 m": the count of item 2 is missing and which item the 6 × 6 m minimum applies to is unclear. HSFC marks it "to be discussed". | Three 6 × 6 m heavy-vehicle doors are drawn; the item-2 exits are drawn as personnel exits with no count claimed. | CRF-01…CRF-10 Closed Roof Facility (CRF) |
+| RFP-CRF-03 | 31 | CRF-05 doors | "A total of: 1. 03 Main Heavy Vehicle entry/exits and 2. main exits with motorized rolling shutter, minimum 6 m × 6 m": the count of item 2 is missing and which item the 6 × 6 m minimum applies to is unclear. The agency marks it "to be discussed". | Three 6 × 6 m heavy-vehicle doors are drawn; the item-2 exits are drawn as personnel exits with no count claimed. | CRF-01…CRF-10 Closed Roof Facility (CRF) |
 | RFP-CRF-04 | 31, 33 | Area allocation | Whether SI rooms and the NBS sit inside the 850 m² AIM clearance area or elsewhere within the 3,600 m². | The NBS is inside the AIM zone; SI rooms are outside it. Both are labelled conceptual. | CRF-01…CRF-10 Closed Roof Facility (CRF); AIM-08 Neutral Buoyancy Simulator (NBL/NBS) |
 | RFP-AIM-01 | 32 | AIM-05 description | AIM-05 (BAS Utility Module) is described as a "laboratory module", apparently carried over from AIM-04. | Modelled as a utility module with the AIM-05 dimensions. | AIM-05 BAS Utility Module (BUM) |
 | RFP-AIM-02 | 32, 33 | Duplicate abbreviation | AIM-09 uses "BNM", the abbreviation of AIM-07. | Both keep "BNM" as written; IDs (AIM-07, AIM-09) disambiguate. | AIM-07 BAS Node / Connector Module (BNM); AIM-09 BAS static module for NBL operations (BNM) |
@@ -36,8 +36,8 @@ Every point where the EoI is silent, ambiguous or inconsistent. The demonstrator
 | RFP-SSET-05 | 34 | Docking platform axes | SsET 05.1 does not specify the platform's degrees of freedom, stroke or payload. | A representative three-axis approach stage plus yaw; no Stewart platform is assumed. | SsET 05.1 Mechanical Docking Platform |
 | RFP-SSET-06 | 34 | Human exposure limits | Compression, vibration, acoustic and rotation exposure limits for crew are not given (SsET 02, 03, 09, 10). | Simulations run on a virtual test mannequin only; no human exposure profile is stated. | SsET 02 Upper Torso Compression System; SsET 03 Vibro-Acoustic Simulation System; SsET 09 Space Motion Sickness Induction Chair; SsET 10 Extra Vehicular Activity Mobility Simulation Systems |
 | RFP-SSET-07 | 35 | Final selections | SsET 14 and SsET 15 defer equipment, scope and protocols to the RFP. | Representative environments with synthetic data; nothing presented as final. | SsET 14 Health and Fitness System; SsET 15 Virtual Reality Systems |
-| RFP-CON-01 | 12, 15 | Site | The site is "identified/approved by HSFC" (8a(a)); its location and existing building are not known. | Facility shown on a generic site. | CRF-01…CRF-10 Closed Roof Facility (CRF) |
-| RFP-CON-02 | 13 | Transfer of technology | ToT is conditional and limited to systems HSFC identifies; scope deferred to the RFP. | No HSFC data is assumed; every geometry is representative. |  |
+| RFP-CON-01 | 12, 15 | Site | The site is "identified/approved by the agency" (8a(a)); its location and existing building are not known. | Facility shown on a generic site. | CRF-01…CRF-10 Closed Roof Facility (CRF) |
+| RFP-CON-02 | 13 | Transfer of technology | ToT is conditional and limited to systems the agency identifies; scope deferred to the RFP. | No agency data is assumed; every geometry is representative. |  |
 
 ## Facility layout checks (M-CRF-LAYOUT)
 

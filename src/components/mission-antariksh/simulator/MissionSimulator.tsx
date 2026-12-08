@@ -199,7 +199,7 @@ export default function MissionSimulator() {
           </ol>
         </div>
       </div>
-      <p className={styles.note}>Representative rehearsal in compressed time ({MISSION_END} s). Official mission profiles, campaign schedules and scenarios are defined by HSFC (8b(d)). Values are SIMULATED by the named models; no live hardware or spacecraft data.</p>
+      <p className={styles.note}>Representative rehearsal in compressed time ({MISSION_END} s). Official mission profiles, campaign schedules and scenarios are defined by the issuing agency (8b(d)). Values are SIMULATED by the named models; no live hardware or spacecraft data.</p>
     </div>
   );
 }

@@ -3,7 +3,7 @@
 // Cylindrical BAS modules have their origin on the module axis at mid-length; floor-standing
 // items have their origin at the floor centre.
 import type { Assembly, PartNode, V3 } from "./types";
-import { ALONG_X, ALONG_Z, box, cyl, frameEdges, group, lathe, part, pipe, ring, row, torus, tube } from "./build";
+import { ALONG_X, ALONG_Z, box, cyl, frameEdges, group, lathe, part, pipe, rbox, ring, row, torus, tube } from "./build";
 
 const NS = "Not specified in EoI";
 
@@ -13,11 +13,11 @@ const HATCH_TILT = Math.atan2(1.46 - 1.05, 1.75 - 0.42);
 
 const crewSeat = (id: string, at: V3, yaw: number): PartNode =>
   group(`${id}`, "Crew seat assembly", "Holds one crew member in the launch/re-entry posture; carries SsET 02 and SsET 03 interfaces.", [
-    part(`${id}.PAN`, "Seat pan", "Supports the crew member.", { shape: box(0.55, 0.1, 0.62), at: [0, 0.32, 0], mat: "cushion", material: "Representative foam on composite" }),
-    part(`${id}.BACK`, "Backrest", "Supports the back under loading cues.", { shape: box(0.55, 0.85, 0.1), at: [0, 0.72, -0.3], rot: [0.35, 0, 0], mat: "cushion" }),
-    part(`${id}.HEAD`, "Headrest", "Supports the head.", { shape: box(0.3, 0.25, 0.1), at: [0, 1.24, -0.48], rot: [0.35, 0, 0], mat: "cushion" }),
-    part(`${id}.HARNESS`, "Five-point restraint harness", "Restrains the crew member during cues.", { shape: box(0.06, 0.7, 0.02), instances: [[-0.15, 0.7, -0.24], [0.15, 0.7, -0.24]], rot: [0.35, 0, 0], mat: "fabric-orange", failures: ["Buckle fails to release"], maintenance: "Inspect webbing and buckle before each run." }),
-    part(`${id}.MOUNT`, "Seat mounting interface", "Bolts the seat to the pallet; carries the SsET 02/03 actuator brackets.", { shape: box(0.5, 0.26, 0.5), at: [0, 0.13, 0], mat: "dark-anodised", interfaces: [{ kind: "Mechanical", direction: "both", to: "upper-torso-compression-system" }, { kind: "Mechanical", direction: "in", to: "vibro-acoustic-simulation-system" }] }),
+    part(`${id}.PAN`, "Seat pan", "Supports the crew member.", { shape: rbox(0.55, 0.1, 0.62), at: [0, 0.32, 0], mat: "cushion", material: "Representative foam on composite" }),
+    part(`${id}.BACK`, "Backrest", "Supports the back under loading cues.", { shape: rbox(0.55, 0.85, 0.1), at: [0, 0.72, -0.3], rot: [0.35, 0, 0], mat: "cushion" }),
+    part(`${id}.HEAD`, "Headrest", "Supports the head.", { shape: rbox(0.3, 0.25, 0.1), at: [0, 1.24, -0.48], rot: [0.35, 0, 0], mat: "cushion" }),
+    part(`${id}.HARNESS`, "Five-point restraint harness", "Restrains the crew member during cues.", { shape: rbox(0.06, 0.7, 0.02), instances: [[-0.15, 0.7, -0.24], [0.15, 0.7, -0.24]], rot: [0.35, 0, 0], mat: "fabric-orange", failures: ["Buckle fails to release"], maintenance: "Inspect webbing and buckle before each run." }),
+    part(`${id}.MOUNT`, "Seat mounting interface", "Bolts the seat to the pallet; carries the SsET 02/03 actuator brackets.", { shape: rbox(0.5, 0.26, 0.5), at: [0, 0.13, 0], mat: "dark-anodised", interfaces: [{ kind: "Mechanical", direction: "both", to: "upper-torso-compression-system" }, { kind: "Mechanical", direction: "in", to: "vibro-acoustic-simulation-system" }] }),
   ], { at, rot: [0, yaw, 0], internal: true, explode: [at[0] * 0.6, 0.6, at[2] * 0.6] });
 
 export const CM: Assembly = {
@@ -39,14 +39,18 @@ export const CM: Assembly = {
       ], { explode: [0, 0.5, 0] }),
       part("CM.RCS", "Reaction-control thruster pods (visual)", "Positions of attitude thrusters on the back shell; non-functional on the ground article.", { shape: cyl(0.085, 0.3, 0.07, 24), instances: [[0, 1.05, 1.27], [0, 1.05, -1.27], [1.27, 1.05, 0], [-1.27, 1.05, 0]], mat: "dark-anodised" }),
       part("CM.LUGS", "Lifting lugs", "Crane hoisting points for installation on the SM (CRF-09).", { shape: torus(0.07, 0.02), instances: [[0.62, 2.5, 0], [-0.31, 2.5, 0.54], [-0.31, 2.5, -0.54]], mat: "safety-yellow" }),
-      part("CM.UMBILICAL", "Ground umbilical panel", "Facility power, data and cooling connections to the ground article.", { shape: box(0.06, 0.32, 0.42), at: [-1.33, 0.7, 0.45], rot: [0, 0, HATCH_TILT], mat: "dark-anodised", interfaces: [{ kind: "Electrical", direction: "both", to: "facility-utilities" }, { kind: "Data", direction: "both", to: "iot-frameworks" }] }),
+      part("CM.UMBILICAL", "Ground umbilical panel", "Facility power, data and cooling connections to the ground article.", { shape: rbox(0.06, 0.32, 0.42), at: [-1.33, 0.7, 0.45], rot: [0, 0, HATCH_TILT], mat: "dark-anodised", interfaces: [{ kind: "Electrical", direction: "both", to: "facility-utilities" }, { kind: "Data", direction: "both", to: "iot-frameworks" }] }),
+      part("CM.WINDOWS.FRAMES", "Window frames", "Retain the window panes in the back shell.", { shape: torus(0.14, 0.018), instances: [[-0.95, 1.85, 0.62], [-0.95, 1.85, -0.62]], rot: [0, Math.PI / 2 - HATCH_TILT, 0], mat: "aluminium" }),
+      part("CM.RCS.NOZZLES", "Thruster nozzles (visual)", "Nozzle exits of the thruster pods.", { shape: cyl(0.045, 0.06, 0.03, 20), instances: [[0, 0.88, 1.27], [0, 0.88, -1.27], [1.27, 0.88, 0], [-1.27, 0.88, 0]], mat: "brushed-steel" }),
       part("CM.WINDOWS", "Viewing windows", "Crew view; carry SsET 13 viewport displays.", { shape: cyl(0.13, 0.05), instances: [[-0.95, 1.85, 0.62], [-0.95, 1.85, -0.62]], rot: [0, 0, -HATCH_TILT - Math.PI / 2], mat: "glass", interfaces: [{ kind: "Data", direction: "in", to: "orbital-projection-screen" }] }),
     ]),
     group("CM.HATCH", "Side hatch assembly", "Crew ingress and egress opening.", [
-      part("CM.HATCH.FRAME", "Hatch frame", "Reinforces the opening.", { shape: box(0.08, 0.95, 0.82), at: [0, 0, 0], mat: "aluminium" }),
-      part("CM.HATCH.DOOR", "Hatch door", "Closes the opening; hinged on its forward edge.", { shape: box(0.06, 0.82, 0.7), at: [0.04, 0, 0.0], mat: "white-paint", joint: { kind: "revolute", axis: [0, 1, 0], driver: "hatch" }, states: ["closed", "open"], failures: ["Latch does not engage"], model: "M-HATCH" }),
-      part("CM.HATCH.HANDLE", "Latch handle", "Operates the hatch latch from inside and outside.", { shape: box(0.05, 0.05, 0.22), at: [0.09, 0.1, 0.2], mat: "safety-yellow" }),
-      part("CM.HATCH.SENSOR", "Hatch position sensor", "Reports closed/open to the MCC.", { shape: box(0.04, 0.06, 0.04), at: [0.05, 0.42, -0.36], mat: "plastic-dark", sensors: ["Proximity switch (representative)"], interfaces: [{ kind: "Data", direction: "out", to: "telemetry-modules" }] }),
+      part("CM.HATCH.FRAME", "Hatch frame", "Reinforces the opening.", { shape: rbox(0.08, 0.95, 0.82), at: [0, 0, 0], mat: "aluminium" }),
+      part("CM.HATCH.DOOR", "Hatch door", "Closes the opening; hinged on its forward edge.", { shape: rbox(0.06, 0.82, 0.7), at: [0.04, 0, 0.0], mat: "white-paint", joint: { kind: "revolute", axis: [0, 1, 0], driver: "hatch" }, states: ["closed", "open"], failures: ["Latch does not engage"], model: "M-HATCH" }),
+      part("CM.HATCH.HANDLE", "Latch handle", "Operates the hatch latch from inside and outside.", { shape: rbox(0.05, 0.05, 0.22), at: [0.09, 0.1, 0.2], mat: "safety-yellow" }),
+      part("CM.HATCH.BOLTS", "Frame fasteners", "Fix the hatch frame to the shell.", { shape: cyl(0.012, 0.02, undefined, 6), instances: [...row([0.045, -0.44, -0.38], [0.045, 0.44, -0.38], 7), ...row([0.045, -0.44, 0.38], [0.045, 0.44, 0.38], 7)], rot: ALONG_X, mat: "brushed-steel" }),
+      part("CM.HATCH.HINGES", "Hatch hinges", "Carry the door on its forward edge.", { shape: cyl(0.025, 0.14, undefined, 20), instances: [[0.08, 0.28, -0.36], [0.08, -0.28, -0.36]], mat: "brushed-steel" }),
+      part("CM.HATCH.SENSOR", "Hatch position sensor", "Reports closed/open to the MCC.", { shape: rbox(0.04, 0.06, 0.04), at: [0.05, 0.42, -0.36], mat: "plastic-dark", sensors: ["Proximity switch (representative)"], interfaces: [{ kind: "Data", direction: "out", to: "telemetry-modules" }] }),
     ], { at: [1.18, 1.15, 0], rot: [0, 0, HATCH_TILT], explode: [1.2, 0, 0] }),
     group("CM.INTERIOR", "Cabin interior", "Representative interior architecture (RFP-AIM-05).", [
       part("CM.PALLET", "Seat pallet", "Common floor for the three seats.", { shape: cyl(1.25, 0.06, 1.25, 64), at: [0, 0.32, 0], mat: "dark-anodised", internal: true }),
@@ -54,19 +58,19 @@ export const CM: Assembly = {
       crewSeat("CM.SEAT2", [-0.3, 0.35, 0], 0),
       crewSeat("CM.SEAT3", [-0.15, 0.35, 0.62], -0.35),
       group("CM.PANEL", "Control and display panel", "Representative controls and displays for panel operations.", [
-        part("CM.PANEL.BOARD", "Panel structure", "Mounts displays and switches.", { shape: box(0.06, 0.5, 1.2), mat: "plastic-dark" }),
-        part("CM.PANEL.DISPLAY", "Display units", "Show mission-sequence state from the MCC.", { shape: box(0.02, 0.28, 0.36), instances: [[-0.035, 0.05, -0.25], [-0.035, 0.05, 0.25]], mat: "screen", interfaces: [{ kind: "Data", direction: "in", to: "mission-control-software" }] }),
-        part("CM.PANEL.SWITCHES", "Switch rows", "Representative switch/indicator I/O to the IoT gateway.", { shape: box(0.03, 0.03, 0.03), instances: row([-0.035, -0.18, -0.45], [-0.035, -0.18, 0.45], 9), mat: "safety-yellow", interfaces: [{ kind: "Electrical", direction: "out", to: "iot-frameworks" }] }),
+        part("CM.PANEL.BOARD", "Panel structure", "Mounts displays and switches.", { shape: rbox(0.06, 0.5, 1.2), mat: "plastic-dark" }),
+        part("CM.PANEL.DISPLAY", "Display units", "Show mission-sequence state from the MCC.", { shape: rbox(0.02, 0.28, 0.36), instances: [[-0.035, 0.05, -0.25], [-0.035, 0.05, 0.25]], mat: "screen", interfaces: [{ kind: "Data", direction: "in", to: "mission-control-software" }] }),
+        part("CM.PANEL.SWITCHES", "Switch rows", "Representative switch/indicator I/O to the IoT gateway.", { shape: rbox(0.03, 0.03, 0.03), instances: row([-0.035, -0.18, -0.45], [-0.035, -0.18, 0.45], 9), mat: "safety-yellow", interfaces: [{ kind: "Electrical", direction: "out", to: "iot-frameworks" }] }),
       ], { at: [0.55, 1.55, 0], rot: [0, 0, 0.5], internal: true, explode: [0.8, 0.5, 0] }),
       part("CM.HARNESS", "Wiring harness", "Carries power and data from the panel to the bulkhead connector.", { shape: pipe([[0.5, 1.4, 0.4], [0.7, 0.9, 0.7], [0.9, 0.5, 0.9]], 0.02), mat: "copper", internal: true }),
-      part("CM.CONNECTOR", "Bulkhead connector plate", "Electrical and data pass-through to the facility.", { shape: box(0.25, 0.2, 0.06), at: [1.0, 0.5, 0.95], mat: "brushed-steel", internal: true, interfaces: [{ kind: "Electrical", direction: "both", to: "facility-utilities" }, { kind: "Data", direction: "both", to: "iot-frameworks" }] }),
-      part("CM.CAMERA", "Cabin camera", "Crew observation for the MCC (SsET 12).", { shape: box(0.08, 0.08, 0.1), at: [-0.6, 2.3, 0], mat: "plastic-dark", internal: true, interfaces: [{ kind: "Data", direction: "out", to: "camera-system" }] }),
+      part("CM.CONNECTOR", "Bulkhead connector plate", "Electrical and data pass-through to the facility.", { shape: rbox(0.25, 0.2, 0.06), at: [1.0, 0.5, 0.95], mat: "brushed-steel", internal: true, interfaces: [{ kind: "Electrical", direction: "both", to: "facility-utilities" }, { kind: "Data", direction: "both", to: "iot-frameworks" }] }),
+      part("CM.CAMERA", "Cabin camera", "Crew observation for the MCC (SsET 12).", { shape: rbox(0.08, 0.08, 0.1), at: [-0.6, 2.3, 0], mat: "plastic-dark", internal: true, interfaces: [{ kind: "Data", direction: "out", to: "camera-system" }] }),
     ]),
     group("CM.LADDER", "Crew ingress ladder", "EoI-required compatible crew ingress ladder from the floor to the hatch sill.", [
-      part("CM.LADDER.STRINGERS", "Ladder stringers", "Side members of the ladder.", { shape: box(0.06, 2.75, 0.06), instances: [[0, -0.48, -0.3], [0, -0.48, 0.3]], mat: "safety-yellow" }),
+      part("CM.LADDER.STRINGERS", "Ladder stringers", "Side members of the ladder.", { shape: rbox(0.06, 2.75, 0.06), instances: [[0, -0.48, -0.3], [0, -0.48, 0.3]], mat: "safety-yellow" }),
       part("CM.LADDER.RUNGS", "Rungs", "Steps at 0.3 m pitch.", { shape: cyl(0.02, 0.6), instances: row([0, -1.6, 0], [0, 0.5, 0], 8), rot: ALONG_Z, mat: "brushed-steel" }),
-      part("CM.LADDER.PLATFORM", "Access platform", "Standing platform at the hatch sill.", { shape: box(1.2, 0.08, 1.2), at: [-0.2, 0.86, 0], mat: "mild-steel" }),
-      part("CM.LADDER.RAILS", "Handrails", "Fall protection on the platform.", { shape: box(0.04, 1.0, 1.2), instances: [[0.4, 1.4, 0]], mat: "safety-yellow" }),
+      part("CM.LADDER.PLATFORM", "Access platform", "Standing platform at the hatch sill.", { shape: rbox(1.2, 0.08, 1.2), at: [-0.2, 0.86, 0], mat: "mild-steel" }),
+      part("CM.LADDER.RAILS", "Handrails", "Fall protection on the platform.", { shape: rbox(0.04, 1.0, 1.2), instances: [[0.4, 1.4, 0]], mat: "safety-yellow" }),
     ], { at: [2.25, 0, 0], fidelity: "EoI envelope", source: "eoi", explode: [1.2, 0, 0] }),
   ], { fidelity: "EoI envelope", source: "eoi", dims: "3 m Ø × 3 m height", model: "M-SCENARIO" }),
 };

@@ -1,6 +1,7 @@
 // Types shared by the Mission ANTARIKSH registries: the requirements baseline, the system
 // registry, the hardware assemblies, the model registry and the clarification register.
 // Every page, document and test reads these registries; nothing restates them.
+import { neutralise } from "./naming";
 
 /** The eight classifications the brief requires on every requirement, component and simulation. */
 export type Classification =
@@ -210,3 +211,5 @@ export interface ModelEntry {
   tests: string;
   status: ImplStatus;
 }
+
+neutralise([CLASSIFICATIONS, KIND_LABEL, STATUS_LABEL, CATEGORY]);

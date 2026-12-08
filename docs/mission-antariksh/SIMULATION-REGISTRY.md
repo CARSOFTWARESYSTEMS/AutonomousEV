@@ -1,6 +1,6 @@
 # Simulation and model registry — Mission ANTARIKSH
 
-Generated 2026-12-05 from `src/data/mission-antariksh/models.ts` by `scripts/mission-antariksh-docs.mts`. Source: Invitation for Expression of Interest [EoI] for End-to-End Realization of Mission ANTARIKSH, Ref. HSFC/EoI/02/2026-27, 26 November 2026 (35 pages).
+Generated 2026-12-05 from `src/data/mission-antariksh/models.ts` by `scripts/mission-antariksh-docs.mts`. Source: Invitation for Expression of Interest [EoI] for End-to-End Realization of Mission ANTARIKSH, Ref. EoI No. 02/2026-27, 26 November 2026 (35 pages).
 
 17 models, each implemented in `src/lib/mission-antariksh` and verified by its test file. Fidelity: engineering-illustration models with stated assumptions; none is a certified analysis.
 
@@ -29,7 +29,7 @@ Check a conceptual facility layout against CRF-01…10 and the SI dimensions: ar
 - **Valid range:** Plan dimensions 0–500 m.
 - **Method / solver:** Exact geometric predicates on axis-aligned rectangles. None (closed form).
 - **Assumptions:** Footprint 72 × 50 m; AIM zone 36 × 24 m; SI rooms at EoI dimensions; forklift aisle 3.5 m (representative).
-- **Limitations:** Plan view only; no 3D clash detection between items at different heights. Not a substitute for HSFC's reference drawing.
+- **Limitations:** Plan view only; no 3D clash detection between items at different heights. Not a substitute for the agency's reference drawing.
 - **References:** EoI Appendix A–C, pp31–33
 
 ## M-ARM-KIN · Representative five-joint arm kinematics (v1.0.0)
@@ -109,7 +109,7 @@ Relative motion of a chaser near a target in a circular orbit, under joystick/pi
 - **Boundary conditions:** Contact when y ≤ 0; capture if lateral ≤ 0.10 m and 0.02 ≤ closing ≤ 0.10 m/s (representative).
 - **Valid range:** Ranges much smaller than the orbit radius (linearisation).
 - **Method / solver:** RK4, h = 0.1 s; verified against the closed-form solution. Explicit RK4.
-- **Assumptions:** Circular 400 km reference orbit; no J2, drag or attitude dynamics. Capture envelope is representative, not an HSFC value.
+- **Assumptions:** Circular 400 km reference orbit; no J2, drag or attitude dynamics. Capture envelope is representative, not an agency value.
 - **Limitations:** Linearised; invalid for large separations or eccentric orbits.
 - **References:** Clohessy & Wiltshire, J. Aerospace Sci. 27(9), 1960; Curtis, Orbital Mechanics for Engineering Students, ch. 7
 
@@ -434,7 +434,7 @@ A representative integrated rehearsal on one clock: phases mapped to EoI systems
 - **Boundary conditions:** 290 s compressed mission.
 - **Valid range:** —
 - **Method / solver:** Discrete-event. None.
-- **Assumptions:** Phases, durations and cue levels are representative; official scenarios come from HSFC.
+- **Assumptions:** Phases, durations and cue levels are representative; official scenarios come from the agency.
 - **Limitations:** Compressed time; not a procedure.
 - **References:** EoI Sections 1.6, 2, 6
 

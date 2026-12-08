@@ -1,0 +1,222 @@
+[
+ {
+  "name": "scene-01-1440",
+  "engine": "chromium",
+  "loadMs": 448,
+  "audit": {
+   "overlaps": [],
+   "outside": [],
+   "small": [],
+   "overflowX": 0
+  },
+  "info": {
+   "calls": 1153,
+   "triangles": 423317,
+   "geometries": 474,
+   "textures": 66,
+   "programs": 46,
+   "fps": 46.9,
+   "p95FrameMs": 23,
+   "dpr": 1
+  },
+  "errors": []
+ },
+ {
+  "name": "scene-02-1440",
+  "engine": "chromium",
+  "loadMs": 347,
+  "audit": {
+   "overlaps": [],
+   "outside": [],
+   "small": [],
+   "overflowX": 0
+  },
+  "info": {
+   "calls": 813,
+   "triangles": 316677,
+   "geometries": 485,
+   "textures": 66,
+   "programs": 46,
+   "fps": 45.8,
+   "p95FrameMs": 23.7,
+   "dpr": 1
+  },
+  "errors": []
+ },
+ {
+  "name": "scene-03-1440",
+  "engine": "chromium",
+  "loadMs": 342,
+  "audit": {
+   "overlaps": [],
+   "outside": [],
+   "small": [],
+   "overflowX": 0
+  },
+  "info": {
+   "calls": 821,
+   "triangles": 301649,
+   "geometries": 485,
+   "textures": 66,
+   "programs": 46,
+   "fps": 45.3,
+   "p95FrameMs": 24.8,
+   "dpr": 1
+  },
+  "errors": []
+ },
+ {
+  "name": "scene-04-1440",
+  "engine": "chromium",
+  "loadMs": 370,
+  "audit": {
+   "overlaps": [],
+   "outside": [],
+   "small": [],
+   "overflowX": 0
+  },
+  "info": {
+   "calls": 847,
+   "triangles": 343289,
+   "geometries": 557,
+   "textures": 66,
+   "programs": 74,
+   "fps": 43.3,
+   "p95FrameMs": 23.9,
+   "dpr": 1
+  },
+  "errors": []
+ },
+ {
+  "name": "scene-05-1440",
+  "engine": "chromium",
+  "loadMs": 358,
+  "audit": {
+   "overlaps": [],
+   "outside": [],
+   "small": [],
+   "overflowX": 0
+  },
+  "info": {
+   "calls": 787,
+   "triangles": 311565,
+   "geometries": 485,
+   "textures": 66,
+   "programs": 46,
+   "fps": 47.7,
+   "p95FrameMs": 22.8,
+   "dpr": 1
+  },
+  "errors": []
+ },
+ {
+  "name": "scene-06-1440",
+  "engine": "chromium",
+  "loadMs": 347,
+  "audit": {
+   "overlaps": [],
+   "outside": [],
+   "small": [],
+   "overflowX": 0
+  },
+  "info": {
+   "calls": 228,
+   "triangles": 125891,
+   "geometries": 579,
+   "textures": 70,
+   "programs": 65,
+   "fps": 60,
+   "p95FrameMs": 17.3,
+   "dpr": 1
+  },
+  "errors": []
+ },
+ {
+  "name": "scene-07-1440",
+  "engine": "chromium",
+  "loadMs": 346,
+  "audit": {
+   "overlaps": [],
+   "outside": [],
+   "small": [],
+   "overflowX": 0
+  },
+  "info": {
+   "calls": 834,
+   "triangles": 328457,
+   "geometries": 485,
+   "textures": 66,
+   "programs": 46,
+   "fps": 47.4,
+   "p95FrameMs": 23.2,
+   "dpr": 1
+  },
+  "errors": []
+ },
+ {
+  "name": "scene-08-1440",
+  "engine": "chromium",
+  "loadMs": 362,
+  "audit": {
+   "overlaps": [],
+   "outside": [],
+   "small": [],
+   "overflowX": 0
+  },
+  "info": {
+   "calls": 741,
+   "triangles": 308509,
+   "geometries": 485,
+   "textures": 66,
+   "programs": 46,
+   "fps": 46.9,
+   "p95FrameMs": 23.1,
+   "dpr": 1
+  },
+  "errors": []
+ },
+ {
+  "name": "scene-09-1440",
+  "engine": "chromium",
+  "loadMs": 340,
+  "audit": {
+   "overlaps": [],
+   "outside": [],
+   "small": [],
+   "overflowX": 0
+  },
+  "info": {
+   "calls": 634,
+   "triangles": 242365,
+   "geometries": 485,
+   "textures": 66,
+   "programs": 46,
+   "fps": 49.4,
+   "p95FrameMs": 22.5,
+   "dpr": 1
+  },
+  "errors": []
+ },
+ {
+  "name": "scene-10-1440",
+  "engine": "chromium",
+  "loadMs": 345,
+  "audit": {
+   "overlaps": [],
+   "outside": [],
+   "small": [],
+   "overflowX": 0
+  },
+  "info": {
+   "calls": 1153,
+   "triangles": 423317,
+   "geometries": 474,
+   "textures": 66,
+   "programs": 46,
+   "fps": 45.5,
+   "p95FrameMs": 23.6,
+   "dpr": 1
+  },
+  "errors": []
+ }
+]

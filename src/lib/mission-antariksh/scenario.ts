@@ -2,6 +2,7 @@
 // representative integrated mission rehearsal on one mission clock, where every event names the
 // EoI system that realises it. Scenarios are representative; official ones come from HSFC (8b(d)).
 import { QUANTUM } from "@/data/mission-antariksh/source";
+import { neutralise } from "@/data/mission-antariksh/naming";
 
 // ── Campaign plan (Section 6, page 13; Section 2, page 10) ──
 export interface CampaignItem {
@@ -114,3 +115,5 @@ export function cuesAt(t: number, injected: string[] = []) {
   }
   return { compression, vibration };
 }
+
+neutralise([PHASES, FAULTS]);

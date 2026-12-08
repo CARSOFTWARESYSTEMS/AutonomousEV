@@ -3,7 +3,7 @@
 // face of the front-left corner; x along the 72 m front wall, z inward, y up.
 import { BAS_AXIS_Y, BAS_AXIS_Z, LAYOUT } from "@/lib/mission-antariksh/models/crfLayout";
 import type { Assembly, PartNode, V3 } from "./types";
-import { box, cyl, group, part } from "./build";
+import { ALONG_Z, box, cyl, group, hex, part, rbox } from "./build";
 
 const L = LAYOUT;
 const W = L.width;
@@ -50,6 +50,7 @@ export const FACILITY: Assembly = {
         part("CRF.COLUMNS.X.WEB", "Column webs", "Carry shear between the flanges.", { shape: box(0.025, H, 0.54), instances: COL_X.map((x) => [x, H / 2, D + 0.3] as V3), mat: "mild-steel" }),
         part("CRF.COLUMNS.X.CUT", "Front-wall columns (cut away above 2.4 m)", "Shown as stubs in the cutaway.", { shape: box(0.6, 2.4, 0.6), instances: COL_X.map((x) => [x, 1.2, -0.3] as V3), mat: "mild-steel" }),
         part("CRF.COLUMNS.X.BASE", "Column base plates", "Anchor each column to its foundation.", { shape: box(0.9, 0.05, 0.9), instances: COL_X.flatMap((x) => [[x, 0.025, -0.3] as V3, [x, 0.025, D + 0.3] as V3]), mat: "mild-steel" }),
+        part("CRF.COLUMNS.X.ANCHORS", "Anchor-bolt nuts (×4 per column)", "Hold each base plate to its cast-in anchor bolts.", { shape: hex(0.07, 0.05), instances: COL_X.flatMap((x) => [-0.3, D + 0.3].flatMap((z) => [[-0.33, -0.33], [0.33, -0.33], [-0.33, 0.33], [0.33, 0.33]].map(([dx, dz]) => [x + dx, 0.075, z + dz] as V3))), mat: "brushed-steel" }),
       ]),
       group("CRF.COLUMNS.Z", "Columns (gable walls)", "Gable columns (I-sections, representative). Right-gable columns are cut away above 2.4 m with the wall.", [
         part("CRF.COLUMNS.Z.FLANGE", "Gable column flanges", "Carry wind on the gables.", { shape: box(0.03, H, 0.5), instances: COL_Z.slice(1, -1).flatMap((z) => [[-0.04, H / 2, z] as V3, [-0.56, H / 2, z] as V3]), mat: "mild-steel" }),
@@ -82,7 +83,11 @@ export const FACILITY: Assembly = {
     group("CRF.DOORS", "Doors and exits", "CRF-05 (to be discussed): three 6 × 6 m heavy-vehicle doors and personnel exits.", [
       part("CRF.DOORS.SHUTTERS", "Motorised rolling shutters (×3)", "Heavy-vehicle entry/exit, 6 m × 6 m.", { shape: box(6, 0.6, 0.3), instances: L.doors.filter((d) => d.kind === "heavy-vehicle").map((d) => [d.at, 6.3, -0.6] as V3), mat: "safety-yellow", dims: "6 m × 6 m", fidelity: "EoI envelope", source: "eoi", states: ["open", "closed"] }),
       part("CRF.DOORS.FRAMES", "Door jambs", "Frame each 6 m opening.", { shape: box(0.3, 6, 0.4), instances: L.doors.filter((d) => d.kind === "heavy-vehicle").flatMap((d) => [[d.at - 3.15, 3, -0.6] as V3, [d.at + 3.15, 3, -0.6] as V3]), mat: "mild-steel" }),
+      part("CRF.DOORS.GUIDES", "Shutter guide rails", "Guide the shutter curtain in the jambs.", { shape: rbox(0.18, 6, 0.22, 0.02), instances: L.doors.filter((d) => d.kind === "heavy-vehicle").flatMap((d) => [[d.at - 2.95, 3, -0.45] as V3, [d.at + 2.95, 3, -0.45] as V3]), mat: "dark-anodised" }),
+      part("CRF.DOORS.MOTORS", "Shutter drive motors", "Raise and lower each shutter; manual override chain on the opposite side.", { shape: rbox(0.45, 0.45, 0.5, 0.04), instances: L.doors.filter((d) => d.kind === "heavy-vehicle").map((d) => [d.at + 3.4, 6.3, -0.4] as V3), mat: "dark-anodised", states: ["stopped", "raising", "lowering"] }),
       part("CRF.EXITS", "Personnel exits", "Item-2 exits: count not stated in the EoI (RFP-CRF-03).", { shape: box(1.2, 2.4, 0.3), instances: L.doors.filter((d) => d.kind === "personnel-exit").map((d) => doorCentre(d)), mat: "safety-red", source: "rfp" }),
+      part("CRF.EXITS.SIGNS", "Exit signs", "Illuminated exit signs above each personnel exit.", { shape: rbox(0.5, 0.22, 0.06, 0.012), instances: L.doors.filter((d) => d.kind === "personnel-exit").map((d) => { const c = doorCentre(d); return [c[0], 2.75, c[2]] as V3; }), mat: "led", source: "rfp" }),
+      part("CRF.EXTINGUISHERS", "Fire extinguishers", "Portable extinguishers at the column lines (count and type to be designed).", { shape: cyl(0.09, 0.55, undefined, 20), instances: COL_X.filter((_, i) => i % 2 === 1).map((x) => [x + 0.55, 0.38, D - 0.35] as V3), mat: "safety-red" }),
     ]),
     group("CRF.MARKINGS", "Floor markings", "Corridor and zone boundaries.", [
       zoneLine("CRF.CORRIDOR", "4 m peripheral corridor line", "CRF-07: keeps the heavy-vehicle and maintenance corridor clear.", { x: L.corridor, z: L.corridor, w: W - 2 * L.corridor, d: D - 2 * L.corridor }, "safety-yellow"),
@@ -93,9 +98,12 @@ export const FACILITY: Assembly = {
       part("CRF.CRANE.RUNWAY", "Crane runway beams", "Crane interface along the AIM zone.", { shape: box(40, 0.6, 0.4), instances: [[24, 12.5, L.aimZone.z - 0.5], [24, 12.5, L.aimZone.z + L.aimZone.d + 0.5]], mat: "safety-yellow" }),
       part("CRF.CRANE.BRIDGE", "Overhead crane bridge", "Heavy lifting of modules and tank panels.", { shape: box(1.0, 0.8, L.aimZone.d + 1.2), at: [26, 13.2, L.aimZone.z + L.aimZone.d / 2], mat: "safety-yellow", joint: { kind: "prismatic", axis: [1, 0, 0], driver: "crane" } }),
       group("CRF.FORKLIFT", "Forklift (representative)", "Equipment movement along the corridor.", [
-        part("CRF.FORKLIFT.BODY", "Truck body", "Counterbalance truck.", { shape: box(2.2, 1.4, 1.2), at: [0, 0.9, 0], mat: "safety-yellow" }),
+        part("CRF.FORKLIFT.BODY", "Truck body", "Counterbalance truck.", { shape: rbox(2.2, 1.1, 1.2, 0.08), at: [0, 1.0, 0], mat: "safety-yellow" }),
         part("CRF.FORKLIFT.MAST", "Mast and forks", "Lifting mast.", { shape: box(0.15, 2.6, 1.0), at: [1.2, 1.3, 0], mat: "dark-anodised" }),
-        part("CRF.FORKLIFT.CAB", "Overhead guard", "Operator protection.", { shape: box(1.1, 0.1, 1.1), at: [-0.1, 2.2, 0], mat: "dark-anodised" }),
+        part("CRF.FORKLIFT.CAB", "Overhead guard", "Operator protection.", { shape: rbox(1.1, 0.1, 1.1, 0.03), at: [-0.1, 2.2, 0], mat: "dark-anodised" }),
+        part("CRF.FORKLIFT.POSTS", "Guard posts", "Carry the overhead guard.", { shape: rbox(0.08, 1.0, 0.08, 0.02), instances: [[-0.6, 1.7, -0.5], [-0.6, 1.7, 0.5], [0.4, 1.7, -0.5], [0.4, 1.7, 0.5]], mat: "dark-anodised" }),
+        part("CRF.FORKLIFT.WHEELS", "Wheels", "Solid tyres.", { shape: cyl(0.3, 0.25, undefined, 28), instances: [[-0.7, 0.3, -0.6], [-0.7, 0.3, 0.6], [0.7, 0.3, -0.6], [0.7, 0.3, 0.6]], rot: ALONG_Z, mat: "rubber" }),
+        part("CRF.FORKLIFT.FORKS", "Forks", "Lift the load.", { shape: rbox(1.1, 0.05, 0.12, 0.015), instances: [[1.8, 0.12, -0.3], [1.8, 0.12, 0.3]], mat: "brushed-steel" }),
       ], { at: [50, 0, 2], joint: { kind: "prismatic", axis: [1, 0, 0], driver: "forklift" } }),
     ]),
     group("CRF.PARKING", "Parking apron", "CRF-08: 10 cars and 20 two-wheelers on site.", [
@@ -105,6 +113,9 @@ export const FACILITY: Assembly = {
     ]),
     group("CRF.SERVICES", "Building services (8a(c))", "Electrical, HVAC, plumbing and fire-safety routes (representative).", [
       part("CRF.DUCT", "HVAC main duct", "Supply air along the back wall.", { shape: box(W - 8, 1.0, 1.2), at: [W / 2, 13.5, D - 2], mat: "brushed-steel" }),
+      part("CRF.DUCT.HANGERS", "Duct hangers", "Threaded-rod hangers from the roof truss.", { shape: cyl(0.015, H - 14, undefined, 8), instances: Array.from({ length: 11 }, (_, i) => [7 + i * 6, 14 + (H - 14) / 2, D - 2] as V3), mat: "brushed-steel" }),
+      part("CRF.DUCT.DIFFUSERS", "Supply diffusers", "Four-way ceiling diffusers along the duct.", { shape: rbox(0.7, 0.08, 0.7, 0.02), instances: Array.from({ length: 10 }, (_, i) => [10 + i * 6, 12.96, D - 2] as V3), mat: "aluminium" }),
+      part("CRF.CABLETRAY.SUPPORTS", "Cable-ladder supports", "Unistrut brackets and drop rods every 3 m.", { shape: rbox(0.72, 0.05, 0.05, 0.01), instances: Array.from({ length: Math.floor((D - 10) / 3) + 1 }, (_, i) => [30, 8.915, 5 + i * 3] as V3), mat: "dark-anodised" }),
       part("CRF.CABLETRAY", "Cable ladder", "Power and data from the machine room to modules and MCC.", { shape: box(0.6, 0.12, D - 10), instances: [[30, 9, D / 2]], mat: "brushed-steel" }),
       part("CRF.SPRINKLER", "Fire-main", "Fire safety per Indian norms (sizing to be designed).", { shape: cyl(0.1, W - 6), at: [W / 2, 15, 6], rot: [0, 0, Math.PI / 2], mat: "safety-red" }),
       part("CRF.BCMSUPPORT", "BCM support frame (SSTS extension, representative)", "Carries the BAS Crew Support Module at the node axis height.", { shape: box(2.2, BAS_AXIS_Y - 1.45, 0.25), instances: [0, 3, 6, 9, 12].map((k) => [21.3, (BAS_AXIS_Y - 1.45) / 2, 13.6 + k * 0.95] as V3), mat: "mild-steel" }),

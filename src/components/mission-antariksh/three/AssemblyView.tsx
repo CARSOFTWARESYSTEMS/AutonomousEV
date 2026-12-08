@@ -30,6 +30,8 @@ export interface ViewState {
   showInternal: boolean;
   /** Node IDs whose subtree is not drawn at all (e.g. a reference part in a placement). */
   skip?: ReadonlySet<string>;
+  /** A subtree drawn with the faint hover tint (a scene's subject, as opposed to a user selection). */
+  accent?: string | null;
 }
 
 export const DEFAULT_VIEW: ViewState = { selected: null, hovered: null, hidden: new Set(), isolate: null, isolatePath: new Set(), xray: false, showInternal: false };
@@ -41,7 +43,8 @@ export interface Pick {
 
 const ZERO: V3 = [0, 0, 0];
 
-/** Applies `at`, `rot`, the exploded offset and the joint value every frame. */
+/** Applies `at`, `rot`, the exploded offset and the joint value every frame. Every part group is
+ * named by its part ID so a viewer can find and frame it (`scene.getObjectByName`). */
 function Joint({ node, children }: { node: PartNode; children: React.ReactNode }) {
   const ref = useRef<Group>(null);
   const drivers = useContext(DriversContext);
@@ -70,7 +73,11 @@ function Joint({ node, children }: { node: PartNode; children: React.ReactNode }
     }
     g.position.copy(tmp.p);
   });
-  return <group ref={ref}>{children}</group>;
+  return (
+    <group ref={ref} name={node.id}>
+      {children}
+    </group>
+  );
 }
 
 function Instanced({ node, material, onPick, onHover }: { node: PartNode; material: import("three").Material } & Pick) {
@@ -111,9 +118,10 @@ interface PartProps extends Pick {
   inSelected?: boolean;
   inIsolate?: boolean;
   inInternal?: boolean;
+  inAccent?: boolean;
 }
 
-export const PartView = memo(function PartView({ node, state, inSelected = false, inIsolate = false, inInternal = false, onPick, onHover }: PartProps) {
+export const PartView = memo(function PartView({ node, state, inSelected = false, inIsolate = false, inInternal = false, inAccent = false, onPick, onHover }: PartProps) {
   const lib = useContext(LibraryContext)!;
   const shadows = useContext(ShadowsContext);
   const cast = useContext(CastShadowContext);
@@ -121,8 +129,9 @@ export const PartView = memo(function PartView({ node, state, inSelected = false
   const selected = inSelected || state.selected === node.id;
   const isolated = inIsolate || state.isolate === node.id;
   const internal = inInternal || !!node.internal;
+  const accented = inAccent || (!!state.accent && state.accent === node.id);
   if (internal && !state.showInternal && !state.xray && !isolated && !selected && state.isolate === null) return null;
-  const variant: Variant = selected ? "highlight" : state.hovered === node.id ? "hover" : state.isolate && !isolated ? "ghost" : state.xray && !internal ? "xray" : "base";
+  const variant: Variant = selected ? "highlight" : state.hovered === node.id || accented ? "hover" : state.isolate && !isolated ? "ghost" : state.xray && !internal ? "xray" : "base";
   const mesh =
     node.shape && node.mat ? (
       node.instances && node.instances.length > 0 ? (
@@ -147,7 +156,7 @@ export const PartView = memo(function PartView({ node, state, inSelected = false
         />
       )
     ) : null;
-  const kids = (node.children ?? []).map((c) => <PartView key={c.id} node={c} state={state} inSelected={selected} inIsolate={isolated} inInternal={internal} onPick={onPick} onHover={onHover} />);
+  const kids = (node.children ?? []).map((c) => <PartView key={c.id} node={c} state={state} inSelected={selected} inIsolate={isolated} inInternal={internal} inAccent={accented} onPick={onPick} onHover={onHover} />);
   // Instanced parts carry their rotation per instance; everything else rotates as a group.
   const isInstanced = !!(node.instances && node.instances.length > 0);
   if (node.joint || node.explode) {
@@ -160,7 +169,7 @@ export const PartView = memo(function PartView({ node, state, inSelected = false
     );
   }
   return (
-    <group position={node.at} rotation={isInstanced ? undefined : node.rot}>
+    <group name={node.id} position={node.at} rotation={isInstanced ? undefined : node.rot}>
       {mesh}
       {kids}
     </group>

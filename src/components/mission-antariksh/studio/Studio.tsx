@@ -10,6 +10,7 @@ import "katex/dist/katex.min.css";
 import { Eye, EyeOff, Layers, Maximize2, Pause, Play, RotateCcw, Scissors, Search, SkipForward, Focus, Boxes } from "lucide-react";
 import { assembly as findAssembly, countParts, findPart, pathTo, walk, type PartNode } from "@/data/mission-antariksh/assemblies";
 import { system as findSystem } from "@/data/mission-antariksh/systems";
+import { shapeDims } from "@/data/mission-antariksh/assemblies/dims";
 import { model as findModel } from "@/data/mission-antariksh/models";
 import { CLASSIFICATIONS } from "@/data/mission-antariksh/types";
 import { useStageQuality } from "@/app/space/components/showcase/useStage";
@@ -283,7 +284,7 @@ export default function Studio({ slug, mode }: { slug: string; mode: "embedded" 
             </>
           )}
           <dt>Dimensions</dt>
-          <dd>{part.dims ?? (part.shape ? shapeDims(part) : "—")}</dd>
+          <dd>{part.dims ?? shapeDims(part) ?? "—"}</dd>
           <dt>Material</dt>
           <dd>{part.material ?? "Not specified in EoI"}</dd>
           {part.instances && part.instances.length > 1 && (
@@ -540,19 +541,3 @@ export default function Studio({ slug, mode }: { slug: string; mode: "embedded" 
   );
 }
 
-function shapeDims(p: PartNode) {
-  const s = p.shape!;
-  const m = (v: number) => (v >= 1 ? `${v.toFixed(2)} m` : `${(v * 1000).toFixed(0)} mm`);
-  switch (s.kind) {
-    case "box":
-      return `${m(s.size[0])} × ${m(s.size[1])} × ${m(s.size[2])} (model)`;
-    case "cyl":
-      return `Ø ${m(2 * s.r)}${s.rTop !== undefined && s.rTop !== s.r ? ` → Ø ${m(2 * s.rTop)}` : ""} × ${m(s.h)} (model)`;
-    case "sphere":
-      return `Ø ${m(2 * s.r)} (model)`;
-    case "torus":
-      return `Ø ${m(2 * s.R)}, section Ø ${m(2 * s.r)} (model)`;
-    default:
-      return "Modelled shape";
-  }
-}

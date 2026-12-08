@@ -2,6 +2,7 @@
 // method, assumptions, limitations and the tests that verify it. Implementations live in
 // src/lib/mission-antariksh; their tests are the verification evidence.
 import type { ModelEntry } from "./types";
+import { neutralise } from "./naming";
 
 const P = "src/lib/mission-antariksh/models/";
 
@@ -390,3 +391,5 @@ export const MODELS: ModelEntry[] = [
 ];
 
 export const model = (id: string) => MODELS.find((m) => m.id === id);
+
+neutralise(MODELS);

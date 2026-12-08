@@ -3,7 +3,8 @@
 // Origin at the floor centre of each system.
 import type { Assembly, PartNode, V3 } from "./types";
 import { ALONG_X, ALONG_Z, box, cyl, group, lathe, part, ring, sphere, torus } from "./build";
-import { ARM } from "@/lib/mission-antariksh/models/armKinematics";
+import { ARM_ASSEMBLY } from "./arm";
+import { DOCK_ADAPTOR } from "./dock";
 
 
 // ── SsET 01 IVA and EVA Simulation Suits ──
@@ -124,31 +125,7 @@ export const DOCKING_KIT: Assembly = {
   ], { model: "M-CW-REL" }),
 };
 
-// ── SsET 05 Docking Adaptors and Hatches ──
-export const DOCK_ADAPTOR: Assembly = {
-  id: "docking-adaptors-and-hatches",
-  system: "docking-adaptors-and-hatches",
-  name: "Docking Adaptors and Hatches — representative androgynous-style adaptor",
-  view: { target: [0, 1.4, 0], distance: 4.5, az: 35, el: 15 },
-  drivers: { hatch: 0, ring: 0, hooks: 0 },
-  notes: ["Representative adaptor and hatch; no official interface geometry."],
-  root: group("DAH", "Docking adaptor and hatch", "Capture, latch and crew-transfer interface at a module port.", [
-    part("DAH.FLANGE", "Structural flange", "Bolts to the module port.", { shape: cyl(0.9, 0.12, 0.9, 64), at: [0, 1.4, 0], rot: ALONG_Z, mat: "brushed-steel" }),
-    part("DAH.TUNNEL", "Adaptor tunnel", "Crew transfer passage.", { shape: cyl(0.6, 0.6, 0.6, 48), at: [0, 1.4, 0.36], rot: ALONG_Z, mat: "white-paint" }),
-    group("DAH.RING", "Guide ring and petals", "Aligns the mating halves at contact.", [
-      part("DAH.RING.BODY", "Capture ring", "Extends for capture, retracts to pull the halves together.", { shape: torus(0.7, 0.05), mat: "aluminium" }),
-      part("DAH.PETALS", "Guide petals (×3)", "Coarse alignment.", { shape: box(0.25, 0.35, 0.05), instances: ring(0.72, 3, 0, "y", Math.PI / 2).map(([x, , z]) => [x, z, 0.12] as V3), mat: "aluminium" }),
-    ], { at: [0, 1.4, 0.72], rot: [0, 0, 0], joint: { kind: "prismatic", axis: [0, 0, 1], driver: "ring", scale: 0.3 }, explode: [0, 0, 0.8], model: "M-HATCH" }),
-    part("DAH.HOOKS", "Structural latch hooks (×12)", "Hard-latch the interface after retraction.", { shape: box(0.06, 0.12, 0.08), instances: ring(0.62, 12, 0, "y").map(([x, , z]) => [x, 1.4 + z, 0.66] as V3), mat: "safety-yellow", model: "M-HATCH", failures: ["Hook fails to close (simulated jam)"] }),
-    group("DAH.HATCH", "Hatch assembly", "Opens for crew transfer only when hard-latched.", [
-      part("DAH.HATCH.DOOR", "Hatch door", "Closes the tunnel.", { shape: cyl(0.55, 0.06), at: [0.55, 0, 0], rot: ALONG_Z, mat: "white-paint" }),
-      part("DAH.HATCH.HANDLE", "Latch handle", "Manual operation.", { shape: box(0.3, 0.05, 0.05), at: [0.55, 0, 0.05], mat: "safety-yellow" }),
-      part("DAH.HATCH.HINGE", "Hinge", "Hatch pivot.", { shape: cyl(0.03, 0.4), at: [0, 0, 0], mat: "brushed-steel" }),
-    ], { at: [-0.55, 1.4, 0.05], joint: { kind: "revolute", axis: [0, 1, 0], driver: "hatch" }, model: "M-HATCH" }),
-    part("DAH.SENSORS", "Position sensors", "Ring extension, hooks closed, hatch closed.", { shape: box(0.05, 0.05, 0.05), instances: [[0.75, 1.9, 0.5], [-0.75, 0.9, 0.5]], mat: "plastic-dark", interfaces: [{ kind: "Data", direction: "out", to: "telemetry-modules" }] }),
-    part("DAH.STAND", "Test stand", "Holds the adaptor at port height for the platform.", { shape: box(1.2, 0.8, 0.6), at: [0, 0.4, -0.1], mat: "mild-steel" }),
-  ], { model: "M-HATCH" }),
-};
+// SsET 05 Docking Adaptors and Hatches: see ./dock.ts (flagship detail).
 
 // ── SsET 05.1 Mechanical Docking Platform ──
 export const DOCK_PLATFORM: Assembly = {
@@ -207,46 +184,7 @@ export const OFFLOAD: Assembly = {
   ]),
 };
 
-// ── SsET 07 Bharat Arm (representative five-joint arm) ──
-export const ARM_ASSEMBLY: Assembly = {
-  id: "bharat-arm",
-  system: "bharat-arm",
-  name: "Bharat Arm — representative five-joint manipulator",
-  view: { target: [2.0, 2.0, 0], distance: 11, az: 35, el: 18 },
-  drivers: { q1: 0.3, q2: 0.9, q3: -1.5, q4: -0.6, q5: 0 },
-  notes: ["Geometry from M-ARM-KIN (representative; RFP-SSET-04): shoulder 1.4 m, upper boom 2.4 m, lower boom 2.2 m, wrist-to-tool 0.6 m.", "Joint angles in the 3D view are the model's q1…q5."],
-  root: group("ARM", "Bharat Arm", "Payload positioning, alignment and representative berthing, manual or automated.", [
-    part("ARM.PEDESTAL", "Pedestal", "Mounts the arm to the floor.", { shape: cyl(0.35, 0.9, 0.3, 32), at: [0, 0.45, 0], mat: "mild-steel" }),
-    part("ARM.BASEPLATE", "Base plate and anchors", "Fixes the pedestal.", { shape: cyl(0.55, 0.05, 0.55, 32), at: [0, 0.025, 0], mat: "mild-steel" }),
-    group("ARM.J1", "Joint 1 — base yaw", "Turns the arm about the vertical axis.", [
-      part("ARM.J1.HOUSING", "Yaw joint housing", "Encloses bearing, motor, gearbox, encoder.", { shape: cyl(0.3, 0.4), at: [0, 1.1, 0], mat: "white-paint" }),
-      part("ARM.J1.MOTOR", "Yaw motor and gearbox", "Drives joint 1 (representative).", { shape: cyl(0.1, 0.3), at: [0.25, 1.0, 0.18], mat: "dark-anodised", internal: true, failures: ["Motor overcurrent"] }),
-      part("ARM.J1.ENCODER", "Yaw encoder", "Joint angle feedback.", { shape: cyl(0.06, 0.05), at: [0, 1.32, 0], mat: "plastic-dark", sensors: ["Absolute encoder"], internal: true }),
-      group("ARM.J2", "Joint 2 — shoulder pitch", "Raises the upper boom.", [
-        part("ARM.J2.HOUSING", "Shoulder housing", "Bearing, motor, harmonic gearbox (representative).", { shape: cyl(0.22, 0.5), rot: ALONG_Z, mat: "white-paint", failures: ["Encoder fault"] }),
-        part("ARM.BOOM1", "Upper boom", "Link 1 (2.4 m).", { shape: cyl(0.12, ARM.l1 - 0.3), at: [ARM.l1 / 2, 0, 0], rot: ALONG_X, mat: "carbon", dims: `${ARM.l1} m`, source: "assumption" }),
-        part("ARM.HARNESS1", "Cable harness", "Power and data to the outboard joints.", { shape: cyl(0.02, ARM.l1 - 0.4), at: [ARM.l1 / 2, 0.13, 0], rot: ALONG_X, mat: "copper" }),
-        group("ARM.J3", "Joint 3 — elbow pitch", "Bends the arm.", [
-          part("ARM.J3.HOUSING", "Elbow housing", "Bearing, motor, gearbox.", { shape: cyl(0.18, 0.42), rot: ALONG_Z, mat: "white-paint" }),
-          part("ARM.BOOM2", "Lower boom", "Link 2 (2.2 m).", { shape: cyl(0.1, ARM.l2 - 0.25), at: [ARM.l2 / 2, 0, 0], rot: ALONG_X, mat: "carbon", dims: `${ARM.l2} m`, source: "assumption" }),
-          group("ARM.J4", "Joint 4 — wrist pitch", "Orients the end-effector.", [
-            part("ARM.J4.HOUSING", "Wrist pitch housing", "Bearing and drive.", { shape: cyl(0.14, 0.34), rot: ALONG_Z, mat: "white-paint" }),
-            group("ARM.J5", "Joint 5 — wrist roll", "Rolls the end-effector about its axis.", [
-              part("ARM.J5.HOUSING", "Wrist roll housing", "Bearing and drive.", { shape: cyl(0.12, 0.2), at: [0.15, 0, 0], rot: ALONG_X, mat: "white-paint" }),
-              group("ARM.EE", "End-effector", "Grapples the payload fixture.", [
-                part("ARM.EE.BODY", "End-effector body", "Snare/grapple housing (representative).", { shape: cyl(0.14, 0.3), at: [0.4, 0, 0], rot: ALONG_X, mat: "aluminium" }),
-                part("ARM.EE.FINGERS", "Grapple fingers (×3)", "Capture the payload grapple fixture.", { shape: box(0.12, 0.03, 0.04), instances: ring(0.1, 3, 0.6, "x").map(([x, y, z]) => [x, y, z] as V3), mat: "brushed-steel", failures: ["Finger fails to close"] }),
-                part("ARM.EE.CAMERA", "End-effector camera", "Alignment view for the operator (SsET 12).", { shape: box(0.06, 0.06, 0.08), at: [0.45, 0.16, 0], mat: "plastic-dark", interfaces: [{ kind: "Data", direction: "out", to: "camera-system" }] }),
-              ], { explode: [0.6, 0, 0] }),
-            ], { at: [0.05, 0, 0], joint: { kind: "revolute", axis: [1, 0, 0], driver: "q5" } }),
-          ], { at: [ARM.l2, 0, 0], joint: { kind: "revolute", axis: [0, 0, 1], driver: "q4" } }),
-        ], { at: [ARM.l1, 0, 0], joint: { kind: "revolute", axis: [0, 0, 1], driver: "q3" } }),
-      ], { at: [0, ARM.h0, 0], joint: { kind: "revolute", axis: [0, 0, 1], driver: "q2" } }),
-    ], { joint: { kind: "revolute", axis: [0, 1, 0], driver: "q1" }, model: "M-ARM-KIN" }),
-    part("ARM.CABINET", "Arm controller and safety controller", "Joint servo control, interlock supervisor, e-stop.", { shape: box(0.8, 1.6, 0.5), at: [-1.6, 0.8, -1.2], mat: "cladding", interfaces: [{ kind: "Data", direction: "both", to: "mission-control-software" }] }),
-    part("ARM.HANDCTRL", "Operator hand controllers", "Manual mode.", { shape: box(0.6, 0.9, 0.5), at: [-1.6, 0.45, 1.2], mat: "plastic-dark" }),
-  ], { model: "M-ARM-KIN", source: "assumption" }),
-};
+// SsET 07 Bharat Arm: see ./arm.ts (flagship detail).
 
 // ── SsET 08 Non Precision Planar Air Bearing Floor and Miniature Robotic Arm ──
 const puckParts = (id: string, color: "white-paint" | "gold-foil"): PartNode[] => [

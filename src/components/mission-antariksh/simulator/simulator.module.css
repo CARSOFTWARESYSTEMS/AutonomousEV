@@ -1,13 +1,13 @@
 .sim {
-  --ink: #f8fafc;
-  --ink-2: #c3cddb;
-  --ink-3: #93a1b5;
-  --line: rgba(148, 163, 184, 0.16);
+  --ink: #f5f5f5;
+  --ink-2: #c9c9c9;
+  --ink-3: #a3a3a3;
+  --line: rgba(255, 255, 255, 0.16);
   --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
   border: 1px solid var(--line);
   border-radius: 16px;
   overflow: hidden;
-  background: #050a11;
+  background: #0b0b0b;
   color: var(--ink);
 }
 
@@ -20,7 +20,7 @@
 .view {
   position: relative;
   min-height: 460px;
-  background: #0a0f16;
+  background: #0e0e0e;
 }
 
 .view > div:first-child {
@@ -37,12 +37,12 @@
   padding: 10px 12px;
   border: 1px solid var(--line);
   border-radius: 12px;
-  background: rgba(5, 10, 17, 0.85);
+  background: rgba(10, 10, 10, 0.85);
 }
 
 .phaseTag span {
   font: 500 11.5px/1 var(--mono);
-  color: #22d3ee;
+  color: #ffa071;
 }
 
 .phaseTag b {
@@ -52,7 +52,7 @@
 .console {
   border-left: 1px solid var(--line);
   padding: 12px 14px;
-  background: #060c14;
+  background: #0d0d0d;
   overflow: auto;
   max-height: 640px;
 }
@@ -75,7 +75,7 @@
 .scrub {
   width: 100%;
   margin: 12px 0 6px;
-  accent-color: #22d3ee;
+  accent-color: #ffa071;
 }
 
 .h {
@@ -123,11 +123,11 @@
   display: block;
   margin-top: 2px;
   font: 500 10px/1.35 var(--mono);
-  color: #67e8f9;
+  color: #ffa071;
 }
 
 .table tr[data-q="SUSPECT"] .val {
-  color: #fcd34d;
+  color: #ffb454;
 }
 
 .table tr[data-q="MISSING"] .val,
@@ -176,7 +176,7 @@
   padding: 10px;
   border: 1px solid var(--line);
   border-radius: 10px;
-  background: #07101a;
+  background: #101010;
   color: var(--ink-2);
   text-align: left;
   cursor: pointer;
@@ -187,7 +187,7 @@
 }
 
 .phases li[data-current] button {
-  border-color: #22d3ee;
+  border-color: #ffa071;
   color: var(--ink);
   opacity: 1;
 }
@@ -227,7 +227,7 @@
   padding: 10px 14px 12px;
   border-top: 1px solid var(--line);
   font-size: 12px;
-  color: #fcd34d;
+  color: #ffb454;
 }
 
 @media (max-width: 960px) {

@@ -1,0 +1,98 @@
+{
+ "hero": [
+  {
+   "step": "start",
+   "calls": 1155,
+   "triangles": 423677,
+   "geometries": 474,
+   "textures": 66,
+   "programs": 46,
+   "fps": 33.1,
+   "p95FrameMs": 23.4,
+   "dpr": 1,
+   "heapMB": 73
+  },
+  {
+   "step": "after 10 scene changes",
+   "calls": 1155,
+   "triangles": 423677,
+   "geometries": 662,
+   "textures": 70,
+   "programs": 97,
+   "fps": 47.7,
+   "p95FrameMs": 22.9,
+   "dpr": 1,
+   "heapMB": 73
+  },
+  {
+   "step": "after 20 scene changes",
+   "calls": 1155,
+   "triangles": 423677,
+   "geometries": 662,
+   "textures": 70,
+   "programs": 97,
+   "fps": 46.1,
+   "p95FrameMs": 25,
+   "dpr": 1,
+   "heapMB": 73
+  },
+  {
+   "step": "after 30 scene changes",
+   "calls": 1118,
+   "triangles": 414536,
+   "geometries": 662,
+   "textures": 60,
+   "programs": 96,
+   "fps": 57.9,
+   "p95FrameMs": 18.1,
+   "dpr": 1,
+   "heapMB": 73
+  },
+  {
+   "step": "after 40 scene changes",
+   "calls": 1118,
+   "triangles": 414536,
+   "geometries": 662,
+   "textures": 60,
+   "programs": 96,
+   "fps": 58,
+   "p95FrameMs": 18.5,
+   "dpr": 1,
+   "heapMB": 73
+  },
+  {
+   "step": "after 5 full-screen toggles",
+   "calls": 782,
+   "triangles": 311324,
+   "geometries": 662,
+   "textures": 60,
+   "programs": 96,
+   "fps": 58.6,
+   "p95FrameMs": 18.5,
+   "dpr": 1,
+   "heapMB": 73
+  },
+  {
+   "step": "after 60 s playback",
+   "calls": 792,
+   "triangles": 327120,
+   "geometries": 662,
+   "textures": 60,
+   "programs": 132,
+   "fps": 59.8,
+   "p95FrameMs": 16.8,
+   "dpr": 1,
+   "heapMB": 73,
+   "elapsedS": 130
+  }
+ ],
+ "heroErrors": [],
+ "lab": {
+  "treeRows": 7,
+  "selections": 47,
+  "seconds": 48,
+  "canvas": "ok",
+  "heapMB": 141
+ },
+ "labErrors": []
+}

@@ -756,14 +756,20 @@ it("opens with the Human Spaceflight Engineering & Digital Twin Research Lab sec
   expect(within(first).getByRole("heading", { level: 2, name: "Human Spaceflight Engineering & Digital Twin Research Lab" })).toBeInTheDocument();
   expect(first).toHaveTextContent("Mission ANTARIKSH");
   expect(first).toHaveTextContent("An advanced engineering research and simulation platform for representative spacecraft systems, space station modules, human spaceflight operations, robotics, mission control, hardware-software integration and engineering validation.");
-  const lab = within(first).getByRole("link", { name: /^Human Spaceflight Engineering & Digital Twin Research Lab/ });
+  // Primary CTA "Explore Research Lab" (brief R2 §6); its accessible name starts with the visible text and names the lab.
+  const lab = within(first).getByRole("link", { name: /^Explore Research Lab: Human Spaceflight Engineering & Digital Twin Research Lab/ });
   expect(lab).toHaveAttribute("href", "/space/human-spaceflight");
   const protect = within(first).getByRole("link", { name: /^Learn to Protect Missions/ });
   expect(protect).toHaveAttribute("href", "#home");
-  // Planned capabilities say so; the section states its independence from ISRO/HSFC.
+  // Planned capabilities say so; the section states its independence without naming any agency.
   expect(first).toHaveTextContent(/AI-Powered\s*Planned/);
   expect(first).toHaveTextContent(/Cybersecurity-Enabled\s*Planned/);
-  expect(first).toHaveTextContent("Not affiliated with, endorsed by or selected by ISRO or HSFC.");
+  expect(first).toHaveTextContent("Not affiliated with, endorsed by or selected by any government agency.");
+  expect(first.textContent).not.toMatch(/\b(ISRO|HSFC|NASA)\b/);
+  // Scene navigation: previous, next, play and the ten scenes.
+  expect(within(first).getByRole("button", { name: "Previous scene" })).toBeInTheDocument();
+  expect(within(first).getByRole("button", { name: "Next scene" })).toBeInTheDocument();
+  expect(within(first).getAllByRole("button", { name: /^Scene \d\d: / })).toHaveLength(10);
   // The page keeps exactly one h1: the existing "Learn to Protect Missions" hero.
   expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
 });

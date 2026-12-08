@@ -1,0 +1,340 @@
+[
+ {
+  "page": "space",
+  "view": "desktop-1920",
+  "loadMs": 822,
+  "info": {
+   "calls": 894,
+   "triangles": 251869,
+   "geometries": 373,
+   "textures": 67,
+   "programs": 45,
+   "fps": 23,
+   "p95FrameMs": 38.1,
+   "dpr": 1
+  },
+  "overflowX": 0,
+  "errors": []
+ },
+ {
+  "page": "lab",
+  "view": "desktop-1920",
+  "loadMs": 397,
+  "info": null,
+  "overflowX": 0,
+  "errors": []
+ },
+ {
+  "page": "arm",
+  "view": "desktop-1920",
+  "loadMs": 349,
+  "info": null,
+  "overflowX": 0,
+  "errors": []
+ },
+ {
+  "page": "space",
+  "view": "laptop-1440",
+  "loadMs": 610,
+  "info": {
+   "calls": 892,
+   "triangles": 251509,
+   "geometries": 373,
+   "textures": 67,
+   "programs": 45,
+   "fps": 34,
+   "p95FrameMs": 32.2,
+   "dpr": 1
+  },
+  "overflowX": 0,
+  "errors": []
+ },
+ {
+  "page": "lab",
+  "view": "laptop-1440",
+  "loadMs": 284,
+  "info": null,
+  "overflowX": 0,
+  "errors": []
+ },
+ {
+  "page": "arm",
+  "view": "laptop-1440",
+  "loadMs": 547,
+  "info": null,
+  "overflowX": 0,
+  "errors": []
+ },
+ {
+  "page": "space",
+  "view": "laptop-1024",
+  "loadMs": 731,
+  "info": {
+   "calls": 888,
+   "triangles": 248285,
+   "geometries": 373,
+   "textures": 67,
+   "programs": 45,
+   "fps": 57.8,
+   "p95FrameMs": 22.4,
+   "dpr": 1
+  },
+  "overflowX": 0,
+  "errors": []
+ },
+ {
+  "page": "lab",
+  "view": "laptop-1024",
+  "loadMs": 400,
+  "info": null,
+  "overflowX": 0,
+  "errors": []
+ },
+ {
+  "page": "arm",
+  "view": "laptop-1024",
+  "loadMs": 511,
+  "info": null,
+  "overflowX": 0,
+  "errors": []
+ },
+ {
+  "page": "space",
+  "view": "tablet-820",
+  "loadMs": 391,
+  "info": {
+   "calls": 856,
+   "triangles": 242872,
+   "geometries": 372,
+   "textures": 57,
+   "programs": 37,
+   "fps": 60,
+   "p95FrameMs": 18.8,
+   "dpr": 1
+  },
+  "overflowX": 0,
+  "errors": []
+ },
+ {
+  "page": "lab",
+  "view": "tablet-820",
+  "loadMs": 286,
+  "info": null,
+  "overflowX": 0,
+  "errors": []
+ },
+ {
+  "page": "arm",
+  "view": "tablet-820",
+  "loadMs": 321,
+  "info": null,
+  "overflowX": 0,
+  "errors": []
+ },
+ {
+  "page": "space",
+  "view": "phone-390",
+  "loadMs": 723,
+  "info": {
+   "calls": 828,
+   "triangles": 235088,
+   "geometries": 372,
+   "textures": 57,
+   "programs": 37,
+   "fps": 60,
+   "p95FrameMs": 18.1,
+   "dpr": 1
+  },
+  "overflowX": 0,
+  "errors": []
+ },
+ {
+  "page": "lab",
+  "view": "phone-390",
+  "loadMs": 412,
+  "info": null,
+  "overflowX": 0,
+  "errors": []
+ },
+ {
+  "page": "arm",
+  "view": "phone-390",
+  "loadMs": 403,
+  "info": null,
+  "overflowX": 0,
+  "errors": []
+ },
+ {
+  "page": "space",
+  "view": "phone-320",
+  "loadMs": 454,
+  "info": {
+   "calls": 836,
+   "triangles": 235640,
+   "geometries": 372,
+   "textures": 57,
+   "programs": 37,
+   "fps": 60,
+   "p95FrameMs": 21,
+   "dpr": 1
+  },
+  "overflowX": 0,
+  "errors": []
+ },
+ {
+  "page": "lab",
+  "view": "phone-320",
+  "loadMs": 269,
+  "info": null,
+  "overflowX": 0,
+  "errors": []
+ },
+ {
+  "page": "arm",
+  "view": "phone-320",
+  "loadMs": 248,
+  "info": null,
+  "overflowX": 0,
+  "errors": []
+ },
+ {
+  "page": "scene",
+  "view": "1",
+  "info": {
+   "calls": 894,
+   "triangles": 251869,
+   "geometries": 373,
+   "textures": 67,
+   "programs": 45,
+   "fps": 44.5,
+   "p95FrameMs": 28.3,
+   "dpr": 1
+  }
+ },
+ {
+  "page": "scene",
+  "view": "2",
+  "info": {
+   "calls": 713,
+   "triangles": 240377,
+   "geometries": 384,
+   "textures": 67,
+   "programs": 45,
+   "fps": 48.2,
+   "p95FrameMs": 25.4,
+   "dpr": 1
+  }
+ },
+ {
+  "page": "scene",
+  "view": "3",
+  "info": {
+   "calls": 808,
+   "triangles": 260649,
+   "geometries": 384,
+   "textures": 67,
+   "programs": 45,
+   "fps": 45.7,
+   "p95FrameMs": 25.4,
+   "dpr": 1
+  }
+ },
+ {
+  "page": "scene",
+  "view": "4",
+  "info": {
+   "calls": 734,
+   "triangles": 249405,
+   "geometries": 434,
+   "textures": 67,
+   "programs": 66,
+   "fps": 46.5,
+   "p95FrameMs": 24.8,
+   "dpr": 1
+  }
+ },
+ {
+  "page": "scene",
+  "view": "5",
+  "info": {
+   "calls": 554,
+   "triangles": 161941,
+   "geometries": 434,
+   "textures": 67,
+   "programs": 66,
+   "fps": 41.4,
+   "p95FrameMs": 37,
+   "dpr": 1
+  }
+ },
+ {
+  "page": "scene",
+  "view": "6",
+  "info": {
+   "calls": 224,
+   "triangles": 120563,
+   "geometries": 538,
+   "textures": 68,
+   "programs": 85,
+   "fps": 60,
+   "p95FrameMs": 18.2,
+   "dpr": 1
+  }
+ },
+ {
+  "page": "scene",
+  "view": "7",
+  "info": {
+   "calls": 619,
+   "triangles": 179273,
+   "geometries": 434,
+   "textures": 68,
+   "programs": 86,
+   "fps": 44.7,
+   "p95FrameMs": 28.8,
+   "dpr": 1
+  }
+ },
+ {
+  "page": "scene",
+  "view": "8",
+  "info": {
+   "calls": 631,
+   "triangles": 224601,
+   "geometries": 434,
+   "textures": 68,
+   "programs": 86,
+   "fps": 39.6,
+   "p95FrameMs": 31.2,
+   "dpr": 1
+  }
+ },
+ {
+  "page": "scene",
+  "view": "9",
+  "info": {
+   "calls": 504,
+   "triangles": 153521,
+   "geometries": 434,
+   "textures": 68,
+   "programs": 86,
+   "fps": 39.6,
+   "p95FrameMs": 31.3,
+   "dpr": 1
+  }
+ },
+ {
+  "page": "scene",
+  "view": "10",
+  "info": {
+   "calls": 892,
+   "triangles": 251509,
+   "geometries": 434,
+   "textures": 68,
+   "programs": 86,
+   "fps": 38.8,
+   "p95FrameMs": 35,
+   "dpr": 1
+  }
+ }
+]

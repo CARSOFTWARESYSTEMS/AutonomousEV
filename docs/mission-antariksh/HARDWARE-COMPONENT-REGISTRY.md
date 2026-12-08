@@ -1,6 +1,6 @@
 # Hardware component registry — Mission ANTARIKSH
 
-Generated 2026-12-05 from `src/data/mission-antariksh/assemblies/` by `scripts/mission-antariksh-docs.mts`. Source: Invitation for Expression of Interest [EoI] for End-to-End Realization of Mission ANTARIKSH, Ref. HSFC/EoI/02/2026-27, 26 November 2026 (35 pages).
+Generated 2026-12-05 from `src/data/mission-antariksh/assemblies/` by `scripts/mission-antariksh-docs.mts`. Source: Invitation for Expression of Interest [EoI] for End-to-End Realization of Mission ANTARIKSH, Ref. EoI No. 02/2026-27, 26 November 2026 (35 pages).
 
 Every node of every engineering assembly: the hierarchy the 3D model draws and the inspector describes. Asset source: dimensionally consistent representative geometry created for this demonstrator (source hierarchy level 4); no official, manufacturer or third-party CAD is used. Envelopes marked "EoI envelope" use the EoI dimensions. Units: metres. Licence: part of this repository.
 
@@ -8,17 +8,17 @@ Every node of every engineering assembly: the hierarchy the 3D model draws and t
 
 | Assembly | System | Nodes | Parts (with instances) | Revision | Scale | Fidelity |
 |---|---|---|---|---|---|---|
-| facility | CRF-01…CRF-10 Closed Roof Facility (CRF) | 49 | 407 | 1.0 (2026-12-05) | 1:1 metres | Representative |
-| gaganyaan-crew-module | AIM-01 Gaganyaan Crew Module (CM) | 43 | 66 | 1.0 (2026-12-05) | 1:1 metres | EoI envelope |
-| gaganyaan-service-module | AIM-02 Gaganyaan Service Module (SM) | 8 | 11 | 1.0 (2026-12-05) | 1:1 metres | EoI envelope |
+| facility | CRF-01…CRF-10 Closed Roof Facility (CRF) | 72 | 869 | 1.0 (2026-12-05) | 1:1 metres | Representative |
+| gaganyaan-crew-module | AIM-01 Gaganyaan Crew Module (CM) | 54 | 100 | 1.0 (2026-12-05) | 1:1 metres | EoI envelope |
+| gaganyaan-service-module | AIM-02 Gaganyaan Service Module (SM) | 10 | 16 | 1.0 (2026-12-05) | 1:1 metres | EoI envelope |
 | bas-airlock-module | AIM-03 BAS Airlock Module (BAM) | 24 | 43 | 1.0 (2026-12-05) | 1:1 metres | EoI envelope |
-| bas-lab-module | AIM-04 BAS Lab Module (BLM) | 16 | 40 | 1.0 (2026-12-05) | 1:1 metres | EoI envelope |
-| bas-utility-module | AIM-05 BAS Utility Module (BUM) | 16 | 39 | 1.0 (2026-12-05) | 1:1 metres | EoI envelope |
+| bas-lab-module | AIM-04 BAS Lab Module (BLM) | 27 | 87 | 1.0 (2026-12-05) | 1:1 metres | EoI envelope |
+| bas-utility-module | AIM-05 BAS Utility Module (BUM) | 27 | 86 | 1.0 (2026-12-05) | 1:1 metres | EoI envelope |
 | bas-crew-support-module | AIM-06 BAS Crew Support Module (BCM) | 17 | 39 | 1.0 (2026-12-05) | 1:1 metres | EoI envelope |
 | bas-node-module | AIM-07 BAS Node / Connector Module (BNM) | 8 | 12 | 1.0 (2026-12-05) | 1:1 metres | EoI envelope |
-| neutral-buoyancy-simulator | AIM-08 Neutral Buoyancy Simulator (NBL/NBS) | 30 | 83 | 1.0 (2026-12-05) | 1:1 metres | EoI envelope |
+| neutral-buoyancy-simulator | AIM-08 Neutral Buoyancy Simulator (NBL/NBS) | 34 | 106 | 1.0 (2026-12-05) | 1:1 metres | EoI envelope |
 | bas-static-module-nbl | AIM-09 BAS static module for NBL operations (BNM) | 10 | 32 | 1.0 (2026-12-05) | 1:1 metres | Representative |
-| supporting-structural-truss-system | AIM-10 Supporting Structural Truss System (SSTS) | 8 | 82 | 1.0 (2026-12-05) | 1:1 metres | Representative |
+| supporting-structural-truss-system | AIM-10 Supporting Structural Truss System (SSTS) | 11 | 101 | 1.0 (2026-12-05) | 1:1 metres | Representative |
 | mission-control-centre | SI-01 Mission Control Centre (MCC) | 15 | 45 | 1.0 (2026-12-05) | 1:1 metres | EoI envelope |
 | astronaut-isolation-crew-quarters | SI-02 Astronaut Isolation / Crew Quarters | 14 | 23 | 1.0 (2026-12-05) | 1:1 metres | EoI envelope |
 | ground-crew-accommodation | SI-03 Ground Crew Accommodation | 10 | 31 | 1.0 (2026-12-05) | 1:1 metres | EoI envelope |
@@ -30,10 +30,10 @@ Every node of every engineering assembly: the hierarchy the 3D model draws and t
 | upper-torso-compression-system | SsET 02 Upper Torso Compression System | 11 | 11 | 1.0 (2026-12-05) | 1:1 metres | Representative |
 | vibro-acoustic-simulation-system | SsET 03 Vibro-Acoustic Simulation System | 11 | 16 | 1.0 (2026-12-05) | 1:1 metres | Representative |
 | docking-simulation-kit | SsET 04 Docking Simulation Kit | 11 | 13 | 1.0 (2026-12-05) | 1:1 metres | Representative |
-| docking-adaptors-and-hatches | SsET 05 Docking Adaptors and Hatches | 13 | 27 | 1.0 (2026-12-05) | 1:1 metres | Representative |
+| docking-adaptors-and-hatches | SsET 05 Docking Adaptors and Hatches | 100 | 201 | 1.0 (2026-12-05) | 1:1 metres | Representative |
 | mechanical-docking-platform | SsET 05.1 Mechanical Docking Platform | 17 | 21 | 1.0 (2026-12-05) | 1:1 metres | Representative |
 | internal-gravity-offload-system | SsET 06 Internal Gravity Offload System | 13 | 17 | 1.0 (2026-12-05) | 1:1 metres | Representative |
-| bharat-arm | SsET 07 Bharat Arm | 24 | 26 | 1.0 (2026-12-05) | 1:1 metres | Representative |
+| bharat-arm | SsET 07 Bharat Arm | 101 | 244 | 1.0 (2026-12-05) | 1:1 metres | Representative |
 | planar-air-bearing-floor | SsET 08 Non Precision Planar Air Bearing Floor and Miniature Robotic Arm | 29 | 52 | 1.0 (2026-12-05) | 1:1 metres | Representative |
 | space-motion-sickness-induction-chair | SsET 09 Space Motion Sickness Induction Chair | 14 | 15 | 1.0 (2026-12-05) | 1:1 metres | Representative |
 | eva-mobility-simulation-systems | SsET 10 Extra Vehicular Activity Mobility Simulation Systems | 15 | 22 | 1.0 (2026-12-05) | 1:1 metres | Representative |
@@ -47,18 +47,28 @@ Every node of every engineering assembly: the hierarchy the 3D model draws and t
 ## Closed Roof Facility (CRF) — conceptual engineering layout
 
 - Generated from the tested layout model (crfLayout.ts): 72 × 50 m, 3,600 m²; fans' underside 15.5 m; trusses 18 m; 4 m corridor; AIM zone 36 × 24 m = 864 m².
-- Conceptual engineering layout pending HSFC's reference drawing (RFP-CRF-02). Roof cladding and the near walls are cut away in 3D views.
+- Conceptual engineering layout pending the agency's reference drawing (RFP-CRF-02). Roof cladding and the near walls are cut away in 3D views.
 
 | Level | ID | Name | Purpose | Dimensions | Qty | Material | Interfaces | Sensors | Failure modes | Fidelity | Source |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | 1 | CRF | Closed Roof Facility (CRF) | One integrated facility housing every module, system and support room. | 72 m × 50 m × 18 m to truss underside | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
 | 2 | CRF.STRUCT | Building structure | CRF-01: rectangular hangar with heavy-duty concrete floor. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
-| 3 | CRF.FLOOR | Heavy-duty concrete floor | Carries modules, the NBS water load and vehicle traffic. | 72 × 50 m = 3600 m² (CRF-02) | 1 | Reinforced concrete (thickness to be designed) |  |  |  | EoI envelope | EoI-specified |
-| 3 | CRF.COLUMNS.X | Columns (long walls) | Portal-frame columns on the wall line keep the internal area clear. |  | 26 | Not specified in EoI |  |  |  | Representative | Representative design |
-| 3 | CRF.COLUMNS.Z | Columns (gable walls) | Gable columns. |  | 14 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | CRF.FLOOR | Heavy-duty concrete floor | Carries modules, the NBS water load and vehicle traffic; epoxy-sealed wearing surface. | 72 × 50 m = 3600 m² (CRF-02) | 1 | Reinforced concrete (thickness to be designed) |  |  |  | EoI envelope | EoI-specified |
+| 3 | CRF.COLUMNS.X | Columns (long walls) | Portal-frame columns on the wall line keep the internal area clear (I-sections, representative). Front-wall columns are cut away above 2.4 m with the wall. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 4 | CRF.COLUMNS.X.FLANGE | Column flanges | Carry bending from wind and crane loads. |  | 26 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 4 | CRF.COLUMNS.X.WEB | Column webs | Carry shear between the flanges. |  | 13 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 4 | CRF.COLUMNS.X.CUT | Front-wall columns (cut away above 2.4 m) | Shown as stubs in the cutaway. |  | 13 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 4 | CRF.COLUMNS.X.BASE | Column base plates | Anchor each column to its foundation. |  | 26 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 4 | CRF.COLUMNS.X.ANCHORS | Anchor-bolt nuts (×4 per column) | Hold each base plate to its cast-in anchor bolts. |  | 104 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | CRF.COLUMNS.Z | Columns (gable walls) | Gable columns (I-sections, representative). Right-gable columns are cut away above 2.4 m with the wall. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 4 | CRF.COLUMNS.Z.FLANGE | Gable column flanges | Carry wind on the gables. |  | 14 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 4 | CRF.COLUMNS.Z.WEB | Gable column webs | Carry shear. |  | 7 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 4 | CRF.COLUMNS.Z.CUT | Right-gable columns (cut away above 2.4 m) | Shown as stubs in the cutaway. |  | 7 | Not specified in EoI |  |  |  | Representative | Representative design |
 | 3 | CRF.TRUSS.TOP | Roof truss top chords | Primary roof trusses spanning 50 m. |  | 13 | Not specified in EoI |  |  |  | Representative | Representative design |
 | 3 | CRF.TRUSS.BOTTOM | Roof truss bottom chords | Truss underside at 18 m. | Underside 18.0 m (representative) | 13 | Not specified in EoI |  |  |  | Representative | Representative design |
 | 3 | CRF.TRUSS.WEB | Truss web members | Verticals between the chords. |  | 143 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | CRF.TRUSS.DIAG.A | Truss diagonals | Triangulate each truss bay (Pratt pattern, representative). |  | 65 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | CRF.TRUSS.DIAG.B | Truss diagonals (opposite hand) | Triangulate the alternate bays. |  | 65 | Not specified in EoI |  |  |  | Representative | Representative design |
 | 3 | CRF.PURLINS | Purlins | Carry the roof cladding (hidden in cutaway). |  | 6 | Not specified in EoI |  |  |  | Representative | Representative design |
 | 3 | CRF.WALL.BACK | Back wall cladding | Building envelope. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
 | 3 | CRF.WALL.LEFT | Left gable cladding | Building envelope. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
@@ -66,14 +76,21 @@ Every node of every engineering assembly: the hierarchy the 3D model draws and t
 | 3 | CRF.WALL.RIGHT.LOW | Right gable (cut away above 2.4 m) | Building envelope, shown as a cutaway. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
 | 2 | CRF.VENT | Ventilation | Fans below the primary trusses; their underside sets the 15 m clear height (CRF-03). |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
 | 3 | CRF.FANS | Ventilation fans | Air movement; underside at 15.5 m. | Underside 15.5 m ≥ 15 m (CRF-03) | 33 | Not specified in EoI |  |  |  | EoI envelope | EoI-specified |
-| 3 | CRF.LIGHTS | High-bay lights | General lighting; switched off for blackout runs. |  | 48 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | CRF.LIGHTS | High-bay lights | General lighting; switched off for blackout runs. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 4 | CRF.LIGHTS.HOUSING | Luminaire housings | Heat sink and driver housing. |  | 48 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 4 | CRF.LIGHTS.LENS | Diffusers | Emitting face of each luminaire. |  | 48 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 4 | CRF.LIGHTS.DROP | Suspension rods | Hang each luminaire from the truss. |  | 48 | Not specified in EoI |  |  |  | Representative | Representative design |
 | 2 | CRF.WINDOWS | Windows and blackout covers | CRF-06: glass covered entirely for complete blackout. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
 | 3 | CRF.WINDOW.GLASS | Clerestory glazing | Daylight when uncovered. |  | 12 | Not specified in EoI |  |  |  | Representative | Representative design |
 | 3 | CRF.WINDOW.COVERS | Blackout covers | Opaque covers drawn over every window for simulations. |  | 12 | Not specified in EoI |  |  |  | EoI envelope | EoI-specified |
 | 2 | CRF.DOORS | Doors and exits | CRF-05 (to be discussed): three 6 × 6 m heavy-vehicle doors and personnel exits. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
 | 3 | CRF.DOORS.SHUTTERS | Motorised rolling shutters (×3) | Heavy-vehicle entry/exit, 6 m × 6 m. | 6 m × 6 m | 3 | Not specified in EoI |  |  |  | EoI envelope | EoI-specified |
 | 3 | CRF.DOORS.FRAMES | Door jambs | Frame each 6 m opening. |  | 6 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | CRF.DOORS.GUIDES | Shutter guide rails | Guide the shutter curtain in the jambs. |  | 6 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | CRF.DOORS.MOTORS | Shutter drive motors | Raise and lower each shutter; manual override chain on the opposite side. |  | 3 | Not specified in EoI |  |  |  | Representative | Representative design |
 | 3 | CRF.EXITS | Personnel exits | Item-2 exits: count not stated in the EoI (RFP-CRF-03). |  | 3 | Not specified in EoI |  |  |  | Representative | RFP clarification |
+| 3 | CRF.EXITS.SIGNS | Exit signs | Illuminated exit signs above each personnel exit. |  | 3 | Not specified in EoI |  |  |  | Representative | RFP clarification |
+| 3 | CRF.EXTINGUISHERS | Fire extinguishers | Portable extinguishers at the column lines (count and type to be designed). |  | 6 | Not specified in EoI |  |  |  | Representative | Representative design |
 | 2 | CRF.MARKINGS | Floor markings | Corridor and zone boundaries. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
 | 3 | CRF.CORRIDOR | 4 m peripheral corridor line | CRF-07: keeps the heavy-vehicle and maintenance corridor clear. | 64 m × 42 m | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
 | 4 | CRF.CORRIDOR.X | 4 m peripheral corridor line (along x) | CRF-07: keeps the heavy-vehicle and maintenance corridor clear. |  | 2 | Not specified in EoI |  |  |  | Representative | Representative design |
@@ -91,12 +108,18 @@ Every node of every engineering assembly: the hierarchy the 3D model draws and t
 | 4 | CRF.FORKLIFT.BODY | Truck body | Counterbalance truck. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
 | 4 | CRF.FORKLIFT.MAST | Mast and forks | Lifting mast. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
 | 4 | CRF.FORKLIFT.CAB | Overhead guard | Operator protection. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 4 | CRF.FORKLIFT.POSTS | Guard posts | Carry the overhead guard. |  | 4 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 4 | CRF.FORKLIFT.WHEELS | Wheels | Solid tyres. |  | 4 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 4 | CRF.FORKLIFT.FORKS | Forks | Lift the load. |  | 2 | Not specified in EoI |  |  |  | Representative | Representative design |
 | 2 | CRF.PARKING | Parking apron | CRF-08: 10 cars and 20 two-wheelers on site. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
 | 3 | CRF.APRON | Apron slab | Parking and approach area outside the front wall. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
 | 3 | CRF.CARS | Car bays (×10) | 2.5 × 5 m bays. |  | 10 | Not specified in EoI |  |  |  | Representative | EoI-specified |
 | 3 | CRF.TWOWHEELERS | Two-wheeler bays (×20) | 1 × 2 m bays. |  | 20 | Not specified in EoI |  |  |  | Representative | EoI-specified |
 | 2 | CRF.SERVICES | Building services (8a(c)) | Electrical, HVAC, plumbing and fire-safety routes (representative). |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
 | 3 | CRF.DUCT | HVAC main duct | Supply air along the back wall. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | CRF.DUCT.HANGERS | Duct hangers | Threaded-rod hangers from the roof truss. |  | 11 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | CRF.DUCT.DIFFUSERS | Supply diffusers | Four-way ceiling diffusers along the duct. |  | 10 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | CRF.CABLETRAY.SUPPORTS | Cable-ladder supports | Unistrut brackets and drop rods every 3 m. |  | 14 | Not specified in EoI |  |  |  | Representative | Representative design |
 | 3 | CRF.CABLETRAY | Cable ladder | Power and data from the machine room to modules and MCC. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
 | 3 | CRF.SPRINKLER | Fire-main | Fire safety per Indian norms (sizing to be designed). |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
 | 3 | CRF.BCMSUPPORT | BCM support frame (SSTS extension, representative) | Carries the BAS Crew Support Module at the node axis height. |  | 5 | Not specified in EoI |  |  |  | Representative | Representative design |
@@ -112,12 +135,23 @@ Every node of every engineering assembly: the hierarchy the 3D model draws and t
 | 2 | CM.STRUCT | Primary structure | Carries the shell, seats and equipment. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
 | 3 | CM.SHELL | Outer shell | Outer mould line of the crew module at the EoI envelope. | 3.0 m Ø × 3.0 m | 1 | Not specified in EoI |  |  | Panel damage at the hatch frame | EoI envelope | EoI-specified |
 | 3 | CM.HEATSHIELD | Heat-shield mock-up | Visual representation of the aft heat shield; non-functional. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | CM.SHOULDER | Shoulder ring | Closes the joint between the heat shield and the back shell; seats on the CM–SM interface. |  | 1 | Not specified in EoI | Mechanical both gaganyaan-service-module |  |  | Representative | Representative design |
 | 3 | CM.FRAMES | Ring frames | Stiffen the shell and carry the equipment mounts. |  | 3 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | CM.APEX | Apex section (representative) | Top closure of the back shell: apex cover over the recovery-system bay and its interface ring. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 4 | CM.APEX.RING | Apex interface ring | Mates the apex cover to the back shell. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 4 | CM.APEX.COVER | Apex cover | Covers the recovery-system bay (visual; no recovery system is modelled). |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | CM.RCS | Reaction-control thruster pods (visual) | Positions of attitude thrusters on the back shell; non-functional on the ground article. |  | 4 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | CM.LUGS | Lifting lugs | Crane hoisting points for installation on the SM (CRF-09). |  | 3 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | CM.UMBILICAL | Ground umbilical panel | Facility power, data and cooling connections to the ground article. |  | 1 | Not specified in EoI | Electrical both facility-utilities; Data both iot-frameworks |  |  | Representative | Representative design |
+| 3 | CM.WINDOWS.FRAMES | Window frames | Retain the window panes in the back shell. |  | 2 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | CM.RCS.NOZZLES | Thruster nozzles (visual) | Nozzle exits of the thruster pods. |  | 4 | Not specified in EoI |  |  |  | Representative | Representative design |
 | 3 | CM.WINDOWS | Viewing windows | Crew view; carry SsET 13 viewport displays. |  | 2 | Not specified in EoI | Data in orbital-projection-screen |  |  | Representative | Representative design |
 | 2 | CM.HATCH | Side hatch assembly | Crew ingress and egress opening. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
 | 3 | CM.HATCH.FRAME | Hatch frame | Reinforces the opening. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
 | 3 | CM.HATCH.DOOR | Hatch door | Closes the opening; hinged on its forward edge. |  | 1 | Not specified in EoI |  |  | Latch does not engage | Representative | Representative design |
 | 3 | CM.HATCH.HANDLE | Latch handle | Operates the hatch latch from inside and outside. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | CM.HATCH.BOLTS | Frame fasteners | Fix the hatch frame to the shell. |  | 14 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | CM.HATCH.HINGES | Hatch hinges | Carry the door on its forward edge. |  | 2 | Not specified in EoI |  |  |  | Representative | Representative design |
 | 3 | CM.HATCH.SENSOR | Hatch position sensor | Reports closed/open to the MCC. |  | 1 | Not specified in EoI | Data out telemetry-modules | Proximity switch (representative) |  | Representative | Representative design |
 | 2 | CM.INTERIOR | Cabin interior | Representative interior architecture (RFP-AIM-05). |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
 | 3 | CM.PALLET | Seat pallet | Common floor for the three seats. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
@@ -161,6 +195,8 @@ Every node of every engineering assembly: the hierarchy the 3D model draws and t
 | 1 | SM | Gaganyaan Service Module (SM) | Visually representative mock-up integrated with the CM; carries the SsET 11 demonstrator. | 2.75 m Ø × 1.8 m | 1 | Not specified in EoI |  |  |  | EoI envelope | EoI-specified |
 | 2 | SM.SHELL | Shell | External structural shell at the EoI envelope. | 2.75 m Ø × 1.8 m | 1 | Not specified in EoI |  |  |  | EoI envelope | EoI-specified |
 | 2 | SM.RADIATOR | Radiator panel band (visual) | Visual representation of radiator panels. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 2 | SM.MLI | Aft insulation skirt (visual) | Multi-layer insulation around the aft bay. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 2 | SM.RCSQUADS | Thruster quads (visual) | Positions of reaction-control quads; non-functional. |  | 4 | Not specified in EoI |  |  |  | Representative | Representative design |
 | 2 | SM.FRAMES | Internal frames | Support the shell and the CM interface. |  | 2 | Not specified in EoI |  |  |  | Representative | Representative design |
 | 2 | SM.IFRING | CM–SM interface ring | Mechanical interface to the crew module. |  | 1 | Not specified in EoI | Mechanical both gaganyaan-crew-module |  |  | Representative | Representative design |
 | 2 | SM.BRACKETS | Solar-array hinge brackets | Root-hinge mounts for the SsET 11 wings. |  | 2 | Not specified in EoI | Mechanical out deployable-solar-array |  |  | Representative | Representative design |
@@ -206,11 +242,22 @@ Every node of every engineering assembly: the hierarchy the 3D model draws and t
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | 1 | BLM | BAS Lab Module (BLM) | Laboratory workspace for crew task positioning, equipment handling and gravity-offloaded work. | 4 m Ø × 8.6 m length | 1 | Not specified in EoI |  |  |  | EoI envelope | EoI-specified |
 | 2 | BLM.STRUCT | Pressure-shell-shaped structure | Cylindrical structure at the EoI envelope (not a pressure vessel). |  | 1 | Not specified in EoI |  |  |  | EoI envelope | EoI-specified |
-| 3 | BLM.SHELL | Cylindrical shell | Outer skin of the module. | 4.0 m Ø × 7.40 m barrel | 1 | Not specified in EoI |  |  |  | EoI envelope | EoI-specified |
-| 3 | BLM.BLANKET | Thermal-blanket bands (visual) | Visual representation of exterior blankets. |  | 3 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | BLM.SHELL | Cylindrical shell | Outer skin of the module, clad in bolted shield panels (representative). | 4.0 m Ø × 7.40 m barrel | 1 | Not specified in EoI |  |  |  | EoI envelope | EoI-specified |
+| 3 | BLM.BLANKET | Thermal-blanket bands (visual) | Visual representation of exterior blankets at the end cones. |  | 2 | Not specified in EoI |  |  |  | Representative | Representative design |
 | 3 | BLM.FRAMES | Ring frames | Stiffen the shell; carry rack and rail loads. |  | 6 | Not specified in EoI |  |  |  | Representative | Representative design |
 | 3 | BLM.ADAPTER | Adapter extension | Conical adapter to the node interface (EoI: "with adapter extension"). |  | 1 | Not specified in EoI | Mechanical both bas-node-module |  |  | EoI envelope | EoI-specified |
 | 3 | BLM.BULKHEAD | End bulkhead | Closes the far end. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | BLM.ADAPTER.BERTH | Berthing ring | Bolted ring at the adapter face that mates with the node port. |  | 1 | Not specified in EoI | Mechanical both bas-node-module |  |  | Representative | Representative design |
+| 3 | BLM.ADAPTER.BOLTS | Berthing bolts | Ring of powered bolts (visual). |  | 16 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | BLM.HANDRAILS.EXT | External handrails | Translation aids for EVA rehearsal along the module. |  | 8 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | BLM.HANDRAILS.FEET | Handrail standoffs | Mount each handrail to the shield panels. |  | 16 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | BLM.GRAPPLE | Grapple fixture (representative) | Target the Bharat Arm end effector captures for module handling rehearsals. |  | 1 | Not specified in EoI | Mechanical in bharat-arm |  |  | Representative | Representative design |
+| 4 | BLM.GRAPPLE.BASE | Fixture base plate | Bolts to the shell. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 4 | BLM.GRAPPLE.PIN | Grapple shaft | Captured by the end effector. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 4 | BLM.GRAPPLE.CAM | Cam arm | Rigidises the capture. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 4 | BLM.GRAPPLE.TARGET | Visual target | Camera alignment target for the operator. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | BLM.WINDOW | Window assembly | Viewport with shutter; carries the SsET 13 display inside. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | BLM.WINDOW.FRAME | Window frame | Frames the viewport. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
 | 3 | BLM.SADDLE | Saddle pads | Bear on the SSTS saddles. |  | 2 | Not specified in EoI | Mechanical out supporting-structural-truss-system |  |  | Representative | Representative design |
 | 2 | BLM.INTERIOR | Interior outfitting | Representative interior (RFP-AIM-05). |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
 | 3 | BLM.DECK | Floor deck | Walking surface on standoffs. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
@@ -229,11 +276,22 @@ Every node of every engineering assembly: the hierarchy the 3D model draws and t
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | 1 | BUM | BAS Utility Module (BUM) | Utility equipment operations, access, replacement and fault scenarios. | 4 m Ø × 8 m length | 1 | Not specified in EoI |  |  |  | EoI envelope | EoI-specified |
 | 2 | BUM.STRUCT | Pressure-shell-shaped structure | Cylindrical structure at the EoI envelope (not a pressure vessel). |  | 1 | Not specified in EoI |  |  |  | EoI envelope | EoI-specified |
-| 3 | BUM.SHELL | Cylindrical shell | Outer skin of the module. | 4.0 m Ø × 7.00 m barrel | 1 | Not specified in EoI |  |  |  | EoI envelope | EoI-specified |
-| 3 | BUM.BLANKET | Thermal-blanket bands (visual) | Visual representation of exterior blankets. |  | 3 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | BUM.SHELL | Cylindrical shell | Outer skin of the module, clad in bolted shield panels (representative). | 4.0 m Ø × 7.00 m barrel | 1 | Not specified in EoI |  |  |  | EoI envelope | EoI-specified |
+| 3 | BUM.BLANKET | Thermal-blanket bands (visual) | Visual representation of exterior blankets at the end cones. |  | 2 | Not specified in EoI |  |  |  | Representative | Representative design |
 | 3 | BUM.FRAMES | Ring frames | Stiffen the shell; carry rack and rail loads. |  | 6 | Not specified in EoI |  |  |  | Representative | Representative design |
 | 3 | BUM.ADAPTER | Adapter extension | Conical adapter to the node interface (EoI: "with adapter extension"). |  | 1 | Not specified in EoI | Mechanical both bas-node-module |  |  | EoI envelope | EoI-specified |
 | 3 | BUM.BULKHEAD | End bulkhead | Closes the far end. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | BUM.ADAPTER.BERTH | Berthing ring | Bolted ring at the adapter face that mates with the node port. |  | 1 | Not specified in EoI | Mechanical both bas-node-module |  |  | Representative | Representative design |
+| 3 | BUM.ADAPTER.BOLTS | Berthing bolts | Ring of powered bolts (visual). |  | 16 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | BUM.HANDRAILS.EXT | External handrails | Translation aids for EVA rehearsal along the module. |  | 8 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | BUM.HANDRAILS.FEET | Handrail standoffs | Mount each handrail to the shield panels. |  | 16 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | BUM.GRAPPLE | Grapple fixture (representative) | Target the Bharat Arm end effector captures for module handling rehearsals. |  | 1 | Not specified in EoI | Mechanical in bharat-arm |  |  | Representative | Representative design |
+| 4 | BUM.GRAPPLE.BASE | Fixture base plate | Bolts to the shell. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 4 | BUM.GRAPPLE.PIN | Grapple shaft | Captured by the end effector. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 4 | BUM.GRAPPLE.CAM | Cam arm | Rigidises the capture. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 4 | BUM.GRAPPLE.TARGET | Visual target | Camera alignment target for the operator. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | BUM.WINDOW | Window assembly | Viewport with shutter; carries the SsET 13 display inside. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | BUM.WINDOW.FRAME | Window frame | Frames the viewport. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
 | 3 | BUM.SADDLE | Saddle pads | Bear on the SSTS saddles. |  | 2 | Not specified in EoI | Mechanical out supporting-structural-truss-system |  |  | Representative | Representative design |
 | 2 | BUM.INTERIOR | Interior outfitting | Representative interior (RFP-AIM-05). |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
 | 3 | BUM.DECK | Floor deck | Walking surface on standoffs. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
@@ -275,7 +333,7 @@ Every node of every engineering assembly: the hierarchy the 3D model draws and t
 | Level | ID | Name | Purpose | Dimensions | Qty | Material | Interfaces | Sensors | Failure modes | Fidelity | Source |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | 1 | BNM | BAS Node / Connector Module (BNM) | Joins the Lab, Utility and Crew Support modules. |  | 1 | Not specified in EoI |  |  |  | EoI envelope | EoI-specified |
-| 2 | BNM.SHELL | Node shell | Structure at the EoI envelope. | 2.5 m Ø × 3.4 m | 1 | Not specified in EoI |  |  |  | EoI envelope | EoI-specified |
+| 2 | BNM.SHELL | Node shell | Structure at the EoI envelope, clad in shield panels (representative). | 2.5 m Ø × 3.4 m | 1 | Not specified in EoI |  |  |  | EoI envelope | EoI-specified |
 | 2 | BNM.FLANGES | Axial port flanges | Interfaces to BLM (−x) and BUM (+x). |  | 2 | Not specified in EoI | Mechanical both bas-lab-module; Mechanical both bas-utility-module |  |  | Representative | Representative design |
 | 2 | BNM.RADIAL | Radial port collar | Interface to the BCM. |  | 1 | Not specified in EoI | Mechanical both bas-crew-support-module |  |  | Representative | Representative design |
 | 2 | BNM.HATCHES | Port hatches (×3) | Close each port; operated per the hatch model. |  | 2 | Not specified in EoI |  |  |  | Representative | Representative design |
@@ -307,7 +365,11 @@ Every node of every engineering assembly: the hierarchy the 3D model draws and t
 | 2 | NBS.ACCESS | Access and safety | Deck, ladder and lighting. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
 | 3 | NBS.DECK | Perimeter deck | Walkway for divers and operators. |  | 2 | Not specified in EoI |  |  |  | Representative | Representative design |
 | 3 | NBS.LADDER | Pool ladder | Entry and exit. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
-| 3 | NBS.RAILS | Guardrails | Fall protection at the deck edge. |  | 2 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | NBS.RAILS | Guardrails | Fall protection at the deck edge: top rail, mid rail and posts. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 4 | NBS.RAILS.TOP | Top rails | 1.1 m high handrail. |  | 2 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 4 | NBS.RAILS.MID | Mid rails | Knee rail. |  | 2 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 4 | NBS.RAILS.POSTS | Posts | Carry the rails at 1.5 m pitch. |  | 18 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 4 | NBS.RAILS.TOE | Toe boards | Stop tools rolling off the deck. |  | 2 | Not specified in EoI |  |  |  | Representative | Representative design |
 | 3 | NBS.LIGHTS | Underwater lights | Visibility for EVA tasks and cameras. |  | 4 | Not specified in EoI |  |  |  | Representative | Representative design |
 | 3 | NBS.CAMERAS | Underwater cameras | Observation for the MCC (SsET 12). |  | 2 | Not specified in EoI | Data out camera-system |  |  | Representative | Representative design |
 | 2 | NBS.STATIC | Submerged static BAS module (AIM-09) | See AIM-09 for its assembly. |  | 1 | Not specified in EoI |  |  |  | Representative | EoI-specified |
@@ -347,7 +409,10 @@ Every node of every engineering assembly: the hierarchy the 3D model draws and t
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | 1 | SSTS | Supporting Structural Truss System (SSTS) | Carries the BAS modules at working height; bolted for reconfiguration (CRF-10). |  | 1 | Not specified in EoI |  |  |  | Representative | EoI-specified |
 | 2 | SSTS.COLUMNS | Columns | Carry module loads to the floor. |  | 14 | Mild steel (EoI); section representative |  |  | Base-plate anchor loosening | Representative | EoI-specified |
-| 2 | SSTS.BEARERS | Longitudinal bearers | Span between columns; modelled in M-SSTS-BEAM. | Representative 0.4 m deep I-section (I = 2.04 × 10⁻⁴ m⁴) | 2 | Not specified in EoI |  |  |  | Representative | Simulation assumption |
+| 2 | SSTS.BEARERS | Longitudinal bearers | Span between columns; modelled in M-SSTS-BEAM. | Representative 0.4 m deep I-section (I = 2.04 × 10⁻⁴ m⁴) | 1 | Not specified in EoI |  |  |  | Representative | Simulation assumption |
+| 3 | SSTS.BEARERS.WEB | Bearer webs | Carry shear between the flanges. |  | 2 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | SSTS.BEARERS.FLANGES | Bearer flanges | Carry bending as tension and compression. |  | 4 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | SSTS.BEARERS.STIFF | Web stiffeners | Stiffen the web under each saddle and column. |  | 14 | Not specified in EoI |  |  |  | Representative | Representative design |
 | 2 | SSTS.CROSS | Cross beams | Tie the two bearer lines. |  | 7 | Not specified in EoI |  |  |  | Representative | Representative design |
 | 2 | SSTS.BRACING | Diagonal bracing | Longitudinal stability. |  | 12 | Not specified in EoI |  |  |  | Representative | Representative design |
 | 2 | SSTS.SADDLES | Module saddles | Curved cradles that receive the module saddle pads. |  | 4 | Not specified in EoI | Mechanical in bas-lab-module; Mechanical in bas-utility-module |  |  | Representative | Representative design |
@@ -621,25 +686,113 @@ Every node of every engineering assembly: the hierarchy the 3D model draws and t
 | 2 | DSK.COMPUTER | Real-time computer | Runs the relative-motion solver and drives the platform. |  | 1 | Not specified in EoI | Data out mechanical-docking-platform |  |  | Representative | Representative design |
 | 2 | DSK.CHAIR | Operator seat | Seating. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
 
-## Docking Adaptors and Hatches — representative androgynous-style adaptor
+## Docking Adaptors and Hatches — representative peripheral adaptor and crew hatch
 
-- Representative adaptor and hatch; no official interface geometry.
+- Representative adaptor and hatch; no official interface geometry, hook count, seal design or dimensions.
+- Capture-ring travel, hook closure and hatch swing follow M-HATCH. The test stand, fasteners and harness are representative engineering detail.
 
 | Level | ID | Name | Purpose | Dimensions | Qty | Material | Interfaces | Sensors | Failure modes | Fidelity | Source |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | 1 | DAH | Docking adaptor and hatch | Capture, latch and crew-transfer interface at a module port. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
-| 2 | DAH.FLANGE | Structural flange | Bolts to the module port. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
-| 2 | DAH.TUNNEL | Adaptor tunnel | Crew transfer passage. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
-| 2 | DAH.RING | Guide ring and petals | Aligns the mating halves at contact. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
-| 3 | DAH.RING.BODY | Capture ring | Extends for capture, retracts to pull the halves together. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
-| 3 | DAH.PETALS | Guide petals (×3) | Coarse alignment. |  | 3 | Not specified in EoI |  |  |  | Representative | Representative design |
-| 2 | DAH.HOOKS | Structural latch hooks (×12) | Hard-latch the interface after retraction. |  | 12 | Not specified in EoI |  |  | Hook fails to close (simulated jam) | Representative | Representative design |
-| 2 | DAH.HATCH | Hatch assembly | Opens for crew transfer only when hard-latched. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
-| 3 | DAH.HATCH.DOOR | Hatch door | Closes the tunnel. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
-| 3 | DAH.HATCH.HANDLE | Latch handle | Manual operation. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
-| 3 | DAH.HATCH.HINGE | Hinge | Hatch pivot. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
-| 2 | DAH.SENSORS | Position sensors | Ring extension, hooks closed, hatch closed. |  | 2 | Not specified in EoI | Data out telemetry-modules |  |  | Representative | Representative design |
-| 2 | DAH.STAND | Test stand | Holds the adaptor at port height for the platform. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 2 | DAH.STRUCT | Port structure | Carries docking loads from the interface ring into the module port. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | DAH.MOUNT | Port mounting ring | Represents the module port structure; carries the adaptor on the test stand. |  | 1 | Structural steel, painted (representative) |  |  |  | Representative | Representative design |
+| 3 | DAH.SPACER | Flange spacer | Sets the flange off the mounting ring. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | DAH.FLANGE | Structural flange | Bolts the adaptor to the module port. |  | 1 | Aluminium alloy forging (representative) |  |  |  | Representative | Representative design |
+| 3 | DAH.FLANGE.BOLTS | Flange bolts (×36) | Clamp the flange to the port; torqued to a recorded value. |  | 36 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | DAH.TUNNEL | Transfer tunnel | Pressurised crew-transfer passage. |  | 1 | Aluminium alloy shell (representative) |  |  |  | Representative | Representative design |
+| 3 | DAH.TUNNEL.STIFFENERS | Ring stiffeners | Stiffen the tunnel shell against pressure and docking loads. |  | 3 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | DAH.TUNNEL.HANDRAILS | Tunnel handrails | Crew translation aids through the tunnel. |  | 2 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | DAH.INTERFACE | Interface ring | Structural ring that carries the hooks, seals, pins and connectors. |  | 1 | Aluminium alloy, machined (representative) |  |  |  | Representative | Representative design |
+| 3 | DAH.SEALS | Inner seal | Inner elastomer seal for the pressurised joint. |  | 1 | Silicone elastomer (representative) |  |  |  | Representative | Representative design |
+| 3 | DAH.SEALS.OUTER | Outer seal | Second seal bead; redundancy for the pressurised joint. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 2 | DAH.HOOKS | Structural hooks (×12) | Hard-latch the interface after the guide ring retracts. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | DAH.HOOKS.BRACKETS | Hook brackets | Bosses that carry each hook pivot. |  | 12 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | DAH.HOOKS.DRIVES | Hook drive motors (×2) | Drive the hook gang through a common linkage. |  | 2 | Not specified in EoI | Electrical in docking-adaptors-and-hatches |  | Hook drive overcurrent | Representative | Representative design |
+| 3 | DAH.HOOKS.LINKAGE | Hook drive linkage | Cable run that turns every hook together. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | DAH.HOOKS.01 | Structural hook 01 | Closes over the mating ring to hard-latch the interface. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 4 | DAH.HOOKS.01.LEVER | Hook 01 lever | Machined hook; its tip engages the mating hook. |  | 1 | High-strength steel (representative) |  |  | Hook fails to close (simulated jam) | Representative | Representative design |
+| 4 | DAH.HOOKS.01.PIN | Hook 01 pivot pin | Hinge pin through the hook and its bracket. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | DAH.HOOKS.02 | Structural hook 02 | Closes over the mating ring to hard-latch the interface. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 4 | DAH.HOOKS.02.LEVER | Hook 02 lever | Machined hook; its tip engages the mating hook. |  | 1 | High-strength steel (representative) |  |  | Hook fails to close (simulated jam) | Representative | Representative design |
+| 4 | DAH.HOOKS.02.PIN | Hook 02 pivot pin | Hinge pin through the hook and its bracket. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | DAH.HOOKS.03 | Structural hook 03 | Closes over the mating ring to hard-latch the interface. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 4 | DAH.HOOKS.03.LEVER | Hook 03 lever | Machined hook; its tip engages the mating hook. |  | 1 | High-strength steel (representative) |  |  | Hook fails to close (simulated jam) | Representative | Representative design |
+| 4 | DAH.HOOKS.03.PIN | Hook 03 pivot pin | Hinge pin through the hook and its bracket. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | DAH.HOOKS.04 | Structural hook 04 | Closes over the mating ring to hard-latch the interface. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 4 | DAH.HOOKS.04.LEVER | Hook 04 lever | Machined hook; its tip engages the mating hook. |  | 1 | High-strength steel (representative) |  |  | Hook fails to close (simulated jam) | Representative | Representative design |
+| 4 | DAH.HOOKS.04.PIN | Hook 04 pivot pin | Hinge pin through the hook and its bracket. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | DAH.HOOKS.05 | Structural hook 05 | Closes over the mating ring to hard-latch the interface. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 4 | DAH.HOOKS.05.LEVER | Hook 05 lever | Machined hook; its tip engages the mating hook. |  | 1 | High-strength steel (representative) |  |  | Hook fails to close (simulated jam) | Representative | Representative design |
+| 4 | DAH.HOOKS.05.PIN | Hook 05 pivot pin | Hinge pin through the hook and its bracket. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | DAH.HOOKS.06 | Structural hook 06 | Closes over the mating ring to hard-latch the interface. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 4 | DAH.HOOKS.06.LEVER | Hook 06 lever | Machined hook; its tip engages the mating hook. |  | 1 | High-strength steel (representative) |  |  | Hook fails to close (simulated jam) | Representative | Representative design |
+| 4 | DAH.HOOKS.06.PIN | Hook 06 pivot pin | Hinge pin through the hook and its bracket. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | DAH.HOOKS.07 | Structural hook 07 | Closes over the mating ring to hard-latch the interface. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 4 | DAH.HOOKS.07.LEVER | Hook 07 lever | Machined hook; its tip engages the mating hook. |  | 1 | High-strength steel (representative) |  |  | Hook fails to close (simulated jam) | Representative | Representative design |
+| 4 | DAH.HOOKS.07.PIN | Hook 07 pivot pin | Hinge pin through the hook and its bracket. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | DAH.HOOKS.08 | Structural hook 08 | Closes over the mating ring to hard-latch the interface. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 4 | DAH.HOOKS.08.LEVER | Hook 08 lever | Machined hook; its tip engages the mating hook. |  | 1 | High-strength steel (representative) |  |  | Hook fails to close (simulated jam) | Representative | Representative design |
+| 4 | DAH.HOOKS.08.PIN | Hook 08 pivot pin | Hinge pin through the hook and its bracket. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | DAH.HOOKS.09 | Structural hook 09 | Closes over the mating ring to hard-latch the interface. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 4 | DAH.HOOKS.09.LEVER | Hook 09 lever | Machined hook; its tip engages the mating hook. |  | 1 | High-strength steel (representative) |  |  | Hook fails to close (simulated jam) | Representative | Representative design |
+| 4 | DAH.HOOKS.09.PIN | Hook 09 pivot pin | Hinge pin through the hook and its bracket. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | DAH.HOOKS.10 | Structural hook 10 | Closes over the mating ring to hard-latch the interface. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 4 | DAH.HOOKS.10.LEVER | Hook 10 lever | Machined hook; its tip engages the mating hook. |  | 1 | High-strength steel (representative) |  |  | Hook fails to close (simulated jam) | Representative | Representative design |
+| 4 | DAH.HOOKS.10.PIN | Hook 10 pivot pin | Hinge pin through the hook and its bracket. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | DAH.HOOKS.11 | Structural hook 11 | Closes over the mating ring to hard-latch the interface. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 4 | DAH.HOOKS.11.LEVER | Hook 11 lever | Machined hook; its tip engages the mating hook. |  | 1 | High-strength steel (representative) |  |  | Hook fails to close (simulated jam) | Representative | Representative design |
+| 4 | DAH.HOOKS.11.PIN | Hook 11 pivot pin | Hinge pin through the hook and its bracket. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | DAH.HOOKS.12 | Structural hook 12 | Closes over the mating ring to hard-latch the interface. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 4 | DAH.HOOKS.12.LEVER | Hook 12 lever | Machined hook; its tip engages the mating hook. |  | 1 | High-strength steel (representative) |  |  | Hook fails to close (simulated jam) | Representative | Representative design |
+| 4 | DAH.HOOKS.12.PIN | Hook 12 pivot pin | Hinge pin through the hook and its bracket. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 2 | DAH.RING | Guide ring and petals | Extends for capture, then retracts to pull the halves together. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | DAH.RING.BODY | Capture ring | Carries the petals and capture latches. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | DAH.RING.PETAL.1 | Guide petal 1 | Funnels the mating half into alignment before capture. |  | 1 | Aluminium alloy plate (representative) |  |  |  | Representative | Representative design |
+| 3 | DAH.RING.PETAL.2 | Guide petal 2 | Funnels the mating half into alignment before capture. |  | 1 | Aluminium alloy plate (representative) |  |  |  | Representative | Representative design |
+| 3 | DAH.RING.PETAL.3 | Guide petal 3 | Funnels the mating half into alignment before capture. |  | 1 | Aluminium alloy plate (representative) |  |  |  | Representative | Representative design |
+| 3 | DAH.RING.LATCHES | Capture latches (×3) | Soft-capture the mating half on first contact. |  | 3 | Not specified in EoI |  |  | Capture latch fails to engage | Representative | Representative design |
+| 3 | DAH.RING.RODS | Actuator rods (×6) | Extend and retract the guide ring. |  | 6 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 2 | DAH.ACTUATORS | Guide-ring actuators (×6) | Ball-screw actuators: extend the ring, damp contact, retract. |  | 6 | Not specified in EoI |  | Actuator position |  | Representative | Representative design |
+| 2 | DAH.ALIGN | Alignment and connectors | Final alignment and the power and data umbilicals across the interface. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | DAH.ALIGN.PINS | Alignment pins (×3) | Engage the mating sockets for final alignment. |  | 3 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | DAH.ALIGN.SOCKETS | Alignment sockets (×3) | Receive the mating pins. |  | 3 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | DAH.ALIGN.UMBILICALS | Umbilical connectors (×2) | Power and data across the interface after hard latch. |  | 2 | Not specified in EoI | Electrical both mechanical-docking-platform; Data both telemetry-modules |  |  | Representative | Representative design |
+| 3 | DAH.TARGET | Docking target | Visual target for the approach camera (SsET 12). |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 4 | DAH.TARGET.POST | Target post | Holds the target above the interface ring. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 4 | DAH.TARGET.PLATE | Target plate | High-contrast backplate. |  | 1 | Not specified in EoI | Data out camera-system |  |  | Representative | Representative design |
+| 4 | DAH.TARGET.CROSS | Target cross | Alignment cross. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 4 | DAH.TARGET.CROSS.V | Target cross, vertical | Alignment cross. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 4 | DAH.TARGET.STANDOFF | Target standoff | Raised centre pin: parallax shows angular misalignment. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 2 | DAH.SENSORS | Interface sensors | Contact, capture, ring position, hook and hatch states to telemetry. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | DAH.SENSORS.CONTACT | Contact and capture sensors (×3) | Detect first contact and soft capture. |  | 3 | Not specified in EoI | Data out telemetry-modules | Contact; Capture |  | Representative | Representative design |
+| 3 | DAH.SENSORS.HATCH | Hatch-closed sensor | Confirms the hatch is closed and latched. |  | 1 | Not specified in EoI | Data out telemetry-modules | Hatch closed; Hatch latched |  | Representative | Representative design |
+| 3 | DAH.SENSORS.HARNESS | Sensor harness | Routes the sensor and drive lines to the junction box. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | DAH.SENSORS.JBOX | Junction box | Terminates the adaptor harness; connects to the telemetry modules. |  | 1 | Not specified in EoI | Data out telemetry-modules; Electrical in facility-utilities |  |  | Representative | Representative design |
+| 2 | DAH.FRAME | Hatch frame | Sealing land and latch strike for the crew hatch. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 2 | DAH.FRAME.HINGE | Hinge bracket | Carries the hatch hinge on the frame. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 2 | DAH.HATCH | Hatch assembly | Opens for crew transfer only when the interface is hard-latched. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | DAH.HATCH.DOOR | Hatch door | Dished pressure door; seals against the frame. |  | 1 | Aluminium alloy, machined (representative) |  |  |  | Representative | Representative design |
+| 3 | DAH.HATCH.SEAL | Hatch seal | Elastomer seal on the door rim. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | DAH.HATCH.WINDOW | Viewing window | Lets the crew check the far side before opening. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | DAH.HATCH.WINDOW.FRAME | Window frame | Retains the window pane. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | DAH.HATCH.GEARBOX | Latch gearbox | Turns the handle motion into the latch-dog stroke. |  | 1 | Not specified in EoI |  |  | Latch jam: hatch stops half-way | Representative | Representative design |
+| 3 | DAH.HATCH.HANDLE | Latch actuation handle | Manual drive for the latch dogs. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | DAH.HATCH.GRAB | Grab handle (module side) | Handhold for opening from inside the module. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | DAH.HATCH.DOGS | Latch dogs (×8) | Engage the frame to hold the hatch closed. |  | 8 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | DAH.HATCH.VALVE | Pressure-equalisation valve | Equalises pressure across the hatch before it opens. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | DAH.HATCH.KNUCKLES | Hinge knuckles | Pivot of the hatch. |  | 2 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | DAH.HATCH.ARMS | Hinge arms | Carry the door off the hinge line. |  | 2 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 2 | DAH.STAND | Test stand | Holds the adaptor at port height for the docking platform. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | DAH.STAND.BASE | Base beams | Rolled-steel I-sections along the port axis. |  | 2 | Structural steel, painted (representative) |  |  |  | Representative | Representative design |
+| 3 | DAH.STAND.CROSS | Cross beams | Tie the base beams together. |  | 2 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | DAH.STAND.COLUMNS | Portal columns | Carry the mounting ring. |  | 2 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | DAH.STAND.HEADER | Portal header | Ties the column heads. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | DAH.STAND.TIE | Lower tie | Braces the columns at the base. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | DAH.STAND.BRACES | Diagonal braces | Resist the axial docking load. |  | 2 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | DAH.STAND.BRACKETS | Ring brackets | Bolt the mounting ring to the columns and header. |  | 2 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | DAH.STAND.TOP | Header bracket | Carries the top of the mounting ring. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | DAH.STAND.PLATES | Base plates | Spread the stand load into the floor. |  | 4 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | DAH.STAND.ANCHORS | Anchor bolts (×16) | Fix the stand to the floor slab. |  | 16 | Not specified in EoI |  |  |  | Representative | Representative design |
 
 ## Mechanical Docking Platform — representative three-axis stage plus yaw
 
@@ -687,35 +840,112 @@ Every node of every engineering assembly: the hierarchy the 3D model draws and t
 
 ## Bharat Arm — representative five-joint manipulator
 
-- Geometry from M-ARM-KIN (representative; RFP-SSET-04): shoulder 1.4 m, upper boom 2.4 m, lower boom 2.2 m, wrist-to-tool 0.6 m.
-- Joint angles in the 3D view are the model's q1…q5.
+- Kinematic frames from M-ARM-KIN (representative; RFP-SSET-04): shoulder height 1.4 m, upper boom 2.4 m, lower boom 2.2 m, wrist-to-tool 0.6 m.
+- Joint angles in the 3D view are the model's q1…q5. Drive internals, fasteners and harnesses are representative engineering detail, not official geometry.
 
 | Level | ID | Name | Purpose | Dimensions | Qty | Material | Interfaces | Sensors | Failure modes | Fidelity | Source |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | 1 | ARM | Bharat Arm | Payload positioning, alignment and representative berthing, manual or automated. |  | 1 | Not specified in EoI |  |  |  | Representative | Simulation assumption |
-| 2 | ARM.PEDESTAL | Pedestal | Mounts the arm to the floor. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
-| 2 | ARM.BASEPLATE | Base plate and anchors | Fixes the pedestal. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 2 | ARM.BASE | Base and pedestal | Fixes the arm to the heavy-duty floor (CRF-01) and carries every load into it. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | ARM.BASEPLATE | Base plate | Spreads the overturning moment into the floor slab. |  | 1 | Structural steel plate, painted (representative) |  |  |  | Representative | Representative design |
+| 3 | ARM.ANCHORS | Anchor studs | Chemical anchors into the slab (×8). |  | 8 | Galvanised steel stud (representative) |  |  |  | Representative | Representative design |
+| 3 | ARM.ANCHORS.NUTS | Anchor nuts | Hex nuts on the anchor studs. |  | 8 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | ARM.ANCHORS.WASHERS | Anchor washers | Hardened washers under the nuts. |  | 8 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | ARM.PEDESTAL | Pedestal | Cast column that raises the shoulder to working height. |  | 1 | Cast steel, epoxy paint (representative) |  |  |  | Representative | Representative design |
+| 3 | ARM.PEDESTAL.PANEL | Pedestal access panel | Removable cover over the base connector bulkhead. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | ARM.PEDESTAL.PANEL.SCREWS | Access-panel screws | Quarter-turn fasteners. |  | 4 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | ARM.PEDESTAL.CONNECTOR | Base connector | Bulkhead connector for power, data and the safety loop. |  | 1 | Not specified in EoI | Electrical in facility-utilities; Data both mission-control-software |  |  | Representative | Representative design |
+| 3 | ARM.CONDUIT | Floor conduit | Protected cable route from the pedestal to the controller cabinet. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
 | 2 | ARM.J1 | Joint 1 — base yaw | Turns the arm about the vertical axis. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
-| 3 | ARM.J1.HOUSING | Yaw joint housing | Encloses bearing, motor, gearbox, encoder. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
-| 3 | ARM.J1.MOTOR | Yaw motor and gearbox | Drives joint 1 (representative). |  | 1 | Not specified in EoI |  |  | Motor overcurrent | Representative | Representative design |
-| 3 | ARM.J1.ENCODER | Yaw encoder | Joint angle feedback. |  | 1 | Not specified in EoI |  | Absolute encoder |  | Representative | Representative design |
+| 3 | ARM.J1.HOUSING | Yaw drive housing | Turntable drive: motor, harmonic gear, slewing bearing, encoder and brake inside. |  | 1 | Not specified in EoI |  |  | Motor overcurrent; Encoder fault | Representative | Representative design |
+| 3 | ARM.J1.RING | Slewing ring cover | Seals the slewing bearing between the pedestal and the turntable. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | ARM.J1.SCREWS | Turntable screws | Clamp the turntable to the bearing's rotating race. |  | 16 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | ARM.J1.INT | Yaw drive train | Motor → harmonic gear → slewing bearing, with encoder and brake. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 4 | ARM.J1.MOTOR | Yaw servo motor | Drives joint 1. |  | 1 | Not specified in EoI |  | Motor current | Motor overcurrent | Representative | Representative design |
+| 4 | ARM.J1.GEAR | Yaw harmonic gear | High-ratio reduction. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 4 | ARM.J1.BEARING | Slewing bearing | Carries the arm's overturning moment. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 4 | ARM.J1.ENCODER | Yaw encoder | Absolute joint-angle feedback. |  | 1 | Not specified in EoI | Data out mission-control-software | Absolute encoder |  | Representative | Representative design |
+| 3 | ARM.YOKE | Shoulder yoke | Clevis plates that carry the shoulder drive on the turntable. |  | 2 | Machined aluminium alloy (representative) |  |  |  | Representative | Representative design |
+| 3 | ARM.YOKE.BOLTS | Yoke bolts | Bolt the yoke plates to the turntable. |  | 8 | Not specified in EoI |  |  |  | Representative | Representative design |
 | 3 | ARM.J2 | Joint 2 — shoulder pitch | Raises the upper boom. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
-| 4 | ARM.J2.HOUSING | Shoulder housing | Bearing, motor, harmonic gearbox (representative). |  | 1 | Not specified in EoI |  |  | Encoder fault | Representative | Representative design |
-| 4 | ARM.BOOM1 | Upper boom | Link 1 (2.4 m). | 2.4 m | 1 | Not specified in EoI |  |  |  | Representative | Simulation assumption |
-| 4 | ARM.HARNESS1 | Cable harness | Power and data to the outboard joints. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 4 | ARM.J2.DRUM | Shoulder actuator housing | Encloses and seals the joint drive; carries the boom fittings. |  | 1 | Aluminium alloy, hard-anodised (representative) |  |  |  | Representative | Representative design |
+| 4 | ARM.J2.CAPS | Shoulder end caps | Machined covers over the bearing and encoder; removable for maintenance. |  | 2 | Aluminium alloy, machined (representative) |  |  |  | Representative | Representative design |
+| 4 | ARM.J2.SCREWS.A | Shoulder cap screws, outboard | Clamp the flange joint; torqued to a recorded value at assembly. |  | 12 | Stainless steel A4-70 (representative) |  |  |  | Representative | Representative design |
+| 4 | ARM.J2.SCREWS.B | Shoulder cap screws, inboard | Clamp the flange joint; torqued to a recorded value at assembly. |  | 12 | Stainless steel A4-70 (representative) |  |  |  | Representative | Representative design |
+| 4 | ARM.J2.INT | Shoulder drive train | Motor → harmonic gear → output bearing, with an encoder and a fail-safe brake. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 5 | ARM.J2.MOTOR | Shoulder servo motor | Brushless DC motor; torque set by the joint servo loop. |  | 1 | Not specified in EoI | Electrical in bharat-arm | Motor current; Winding temperature | Motor overcurrent; Winding over-temperature | Representative | Representative design |
+| 5 | ARM.J2.GEAR | Shoulder harmonic gear | Strain-wave gear: high reduction, near-zero backlash. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 5 | ARM.J2.BEARING | Shoulder crossed-roller bearing | Carries the joint's moment and axial loads. |  | 1 | Bearing steel (representative) |  |  |  | Representative | Representative design |
+| 5 | ARM.J2.ENCODER | Shoulder absolute encoder | Measures the joint angle at the output (q). |  | 1 | Not specified in EoI | Data out mission-control-software | Absolute angle encoder (representative) | Encoder fault | Representative | Representative design |
+| 5 | ARM.J2.BRAKE | Shoulder fail-safe brake | Spring-applied, power-released: holds the joint when power or the interlock drops. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 4 | ARM.BOOM1.TUBE | Upper boom tube | Primary structure of the link; carries bending and torsion between the joints. | Upper boom: 1.86 m between fittings (model) | 1 | Carbon-fibre tube, white topcoat (representative) |  |  |  | Representative | Simulation assumption |
+| 4 | ARM.BOOM1.FITTINGS | Upper boom end fittings | Bonded and pinned aluminium fittings that join the tube to the joint housings. |  | 2 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 4 | ARM.BOOM1.ADAPTERS | Upper boom joint adapters | Machined blocks that bolt each fitting to its joint drum. |  | 2 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 4 | ARM.BOOM1.HARNESS | Upper boom harness | Braided bundle: motor power, encoder data and brake lines for the outboard joints. |  | 1 | Braided PET sleeve over shielded cables (representative) | Electrical both bharat-arm; Data both mission-control-software |  |  | Representative | Representative design |
+| 4 | ARM.BOOM1.CLAMPS | Upper boom harness clamps | Hold the harness to the boom without loading the conductors. |  | 4 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 4 | ARM.BOOM1.TARGETS | Upper boom calibration targets | Optical targets for the camera system to verify link pose (SsET 12). |  | 2 | Not specified in EoI | Data out camera-system |  |  | Representative | Representative design |
 | 4 | ARM.J3 | Joint 3 — elbow pitch | Bends the arm. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
-| 5 | ARM.J3.HOUSING | Elbow housing | Bearing, motor, gearbox. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
-| 5 | ARM.BOOM2 | Lower boom | Link 2 (2.2 m). | 2.2 m | 1 | Not specified in EoI |  |  |  | Representative | Simulation assumption |
+| 5 | ARM.J3.DRUM | Elbow actuator housing | Encloses and seals the joint drive; carries the boom fittings. |  | 1 | Aluminium alloy, hard-anodised (representative) |  |  |  | Representative | Representative design |
+| 5 | ARM.J3.CAPS | Elbow end caps | Machined covers over the bearing and encoder; removable for maintenance. |  | 2 | Aluminium alloy, machined (representative) |  |  |  | Representative | Representative design |
+| 5 | ARM.J3.SCREWS.A | Elbow cap screws, outboard | Clamp the flange joint; torqued to a recorded value at assembly. |  | 12 | Stainless steel A4-70 (representative) |  |  |  | Representative | Representative design |
+| 5 | ARM.J3.SCREWS.B | Elbow cap screws, inboard | Clamp the flange joint; torqued to a recorded value at assembly. |  | 12 | Stainless steel A4-70 (representative) |  |  |  | Representative | Representative design |
+| 5 | ARM.J3.INT | Elbow drive train | Motor → harmonic gear → output bearing, with an encoder and a fail-safe brake. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 6 | ARM.J3.MOTOR | Elbow servo motor | Brushless DC motor; torque set by the joint servo loop. |  | 1 | Not specified in EoI | Electrical in bharat-arm | Motor current; Winding temperature | Motor overcurrent; Winding over-temperature | Representative | Representative design |
+| 6 | ARM.J3.GEAR | Elbow harmonic gear | Strain-wave gear: high reduction, near-zero backlash. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 6 | ARM.J3.BEARING | Elbow crossed-roller bearing | Carries the joint's moment and axial loads. |  | 1 | Bearing steel (representative) |  |  |  | Representative | Representative design |
+| 6 | ARM.J3.ENCODER | Elbow absolute encoder | Measures the joint angle at the output (q). |  | 1 | Not specified in EoI | Data out mission-control-software | Absolute angle encoder (representative) | Encoder fault | Representative | Representative design |
+| 6 | ARM.J3.BRAKE | Elbow fail-safe brake | Spring-applied, power-released: holds the joint when power or the interlock drops. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 5 | ARM.BOOM2.TUBE | Lower boom tube | Primary structure of the link; carries bending and torsion between the joints. | Lower boom: 1.74 m between fittings (model) | 1 | Carbon-fibre tube, white topcoat (representative) |  |  |  | Representative | Simulation assumption |
+| 5 | ARM.BOOM2.FITTINGS | Lower boom end fittings | Bonded and pinned aluminium fittings that join the tube to the joint housings. |  | 2 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 5 | ARM.BOOM2.ADAPTERS | Lower boom joint adapters | Machined blocks that bolt each fitting to its joint drum. |  | 2 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 5 | ARM.BOOM2.HARNESS | Lower boom harness | Braided bundle: motor power, encoder data and brake lines for the outboard joints. |  | 1 | Braided PET sleeve over shielded cables (representative) | Electrical both bharat-arm; Data both mission-control-software |  |  | Representative | Representative design |
+| 5 | ARM.BOOM2.CLAMPS | Lower boom harness clamps | Hold the harness to the boom without loading the conductors. |  | 4 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 5 | ARM.BOOM2.TARGETS | Lower boom calibration targets | Optical targets for the camera system to verify link pose (SsET 12). |  | 2 | Not specified in EoI | Data out camera-system |  |  | Representative | Representative design |
 | 5 | ARM.J4 | Joint 4 — wrist pitch | Orients the end-effector. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
-| 6 | ARM.J4.HOUSING | Wrist pitch housing | Bearing and drive. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 6 | ARM.J4.DRUM | Wrist pitch actuator housing | Encloses and seals the joint drive; carries the boom fittings. |  | 1 | Aluminium alloy, hard-anodised (representative) |  |  |  | Representative | Representative design |
+| 6 | ARM.J4.CAPS | Wrist pitch end caps | Machined covers over the bearing and encoder; removable for maintenance. |  | 2 | Aluminium alloy, machined (representative) |  |  |  | Representative | Representative design |
+| 6 | ARM.J4.SCREWS.A | Wrist pitch cap screws, outboard | Clamp the flange joint; torqued to a recorded value at assembly. |  | 12 | Stainless steel A4-70 (representative) |  |  |  | Representative | Representative design |
+| 6 | ARM.J4.SCREWS.B | Wrist pitch cap screws, inboard | Clamp the flange joint; torqued to a recorded value at assembly. |  | 12 | Stainless steel A4-70 (representative) |  |  |  | Representative | Representative design |
+| 6 | ARM.J4.INT | Wrist pitch drive train | Motor → harmonic gear → output bearing, with an encoder and a fail-safe brake. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 7 | ARM.J4.MOTOR | Wrist pitch servo motor | Brushless DC motor; torque set by the joint servo loop. |  | 1 | Not specified in EoI | Electrical in bharat-arm | Motor current; Winding temperature | Motor overcurrent; Winding over-temperature | Representative | Representative design |
+| 7 | ARM.J4.GEAR | Wrist pitch harmonic gear | Strain-wave gear: high reduction, near-zero backlash. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 7 | ARM.J4.BEARING | Wrist pitch crossed-roller bearing | Carries the joint's moment and axial loads. |  | 1 | Bearing steel (representative) |  |  |  | Representative | Representative design |
+| 7 | ARM.J4.ENCODER | Wrist pitch absolute encoder | Measures the joint angle at the output (q). |  | 1 | Not specified in EoI | Data out mission-control-software | Absolute angle encoder (representative) | Encoder fault | Representative | Representative design |
+| 7 | ARM.J4.BRAKE | Wrist pitch fail-safe brake | Spring-applied, power-released: holds the joint when power or the interlock drops. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
 | 6 | ARM.J5 | Joint 5 — wrist roll | Rolls the end-effector about its axis. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
-| 7 | ARM.J5.HOUSING | Wrist roll housing | Bearing and drive. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
-| 7 | ARM.EE | End-effector | Grapples the payload fixture. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
-| 8 | ARM.EE.BODY | End-effector body | Snare/grapple housing (representative). |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
-| 8 | ARM.EE.FINGERS | Grapple fingers (×3) | Capture the payload grapple fixture. |  | 3 | Not specified in EoI |  |  | Finger fails to close | Representative | Representative design |
-| 8 | ARM.EE.CAMERA | End-effector camera | Alignment view for the operator (SsET 12). |  | 1 | Not specified in EoI | Data out camera-system |  |  | Representative | Representative design |
-| 2 | ARM.CABINET | Arm controller and safety controller | Joint servo control, interlock supervisor, e-stop. |  | 1 | Not specified in EoI | Data both mission-control-software |  |  | Representative | Representative design |
-| 2 | ARM.HANDCTRL | Operator hand controllers | Manual mode. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 7 | ARM.J5.HOUSING | Wrist roll housing | Roll drive: motor, gear, bearing and encoder in one cartridge. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 7 | ARM.J5.RING | Roll bearing seal | Labyrinth seal at the rotating flange. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 7 | ARM.J5.ENCODER | Roll encoder connector | Encoder and motor connector on the roll cartridge. |  | 1 | Not specified in EoI | Data out mission-control-software |  |  | Representative | Representative design |
+| 7 | ARM.EE | End-effector | Grapples the payload fixture; carries the alignment camera. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 8 | ARM.EE.FLANGE | Tool flange | Standard bolt pattern for interchangeable tools. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 8 | ARM.EE.FLANGE.SCREWS | Tool-flange screws | Six screws on the tool bolt circle. |  | 6 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 8 | ARM.EE.FTS | Force/torque sensor | Six-axis load measurement at the wrist for compliant berthing and overload protection. |  | 1 | Not specified in EoI | Data out mission-control-software | Six-axis force/torque (representative) |  | Representative | Representative design |
+| 8 | ARM.EE.BODY | Grapple body | Houses the finger drive. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 8 | ARM.EE.FINGER.1 | Grapple finger 1 | Closes on the payload grapple fixture. |  | 1 | Not specified in EoI |  |  | Finger fails to close | Representative | Representative design |
+| 8 | ARM.EE.FINGER.2 | Grapple finger 2 | Closes on the payload grapple fixture. |  | 1 | Not specified in EoI |  |  | Finger fails to close | Representative | Representative design |
+| 8 | ARM.EE.FINGER.3 | Grapple finger 3 | Closes on the payload grapple fixture. |  | 1 | Not specified in EoI |  |  | Finger fails to close | Representative | Representative design |
+| 8 | ARM.EE.CAM | End-effector camera | Alignment view for the operator (SsET 12). |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 9 | ARM.EE.CAM.BODY | Camera body | Sealed camera housing. |  | 1 | Not specified in EoI | Data out camera-system |  |  | Representative | Representative design |
+| 9 | ARM.EE.CAM.LENS | Lens | Wide-angle lens with protective window. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 9 | ARM.EE.CAM.LIGHT | Ring light | LED ring for the alignment target. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 9 | ARM.EE.CAM.BRACKET | Camera bracket | Holds the camera to the grapple body. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 2 | ARM.CTRL | Arm controller cabinet | Joint servo amplifiers, the motion controller and an independent safety controller. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | ARM.CTRL.CABINET | Cabinet | Floor-standing steel enclosure. |  | 1 | Powder-coated sheet steel (representative) | Data both mission-control-software; Electrical in facility-utilities |  |  | Representative | Representative design |
+| 3 | ARM.CTRL.DOOR | Cabinet door seam | Hinged front door with a three-point lock. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | ARM.CTRL.VENTS | Ventilation louvres | Filtered air path for the servo amplifiers. |  | 6 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | ARM.CTRL.HMI | Status display | Joint states, faults and interlock status. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | ARM.CTRL.ESTOP | Emergency stop | Category-0 stop: removes drive power and applies every joint brake. |  | 1 | Not specified in EoI | Electrical out bharat-arm |  |  | Representative | Representative design |
+| 3 | ARM.CTRL.ESTOP.BASE | Emergency-stop collar | Yellow guard collar. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | ARM.CTRL.GLANDS | Cable glands | Sealed cable entries at the cabinet floor. |  | 3 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 2 | ARM.OPS | Operator station | Manual mode: two hand controllers and a view of the end-effector camera. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | ARM.OPS.DESK | Console | Sloped operator console. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | ARM.OPS.SCREEN | Camera display | End-effector and fixed-camera views (SsET 12). |  | 1 | Not specified in EoI | Data in camera-system |  |  | Representative | Representative design |
+| 3 | ARM.OPS.RHC | Hand controllers | Translation and rotation hand controllers (representative). |  | 2 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | ARM.OPS.GRIPS | Controller grips | Rubber pistol grips with dead-man switches. |  | 2 | Not specified in EoI |  | Enabling (dead-man) switch |  | Representative | Representative design |
+| 2 | ARM.SAFETY | Protective interlocks | Keep-out zone and light curtain: motion stops if anyone enters the working volume. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | ARM.SAFETY.ZONE | Base keep-out marking | Floor marking around the pedestal; no one stands inside it while the arm is powered. | 3.0 m radius (representative); the full reach envelope is guarded by software joint limits and the light curtain | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 3 | ARM.SAFETY.POSTS | Light-curtain posts | Emitter and receiver columns at the access gap. |  | 2 | Not specified in EoI | Electrical out bharat-arm | Safety light curtain (representative) |  | Representative | Representative design |
+| 3 | ARM.SAFETY.BEACON | Motion beacon | Amber beacon lit while the arm is powered. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
 
 ## Non Precision Planar Air Bearing Floor and Miniature Robotic Arm
 
@@ -873,7 +1103,7 @@ Every node of every engineering assembly: the hierarchy the 3D model draws and t
 
 ## Health and Fitness System — representative environment
 
-- Final equipment and protocols to be confirmed by HSFC in the RFP (RFP-SSET-07). Synthetic data only.
+- Final equipment and protocols to be confirmed by the agency in the RFP (RFP-SSET-07). Synthetic data only.
 
 | Level | ID | Name | Purpose | Dimensions | Qty | Material | Interfaces | Sensors | Failure modes | Fidelity | Source |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -891,7 +1121,7 @@ Every node of every engineering assembly: the hierarchy the 3D model draws and t
 
 | Level | ID | Name | Purpose | Dimensions | Qty | Material | Interfaces | Sensors | Failure modes | Fidelity | Source |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | VRS | Virtual Reality Systems | VR equipment and simulation interfaces for HSFC-specified scenarios. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
+| 1 | VRS | Virtual Reality Systems | VR equipment and simulation interfaces for the agency-specified scenarios. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
 | 2 | VRS.MAT | Play-area mat | Defines the tracked space. |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
 | 2 | VRS.HEADSET | Headset | Head-mounted display (representative). |  | 1 | Not specified in EoI |  |  |  | Representative | Representative design |
 | 2 | VRS.CONTROLLERS | Hand controllers (×2) | Tracked controllers. |  | 2 | Not specified in EoI |  |  |  | Representative | Representative design |

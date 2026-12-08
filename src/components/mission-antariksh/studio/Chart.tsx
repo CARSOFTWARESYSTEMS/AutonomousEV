@@ -4,7 +4,7 @@
 import { useId } from "react";
 import type { Series } from "./sims";
 
-const COLORS = ["#22d3ee", "#c4b5fd", "#34d399", "#fcd34d"];
+const COLORS = ["#9cc7ff", "#ffa071", "#a5e86d", "#ffb454"];
 
 function ticks(lo: number, hi: number, n = 4) {
   if (hi - lo < 1e-12) return [lo];
@@ -66,7 +66,7 @@ export default function Chart({ series, xLabel = "Time (s)", playhead, height = 
         <text x={(m.l + W - m.r) / 2} y={H - 4} textAnchor="middle" fontSize="11" fill="#93a1b5">
           {xLabel}
         </text>
-        {series.limit !== undefined && <line x1={m.l} x2={W - m.r} y1={sy(series.limit)} y2={sy(series.limit)} stroke="#fcd34d" strokeDasharray="5 4" strokeWidth={1.2} />}
+        {series.limit !== undefined && <line x1={m.l} x2={W - m.r} y1={sy(series.limit)} y2={sy(series.limit)} stroke="#ffb454" strokeDasharray="5 4" strokeWidth={1.2} />}
         <path d={d} fill="none" stroke={color} strokeWidth={1.8} strokeLinejoin="round" />
         {playhead !== undefined && playhead >= x0 && playhead <= x1 && <line x1={sx(playhead)} x2={sx(playhead)} y1={m.t} y2={H - m.b} stroke="rgba(248,250,252,0.55)" strokeWidth={1} />}
       </svg>

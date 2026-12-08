@@ -3,14 +3,14 @@
 // the composed facility (the CRF structure plus every placed assembly).
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
-import { Color, PMREMGenerator, type AmbientLight, type DirectionalLight, type HemisphereLight } from "three";
+import { Color, PMREMGenerator, type AmbientLight, type DirectionalLight, type HemisphereLight, type WebGLRenderer } from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { ASSEMBLIES, FACILITY, PLACEMENTS, assembly } from "@/data/mission-antariksh/assemblies";
 import { CastShadowContext, DEFAULT_VIEW, DriversContext, LibraryContext, PartView, ShadowsContext, type Drivers, type Pick, type ViewState } from "./AssemblyView";
 import { Library } from "./library";
 import { setBackground, setEnvironmentIntensity, setIntensity } from "./mutate";
-import { LAYOUT } from "@/lib/mission-antariksh/models/crfLayout";
 import { HangarEnvironment } from "./stage";
+import { FACILITY_OFFSET } from "./frame";
 
 /** One library per canvas, released when the canvas unmounts. `detail` adds surface textures. */
 export function LibraryProvider({ children, shadows = false, detail = true }: { children: ReactNode; shadows?: boolean; detail?: boolean }) {
@@ -44,24 +44,27 @@ export class DriverBank {
 export function StudioEnvironment({ intensity = 0.7 }: { intensity?: number }) {
   const gl = useThree((s) => s.gl);
   const scene = useThree((s) => s.scene);
-  const texture = useMemo(() => {
-    const pmrem = new PMREMGenerator(gl);
-    const env = new RoomEnvironment();
-    const rt = pmrem.fromScene(env, 0.04);
-    env.dispose();
-    pmrem.dispose();
-    return rt;
-  }, [gl]);
+  const texture = useMemo(() => makeStudioEnvironment(gl), [gl]);
   useEffect(() => () => texture.dispose(), [texture]);
   useEffect(() => setEnvironmentIntensity(scene, intensity), [scene, intensity]);
   return <primitive object={texture.texture} attach="environment" />;
+}
+
+/** Prefiltered RoomEnvironment reflections, for canvases that switch environments themselves. */
+export function makeStudioEnvironment(gl: WebGLRenderer) {
+  const pmrem = new PMREMGenerator(gl);
+  const env = new RoomEnvironment();
+  const rt = pmrem.fromScene(env, 0.04);
+  env.dispose();
+  pmrem.dispose();
+  return rt;
 }
 
 /**
  * Hangar lighting. `blackout` (a ref, 0 normal … 1 blackout) dims the high-bay lights and the
  * reflections smoothly, as CRF-06 requires for simulations; module LEDs stay emissive.
  */
-export function HangarLighting({ blackout, shadows = false, envIntensity = 0.85 }: { blackout?: { current: number }; shadows?: boolean; envIntensity?: number }) {
+export function HangarLighting({ blackout, shadows = false, envIntensity = 0.85, environment = true, active = true }: { blackout?: { current: number }; shadows?: boolean; envIntensity?: number; /** Attach the hangar reflections (false where the canvas manages environments). */ environment?: boolean; /** False while another world is shown: the environment intensity is left alone. */ active?: boolean }) {
   const hemi = useRef<HemisphereLight>(null);
   const key = useRef<DirectionalLight>(null);
   const fill = useRef<DirectionalLight>(null);
@@ -76,11 +79,11 @@ export function HangarLighting({ blackout, shadows = false, envIntensity = 0.85 
     if (key.current) setIntensity(key.current, 2.6 * k);
     if (fill.current) setIntensity(fill.current, 0.6 * k);
     if (amb.current) setIntensity(amb.current, 0.04 + 0.06 * (1 - level.current));
-    setEnvironmentIntensity(scene, envIntensity * k + 0.06);
+    if (active) setEnvironmentIntensity(scene, envIntensity * k + 0.06);
   });
   return (
     <>
-      <HangarEnvironment intensity={envIntensity} />
+      {environment && <HangarEnvironment intensity={envIntensity} />}
       <ambientLight ref={amb} intensity={0.1} color="#9fb4d8" />
       <hemisphereLight ref={hemi} args={["#e8eef8", "#2a2f36", 0.7]} />
       {/* The high-bay key: steep and slightly warm, as from rows of roof luminaires; soft shadows on capable devices. */}
@@ -106,8 +109,7 @@ export function HangarLighting({ blackout, shadows = false, envIntensity = 0.85 
   );
 }
 
-/** The facility frame's origin is a building corner; scenes centre it on the world origin. */
-export const FACILITY_OFFSET: [number, number, number] = [-LAYOUT.width / 2, 0, -LAYOUT.depth / 2];
+export { FACILITY_OFFSET };
 
 /** System slug for any part ID in the facility (its placed assembly, or the CRF itself). */
 export function systemOfPart(partId: string): string {
@@ -152,11 +154,11 @@ export function Facility({ bank, state = DEFAULT_VIEW, onPick, onHover, without 
 /** Night outside the hangar: a deep blue-grey sky the apron fades into. */
 export function HangarBackground({ near = 120, far = 300 }: { near?: number; far?: number }) {
   const scene = useThree((s) => s.scene);
-  const color = useMemo(() => new Color("#0b1017"), []);
+  const color = useMemo(() => new Color("#080808"), []);
   useEffect(() => {
     const prev = scene.background;
     setBackground(scene, color);
     return () => setBackground(scene, prev);
   }, [scene, color]);
-  return <fog attach="fog" args={["#0b1017", near, far]} />;
+  return <fog attach="fog" args={["#080808", near, far]} />;
 }

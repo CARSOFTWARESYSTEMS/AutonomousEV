@@ -1,0 +1,782 @@
+[
+ {
+  "name": "space-phone-320",
+  "engine": "chromium",
+  "loadMs": 364,
+  "audit": {
+   "overlaps": [],
+   "outside": [],
+   "small": [
+    "Scene 01: Closed Roof Facility 23×22",
+    "Scene 02: Gaganyaan Crew & Service Modules 23×22",
+    "Scene 03: BAS Station Modules 23×22",
+    "Scene 04: Inside the Modules 23×22",
+    "Scene 05: Docking and Robotics 23×22",
+    "Scene 06: Orbital Context 23×22",
+    "Scene 07: Crew Training Systems 23×22",
+    "Scene 08: Neutral Buoyancy and EVA 23×22",
+    "Scene 09: Mission Control Centre 23×22",
+    "Scene 10: One Integrated Facility 23×22"
+   ],
+   "overflowX": 0
+  },
+  "info": {
+   "calls": 1088,
+   "triangles": 399336,
+   "geometries": 473,
+   "textures": 56,
+   "programs": 39,
+   "fps": 43.8,
+   "p95FrameMs": 17,
+   "dpr": 1
+  },
+  "errors": []
+ },
+ {
+  "name": "space-phone-375",
+  "engine": "chromium",
+  "loadMs": 342,
+  "audit": {
+   "overlaps": [],
+   "outside": [],
+   "small": [
+    "Scene 01: Closed Roof Facility 29×22",
+    "Scene 02: Gaganyaan Crew & Service Modules 29×22",
+    "Scene 03: BAS Station Modules 29×22",
+    "Scene 04: Inside the Modules 29×22",
+    "Scene 05: Docking and Robotics 29×22",
+    "Scene 06: Orbital Context 29×22",
+    "Scene 07: Crew Training Systems 29×22",
+    "Scene 08: Neutral Buoyancy and EVA 29×22",
+    "Scene 09: Mission Control Centre 29×22",
+    "Scene 10: One Integrated Facility 29×22"
+   ],
+   "overflowX": 0
+  },
+  "info": {
+   "calls": 1088,
+   "triangles": 399336,
+   "geometries": 473,
+   "textures": 56,
+   "programs": 39,
+   "fps": 60,
+   "p95FrameMs": 16.8,
+   "dpr": 1
+  },
+  "errors": []
+ },
+ {
+  "name": "space-phone-390",
+  "engine": "chromium",
+  "loadMs": 339,
+  "audit": {
+   "overlaps": [],
+   "outside": [],
+   "small": [
+    "Scene 01: Closed Roof Facility 30×22",
+    "Scene 02: Gaganyaan Crew & Service Modules 30×22",
+    "Scene 03: BAS Station Modules 30×22",
+    "Scene 04: Inside the Modules 30×22",
+    "Scene 05: Docking and Robotics 30×22",
+    "Scene 06: Orbital Context 30×22",
+    "Scene 07: Crew Training Systems 30×22",
+    "Scene 08: Neutral Buoyancy and EVA 30×22",
+    "Scene 09: Mission Control Centre 30×22",
+    "Scene 10: One Integrated Facility 30×22"
+   ],
+   "overflowX": 0
+  },
+  "info": {
+   "calls": 1057,
+   "triangles": 382372,
+   "geometries": 473,
+   "textures": 56,
+   "programs": 39,
+   "fps": 60,
+   "p95FrameMs": 16.8,
+   "dpr": 1
+  },
+  "errors": []
+ },
+ {
+  "name": "space-android-412",
+  "engine": "chromium",
+  "loadMs": 342,
+  "audit": {
+   "overlaps": [],
+   "outside": [],
+   "small": [
+    "Scene 01: Closed Roof Facility 33×22",
+    "Scene 02: Gaganyaan Crew & Service Modules 33×22",
+    "Scene 03: BAS Station Modules 33×22",
+    "Scene 04: Inside the Modules 33×22",
+    "Scene 05: Docking and Robotics 33×22",
+    "Scene 06: Orbital Context 33×22",
+    "Scene 07: Crew Training Systems 33×22",
+    "Scene 08: Neutral Buoyancy and EVA 33×22",
+    "Scene 09: Mission Control Centre 33×22",
+    "Scene 10: One Integrated Facility 33×22"
+   ],
+   "overflowX": 0
+  },
+  "info": {
+   "calls": 1057,
+   "triangles": 382372,
+   "geometries": 473,
+   "textures": 56,
+   "programs": 39,
+   "fps": 60,
+   "p95FrameMs": 17.2,
+   "dpr": 1
+  },
+  "errors": []
+ },
+ {
+  "name": "space-phone-landscape-844",
+  "engine": "chromium",
+  "loadMs": 352,
+  "audit": {
+   "overlaps": [],
+   "outside": [],
+   "small": [
+    "Scene 01: Closed Roof Facility 33×32",
+    "Scene 02: Gaganyaan Crew & Service Modules 33×32",
+    "Scene 03: BAS Station Modules 33×32",
+    "Scene 04: Inside the Modules 33×32",
+    "Scene 05: Docking and Robotics 33×32",
+    "Scene 06: Orbital Context 33×32",
+    "Scene 07: Crew Training Systems 33×32",
+    "Scene 08: Neutral Buoyancy and EVA 33×32",
+    "Scene 09: Mission Control Centre 33×32",
+    "Scene 10: One Integrated Facility 33×32"
+   ],
+   "overflowX": 0
+  },
+  "info": {
+   "calls": 1118,
+   "triangles": 414536,
+   "geometries": 473,
+   "textures": 56,
+   "programs": 39,
+   "fps": 60,
+   "p95FrameMs": 17.8,
+   "dpr": 1
+  },
+  "errors": []
+ },
+ {
+  "name": "space-tablet-768",
+  "engine": "chromium",
+  "loadMs": 363,
+  "audit": {
+   "overlaps": [],
+   "outside": [],
+   "small": [
+    "Scene 01: Closed Roof Facility 26×32",
+    "Scene 02: Gaganyaan Crew & Service Modules 26×32",
+    "Scene 03: BAS Station Modules 26×32",
+    "Scene 04: Inside the Modules 26×32",
+    "Scene 05: Docking and Robotics 26×32",
+    "Scene 06: Orbital Context 26×32",
+    "Scene 07: Crew Training Systems 26×32",
+    "Scene 08: Neutral Buoyancy and EVA 26×32",
+    "Scene 09: Mission Control Centre 26×32",
+    "Scene 10: One Integrated Facility 26×32"
+   ],
+   "overflowX": 0
+  },
+  "info": {
+   "calls": 1118,
+   "triangles": 414536,
+   "geometries": 473,
+   "textures": 56,
+   "programs": 39,
+   "fps": 43.7,
+   "p95FrameMs": 16.9,
+   "dpr": 1
+  },
+  "errors": []
+ },
+ {
+  "name": "space-tablet-820",
+  "engine": "chromium",
+  "loadMs": 379,
+  "audit": {
+   "overlaps": [],
+   "outside": [],
+   "small": [
+    "Scene 01: Closed Roof Facility 31×32",
+    "Scene 02: Gaganyaan Crew & Service Modules 31×32",
+    "Scene 03: BAS Station Modules 31×32",
+    "Scene 04: Inside the Modules 31×32",
+    "Scene 05: Docking and Robotics 31×32",
+    "Scene 06: Orbital Context 31×32",
+    "Scene 07: Crew Training Systems 31×32",
+    "Scene 08: Neutral Buoyancy and EVA 31×32",
+    "Scene 09: Mission Control Centre 31×32",
+    "Scene 10: One Integrated Facility 31×32"
+   ],
+   "overflowX": 0
+  },
+  "info": {
+   "calls": 1112,
+   "triangles": 412172,
+   "geometries": 473,
+   "textures": 56,
+   "programs": 39,
+   "fps": 56.6,
+   "p95FrameMs": 16.9,
+   "dpr": 1
+  },
+  "errors": []
+ },
+ {
+  "name": "space-tablet-landscape-1024",
+  "engine": "chromium",
+  "loadMs": 338,
+  "audit": {
+   "overlaps": [],
+   "outside": [],
+   "small": [
+    "CRFClosed Roof Facility 64×40",
+    "AIMAnalog Infrastructure 64×40",
+    "SsETSpace Specific Engin 66×40",
+    "SISupporting Infrastruct 64×40",
+    "Scene 01: Closed Roof Facility 42×32",
+    "Scene 02: Gaganyaan Crew & Service Modules 42×32",
+    "Scene 03: BAS Station Modules 42×32",
+    "Scene 04: Inside the Modules 42×32",
+    "Scene 05: Docking and Robotics 42×32",
+    "Scene 06: Orbital Context 42×32",
+    "Scene 07: Crew Training Systems 42×32",
+    "Scene 08: Neutral Buoyancy and EVA 42×32",
+    "Scene 09: Mission Control Centre 42×32",
+    "Scene 10: One Integrated Facility 42×32"
+   ],
+   "overflowX": 0
+  },
+  "info": {
+   "calls": 1118,
+   "triangles": 414536,
+   "geometries": 473,
+   "textures": 56,
+   "programs": 39,
+   "fps": 60,
+   "p95FrameMs": 17.8,
+   "dpr": 1
+  },
+  "errors": []
+ },
+ {
+  "name": "space-laptop-1280",
+  "engine": "chromium",
+  "loadMs": 333,
+  "audit": {
+   "overlaps": [],
+   "outside": [],
+   "small": [],
+   "overflowX": 0
+  },
+  "info": {
+   "calls": 1155,
+   "triangles": 423677,
+   "geometries": 474,
+   "textures": 66,
+   "programs": 46,
+   "fps": 39.9,
+   "p95FrameMs": 20.4,
+   "dpr": 1
+  },
+  "errors": []
+ },
+ {
+  "name": "space-laptop-1440",
+  "engine": "chromium",
+  "loadMs": 338,
+  "audit": {
+   "overlaps": [],
+   "outside": [],
+   "small": [],
+   "overflowX": 0
+  },
+  "info": {
+   "calls": 1155,
+   "triangles": 423677,
+   "geometries": 474,
+   "textures": 66,
+   "programs": 46,
+   "fps": 35.5,
+   "p95FrameMs": 23.1,
+   "dpr": 1
+  },
+  "errors": []
+ },
+ {
+  "name": "space-desktop-1920",
+  "engine": "chromium",
+  "loadMs": 349,
+  "audit": {
+   "overlaps": [],
+   "outside": [],
+   "small": [],
+   "overflowX": 0
+  },
+  "info": {
+   "calls": 1155,
+   "triangles": 423677,
+   "geometries": 474,
+   "textures": 66,
+   "programs": 46,
+   "fps": 25.8,
+   "p95FrameMs": 30.6,
+   "dpr": 1
+  },
+  "errors": []
+ },
+ {
+  "name": "space-desktop-2560",
+  "engine": "chromium",
+  "loadMs": 338,
+  "audit": {
+   "overlaps": [],
+   "outside": [],
+   "small": [],
+   "overflowX": 0
+  },
+  "info": {
+   "calls": 1155,
+   "triangles": 423677,
+   "geometries": 474,
+   "textures": 66,
+   "programs": 46,
+   "fps": 17.6,
+   "p95FrameMs": 47.1,
+   "dpr": 1
+  },
+  "errors": []
+ },
+ {
+  "name": "lab-phone-320",
+  "engine": "chromium",
+  "loadMs": 289,
+  "audit": {
+   "overflowX": 0,
+   "workspace": [
+    320,
+    540
+   ],
+   "toolbar": 238,
+   "rows": 0,
+   "tabs": 2
+  },
+  "info": null,
+  "errors": []
+ },
+ {
+  "name": "lab-phone-375",
+  "engine": "chromium",
+  "loadMs": 300,
+  "audit": {
+   "overflowX": 0,
+   "workspace": [
+    375,
+    595
+   ],
+   "toolbar": 238,
+   "rows": 0,
+   "tabs": 2
+  },
+  "info": null,
+  "errors": []
+ },
+ {
+  "name": "lab-phone-390",
+  "engine": "chromium",
+  "loadMs": 282,
+  "audit": {
+   "overflowX": 0,
+   "workspace": [
+    390,
+    772
+   ],
+   "toolbar": 238,
+   "rows": 0,
+   "tabs": 2
+  },
+  "info": null,
+  "errors": []
+ },
+ {
+  "name": "lab-android-412",
+  "engine": "chromium",
+  "loadMs": 289,
+  "audit": {
+   "overflowX": 0,
+   "workspace": [
+    412,
+    843
+   ],
+   "toolbar": 238,
+   "rows": 0,
+   "tabs": 2
+  },
+  "info": null,
+  "errors": []
+ },
+ {
+  "name": "lab-phone-landscape-844",
+  "engine": "chromium",
+  "loadMs": 283,
+  "audit": {
+   "overflowX": 0,
+   "workspace": [
+    844,
+    600
+   ],
+   "toolbar": 238,
+   "rows": 0,
+   "tabs": 2
+  },
+  "info": null,
+  "errors": []
+ },
+ {
+  "name": "lab-tablet-768",
+  "engine": "chromium",
+  "loadMs": 289,
+  "audit": {
+   "overflowX": 0,
+   "workspace": [
+    768,
+    856
+   ],
+   "toolbar": 238,
+   "rows": 0,
+   "tabs": 2
+  },
+  "info": null,
+  "errors": []
+ },
+ {
+  "name": "lab-tablet-820",
+  "engine": "chromium",
+  "loadMs": 358,
+  "audit": {
+   "overflowX": 0,
+   "workspace": [
+    820,
+    1012
+   ],
+   "toolbar": 238,
+   "rows": 0,
+   "tabs": 2
+  },
+  "info": null,
+  "errors": []
+ },
+ {
+  "name": "lab-tablet-landscape-1024",
+  "engine": "chromium",
+  "loadMs": 302,
+  "audit": {
+   "overflowX": 0,
+   "workspace": [
+    1024,
+    600
+   ],
+   "toolbar": 238,
+   "rows": 0,
+   "tabs": 2
+  },
+  "info": null,
+  "errors": []
+ },
+ {
+  "name": "lab-laptop-1280",
+  "engine": "chromium",
+  "loadMs": 279,
+  "audit": {
+   "overflowX": 0,
+   "workspace": [
+    1280,
+    632
+   ],
+   "toolbar": 248,
+   "rows": 77,
+   "tabs": 0
+  },
+  "info": null,
+  "errors": []
+ },
+ {
+  "name": "lab-laptop-1440",
+  "engine": "chromium",
+  "loadMs": 284,
+  "audit": {
+   "overflowX": 0,
+   "workspace": [
+    1440,
+    732
+   ],
+   "toolbar": 248,
+   "rows": 77,
+   "tabs": 0
+  },
+  "info": null,
+  "errors": []
+ },
+ {
+  "name": "lab-desktop-1920",
+  "engine": "chromium",
+  "loadMs": 287,
+  "audit": {
+   "overflowX": 0,
+   "workspace": [
+    1920,
+    912
+   ],
+   "toolbar": 248,
+   "rows": 77,
+   "tabs": 0
+  },
+  "info": null,
+  "errors": []
+ },
+ {
+  "name": "lab-desktop-2560",
+  "engine": "chromium",
+  "loadMs": 284,
+  "audit": {
+   "overflowX": 0,
+   "workspace": [
+    2560,
+    1180
+   ],
+   "toolbar": 248,
+   "rows": 77,
+   "tabs": 0
+  },
+  "info": null,
+  "errors": []
+ },
+ {
+  "name": "scene-01-1440",
+  "engine": "chromium",
+  "loadMs": 346,
+  "audit": {
+   "overlaps": [],
+   "outside": [],
+   "small": [],
+   "overflowX": 0
+  },
+  "info": {
+   "calls": 1153,
+   "triangles": 423317,
+   "geometries": 474,
+   "textures": 66,
+   "programs": 46,
+   "fps": 46.9,
+   "p95FrameMs": 22.8,
+   "dpr": 1
+  },
+  "errors": []
+ },
+ {
+  "name": "scene-02-1440",
+  "engine": "chromium",
+  "loadMs": 338,
+  "audit": {
+   "overlaps": [],
+   "outside": [],
+   "small": [],
+   "overflowX": 0
+  },
+  "info": {
+   "calls": 813,
+   "triangles": 316677,
+   "geometries": 485,
+   "textures": 66,
+   "programs": 46,
+   "fps": 47,
+   "p95FrameMs": 22.7,
+   "dpr": 1
+  },
+  "errors": []
+ },
+ {
+  "name": "scene-03-1440",
+  "engine": "chromium",
+  "loadMs": 334,
+  "audit": {
+   "overlaps": [],
+   "outside": [],
+   "small": [],
+   "overflowX": 0
+  },
+  "info": {
+   "calls": 821,
+   "triangles": 301649,
+   "geometries": 485,
+   "textures": 66,
+   "programs": 46,
+   "fps": 47.3,
+   "p95FrameMs": 22.9,
+   "dpr": 1
+  },
+  "errors": []
+ },
+ {
+  "name": "scene-04-1440",
+  "engine": "chromium",
+  "loadMs": 341,
+  "audit": {
+   "overlaps": [],
+   "outside": [],
+   "small": [],
+   "overflowX": 0
+  },
+  "info": {
+   "calls": 847,
+   "triangles": 343289,
+   "geometries": 557,
+   "textures": 66,
+   "programs": 74,
+   "fps": 43.4,
+   "p95FrameMs": 23.8,
+   "dpr": 1
+  },
+  "errors": []
+ },
+ {
+  "name": "scene-05-1440",
+  "engine": "chromium",
+  "loadMs": 344,
+  "audit": {
+   "overlaps": [],
+   "outside": [],
+   "small": [],
+   "overflowX": 0
+  },
+  "info": {
+   "calls": 787,
+   "triangles": 311565,
+   "geometries": 485,
+   "textures": 66,
+   "programs": 46,
+   "fps": 47.9,
+   "p95FrameMs": 23.3,
+   "dpr": 1
+  },
+  "errors": []
+ },
+ {
+  "name": "scene-06-1440",
+  "engine": "chromium",
+  "loadMs": 348,
+  "audit": {
+   "overlaps": [],
+   "outside": [],
+   "small": [],
+   "overflowX": 0
+  },
+  "info": {
+   "calls": 228,
+   "triangles": 125891,
+   "geometries": 579,
+   "textures": 70,
+   "programs": 65,
+   "fps": 60,
+   "p95FrameMs": 17.7,
+   "dpr": 1
+  },
+  "errors": []
+ },
+ {
+  "name": "scene-07-1440",
+  "engine": "chromium",
+  "loadMs": 349,
+  "audit": {
+   "overlaps": [],
+   "outside": [],
+   "small": [],
+   "overflowX": 0
+  },
+  "info": {
+   "calls": 834,
+   "triangles": 328457,
+   "geometries": 485,
+   "textures": 66,
+   "programs": 46,
+   "fps": 47,
+   "p95FrameMs": 24.7,
+   "dpr": 1
+  },
+  "errors": []
+ },
+ {
+  "name": "scene-08-1440",
+  "engine": "chromium",
+  "loadMs": 405,
+  "audit": {
+   "overlaps": [],
+   "outside": [],
+   "small": [],
+   "overflowX": 0
+  },
+  "info": {
+   "calls": 741,
+   "triangles": 308509,
+   "geometries": 485,
+   "textures": 66,
+   "programs": 46,
+   "fps": 45.3,
+   "p95FrameMs": 24.6,
+   "dpr": 1
+  },
+  "errors": []
+ },
+ {
+  "name": "scene-09-1440",
+  "engine": "chromium",
+  "loadMs": 383,
+  "audit": {
+   "overlaps": [],
+   "outside": [],
+   "small": [],
+   "overflowX": 0
+  },
+  "info": {
+   "calls": 634,
+   "triangles": 242365,
+   "geometries": 485,
+   "textures": 66,
+   "programs": 46,
+   "fps": 49.9,
+   "p95FrameMs": 22.4,
+   "dpr": 1
+  },
+  "errors": []
+ },
+ {
+  "name": "scene-10-1440",
+  "engine": "chromium",
+  "loadMs": 346,
+  "audit": {
+   "overlaps": [],
+   "outside": [],
+   "small": [],
+   "overflowX": 0
+  },
+  "info": {
+   "calls": 1153,
+   "triangles": 423317,
+   "geometries": 474,
+   "textures": 66,
+   "programs": 46,
+   "fps": 46.9,
+   "p95FrameMs": 22.8,
+   "dpr": 1
+  },
+  "errors": []
+ }
+]

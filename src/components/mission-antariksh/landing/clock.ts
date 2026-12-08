@@ -1,6 +1,10 @@
 // The cinematic's clock, shared by the WebGL director (which advances it every frame) and the
-// DOM controls (play, pause, restart, scene selection). Methods only, so React state is touched
-// only when a scene changes.
+// DOM controls (play, pause, previous, next, scene selection). Methods only, so React state is
+// touched only when a scene, the play state or the transition changes.
+//
+// Transitions: within the facility the camera flies from the last shot into the next one (no
+// fade, no blank frame). Only a change of world (facility ↔ orbital context) dims the stage for
+// 0.4 s, long enough to hide the swap of lighting and environment, never a black flash.
 import { SCENES } from "./cinematic";
 
 type Listener = (scene: number) => void;
@@ -13,6 +17,7 @@ export class CinematicClock {
   autoAdvance = true;
   private listeners = new Set<Listener>();
   private fadeListeners = new Set<(fading: boolean) => void>();
+  private playListeners = new Set<(playing: boolean) => void>();
   private fading = false;
 
   onScene(l: Listener) {
@@ -25,15 +30,25 @@ export class CinematicClock {
     return () => void this.fadeListeners.delete(l);
   }
 
+  onPlaying(l: (playing: boolean) => void) {
+    this.playListeners.add(l);
+    return () => void this.playListeners.delete(l);
+  }
+
   get def() {
     return SCENES[this.scene];
+  }
+
+  /** True when the next scene is in the other world (facility ↔ orbit). */
+  private worldChangeNext() {
+    return SCENES[(this.scene + 1) % SCENES.length].env !== this.def.env;
   }
 
   advance(dt: number) {
     if (!this.playing) return;
     this.t += Math.min(dt, 0.1);
     const d = this.def.duration;
-    if (this.autoAdvance && !this.fading && this.t > d - 0.55) this.setFade(true);
+    if (this.autoAdvance && !this.fading && this.t > d - 0.4 && this.worldChangeNext()) this.setFade(true);
     if (this.t >= d) {
       if (this.autoAdvance) this.goto((this.scene + 1) % SCENES.length);
       else this.t = d;
@@ -47,13 +62,23 @@ export class CinematicClock {
     for (const l of this.listeners) l(this.scene);
   }
 
+  next() {
+    this.goto(this.scene + 1);
+  }
+
+  previous() {
+    this.goto(this.scene - 1);
+  }
+
   restart() {
-    this.playing = true;
+    this.setPlaying(true);
     this.goto(0);
   }
 
   setPlaying(p: boolean) {
+    if (this.playing === p) return;
     this.playing = p;
+    for (const l of this.playListeners) l(p);
   }
 
   private setFade(f: boolean) {

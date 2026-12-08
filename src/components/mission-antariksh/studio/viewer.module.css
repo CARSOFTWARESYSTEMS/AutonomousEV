@@ -1,15 +1,15 @@
 /* Engineering Studio and 3D viewer styles. */
 .embedded,
 .full {
-  --ink: #f8fafc;
-  --ink-2: #c3cddb;
-  --ink-3: #93a1b5;
-  --accent: #22d3ee;
-  --amber: #fcd34d;
-  --ok: #34d399;
-  --bad: #f87171;
-  --line: rgba(148, 163, 184, 0.16);
-  --surface: #0a1320;
+  --ink: #f5f5f5;
+  --ink-2: #c9c9c9;
+  --ink-3: #a3a3a3;
+  --accent: #ffa071;
+  --amber: #ffb454;
+  --ok: #a5e86d;
+  --bad: #ff5252;
+  --line: rgba(255, 255, 255, 0.1);
+  --surface: #121212;
   --mono: ui-monospace, "SFMono-Regular", "JetBrains Mono", Menlo, Consolas, monospace;
   color: var(--ink);
 }
@@ -19,7 +19,7 @@
   grid-template-rows: auto auto minmax(0, 1fr);
   height: calc(100svh - 60px);
   margin-top: 60px;
-  background: #04080e;
+  background: #080808;
 }
 
 .full:fullscreen {
@@ -38,7 +38,7 @@
 }
 
 .fullGrid > * {
-  background: #050a11;
+  background: #0b0b0b;
   min-height: 0;
   overflow: auto;
 }
@@ -68,7 +68,7 @@
   border: 1px solid var(--line);
   border-radius: 16px;
   overflow: hidden;
-  background: #050a11;
+  background: #0b0b0b;
 }
 
 .embeddedGrid {
@@ -87,7 +87,7 @@
 
 .embeddedGrid > .slotTree,
 .embeddedGrid > .slotSide {
-  background: #060c14;
+  background: #0d0d0d;
 }
 
 .embeddedGrid > .slotTree {
@@ -109,7 +109,7 @@
   align-items: center;
   gap: 10px 16px;
   padding: 10px 14px;
-  background: #07101a;
+  background: #101010;
   border-bottom: 1px solid var(--line);
 }
 
@@ -150,7 +150,7 @@
   padding: 0 10px;
   border: 1px solid var(--line);
   border-radius: 8px;
-  background: rgba(10, 19, 32, 0.8);
+  background: rgba(18, 18, 18, 0.8);
   color: var(--ink-2);
   font-size: 12.5px;
   cursor: pointer;
@@ -158,11 +158,11 @@
 
 .tool:hover:not(:disabled) {
   color: var(--ink);
-  border-color: rgba(248, 250, 252, 0.35);
+  border-color: rgba(245, 245, 245, 0.35);
 }
 
 .tool[aria-pressed="true"] {
-  color: #021018;
+  color: #0a0a0a;
   background: var(--accent);
   border-color: var(--accent);
 }
@@ -200,7 +200,7 @@
   padding: 0 8px;
   border: 1px solid var(--line);
   border-radius: 8px;
-  background: #0a1320;
+  background: #121212;
   color: var(--ink);
   font-size: 12.5px;
 }
@@ -214,7 +214,7 @@
 /* Panels */
 .panel {
   padding: 12px 14px 14px;
-  background: #060c14;
+  background: #0d0d0d;
 }
 
 .panelHead {
@@ -240,10 +240,10 @@
 
 .badge {
   padding: 2px 7px;
-  border: 1px solid rgba(103, 232, 249, 0.45);
+  border: 1px solid rgba(255, 160, 113, 0.45);
   border-radius: 999px;
   font: 600 10px/1.3 var(--mono);
-  color: #67e8f9;
+  color: #ffa071;
 }
 
 .note {
@@ -305,11 +305,11 @@
 }
 
 .treeRow:hover {
-  background: rgba(148, 163, 184, 0.08);
+  background: rgba(255, 255, 255, 0.08);
 }
 
 .treeRow[data-selected] {
-  background: rgba(34, 211, 238, 0.14);
+  background: rgba(255, 255, 255, 0.14);
 }
 
 .treeBtn {
@@ -391,7 +391,7 @@
   padding: 0;
   border: 0;
   background: none;
-  color: #67e8f9;
+  color: #ffa071;
   font: inherit;
   cursor: pointer;
   text-decoration: underline;
@@ -439,7 +439,7 @@
   padding: 0 6px;
   border: 1px solid var(--line);
   border-radius: 6px;
-  background: #0a1320;
+  background: #121212;
   color: var(--ink);
   font: 500 12px/1 var(--mono);
 }
@@ -480,7 +480,7 @@
 .readouts dd small {
   font: 500 9.5px/1.3 var(--mono);
   letter-spacing: 0.05em;
-  color: #67e8f9;
+  color: #ffa071;
 }
 
 .readouts > div[data-tone="ok"] dd span {
@@ -505,7 +505,7 @@
 }
 
 .dataPanel > * {
-  background: #050a11;
+  background: #0b0b0b;
   padding: 12px 14px;
   min-width: 0;
 }
@@ -604,7 +604,7 @@
   position: relative;
   height: 100%;
   min-height: 320px;
-  background: #0a0f16;
+  background: #0e0e0e;
 }
 
 .canvas > div:first-child {
@@ -630,7 +630,7 @@
   padding: 5px 9px;
   border: 1px solid var(--line);
   border-radius: 8px;
-  background: rgba(5, 10, 17, 0.85);
+  background: rgba(10, 10, 10, 0.85);
   font-size: 12px;
   color: var(--ink);
   pointer-events: none;
@@ -642,7 +642,7 @@
   bottom: 8px;
   margin: 0;
   font-size: 11px;
-  color: rgba(195, 205, 219, 0.75);
+  color: rgba(201, 201, 201, 0.75);
   pointer-events: none;
 }
 
@@ -665,27 +665,27 @@
 
 .tag {
   padding: 6px 10px;
-  border: 1px solid rgba(252, 211, 77, 0.35);
+  border: 1px solid rgba(255, 180, 84, 0.35);
   border-radius: 999px;
-  background: rgba(5, 10, 17, 0.8);
+  background: rgba(10, 10, 10, 0.8);
   font: 500 11.5px/1.3 ui-monospace, Menlo, monospace;
-  color: #fde68a;
+  color: #ffd29a;
 }
 
 .toggle {
   min-height: 34px;
   padding: 0 12px;
-  border: 1px solid rgba(148, 163, 184, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.3);
   border-radius: 999px;
-  background: rgba(5, 10, 17, 0.85);
-  color: #f8fafc;
+  background: rgba(10, 10, 10, 0.85);
+  color: #f5f5f5;
   font-size: 12.5px;
   cursor: pointer;
 }
 
 .toggle[aria-pressed="true"] {
-  border-color: #22d3ee;
-  color: #22d3ee;
+  border-color: #ffa071;
+  color: #ffa071;
 }
 
 .tooltip {
@@ -693,16 +693,16 @@
   z-index: 2;
   max-width: 280px;
   padding: 8px 10px;
-  border: 1px solid rgba(34, 211, 238, 0.4);
+  border: 1px solid rgba(255, 255, 255, 0.4);
   border-radius: 10px;
-  background: rgba(5, 10, 17, 0.92);
+  background: rgba(10, 10, 10, 0.92);
   font-size: 13px;
-  color: #f8fafc;
+  color: #f5f5f5;
   pointer-events: none;
 }
 
 .tooltip b {
-  color: #22d3ee;
+  color: #ffa071;
   font-family: ui-monospace, Menlo, monospace;
   font-size: 12px;
 }
@@ -711,7 +711,7 @@
   display: block;
   margin-top: 2px;
   font-size: 11px;
-  color: #93a1b5;
+  color: #a3a3a3;
 }
 
 .srOnly {
@@ -739,7 +739,7 @@
     display: flex;
     gap: 2px;
     padding: 6px;
-    background: #07101a;
+    background: #101010;
     border-bottom: 1px solid var(--line);
     overflow-x: auto;
   }
@@ -755,7 +755,7 @@
     font-weight: 600;
   }
   .tab[aria-selected="true"] {
-    background: rgba(34, 211, 238, 0.14);
+    background: rgba(255, 255, 255, 0.14);
     color: var(--ink);
   }
   .embeddedGrid,

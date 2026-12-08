@@ -4,7 +4,7 @@ import LabShell, { Badge } from "@/components/mission-antariksh/lab/LabShell";
 import Catalogue, { type CatalogueItem } from "@/components/mission-antariksh/lab/Catalogue";
 import RequirementsExplorer from "@/components/mission-antariksh/lab/RequirementsExplorer";
 import ComplianceExplorer from "@/components/mission-antariksh/lab/ComplianceExplorer";
-import FacilityExplorer from "@/components/mission-antariksh/lab/FacilityExplorer";
+import Workspace from "@/components/mission-antariksh/lab/Workspace";
 import styles from "@/components/mission-antariksh/lab/lab.module.css";
 import { JsonLd } from "@/lib/structured-data/JsonLd";
 import { SYSTEMS } from "@/data/mission-antariksh/systems";
@@ -44,7 +44,7 @@ const graph = {
       datePublished: PUBLISHED,
       dateModified: PUBLISHED,
       inLanguage: "en-IN",
-      about: { "@type": "Thing", name: "Mission ANTARIKSH (HSFC/EoI/02/2026-27)" },
+      about: { "@type": "Thing", name: `Mission ANTARIKSH (${EOI.reference})` },
       author: { "@id": "https://autonomous.ev.engineer/about/sudarshana-karkala#person" },
     },
   ],
@@ -54,27 +54,54 @@ export default function HumanSpaceflightLab() {
   const statusCounts = (Object.keys(STATUS_LABEL) as ImplStatus[]).map((s) => ({ s, n: REQUIREMENTS.filter((r) => r.status === s).length }));
   const eng = REQUIREMENTS.filter(isEngineering);
   const engCounts = (Object.keys(STATUS_LABEL) as ImplStatus[]).map((s) => ({ s, n: eng.filter((r) => r.status === s).length }));
-  const tone: Record<ImplStatus, string> = { tested: "#34d399", visualised: "#22d3ee", documented: "#c4b5fd", planned: "#fcd34d", "not-applicable": "#475569", private: "#64748b" };
+  const tone: Record<ImplStatus, string> = { tested: "#a5e86d", visualised: "#9cc7ff", documented: "#c4b5fd", planned: "#ffb454", "not-applicable": "#525252", private: "#6b6b6b" };
   const systemNames = Object.fromEntries(SYSTEMS.map((s) => [s.slug, s.eoiId ? `${s.eoiId} ${s.name}` : s.name]));
   const maturity = ["Simulation (tested)", "Visualisation", "Specification", "Planned"].map((m) => ({ m, n: SYSTEMS.filter((s) => s.maturity === m).length }));
   return (
     <LabShell researcherIndex="09">
       <JsonLd data={graph} />
-      <header className={styles.hero}>
+      <header className={styles.labBar}>
+        <div className={styles.labBarInner}>
+          <div>
+            <ol className={styles.crumbs} aria-label="Breadcrumb">
+              <li>
+                <Link href="/space">Space</Link>
+              </li>
+              <li aria-current="page">Human Spaceflight Lab</li>
+            </ol>
+            <p className={styles.eyebrow}>{EOI.mission} · {EOI.reference}</p>
+            <h1 className={styles.labTitle}>{LAB_TITLE}</h1>
+          </div>
+          <div className={styles.labActions}>
+            <Link href={`${LAB_PATH}/mission-simulator`} className={styles.btn}>
+              <PlayCircle size={18} aria-hidden /> Integrated Mission Simulator
+            </Link>
+            <a href="#catalogue" className={styles.btnGhost}>
+              <FlaskConical size={18} aria-hidden /> Project catalogue
+            </a>
+            <a href="#requirements" className={styles.btnGhost}>
+              <Gauge size={18} aria-hidden /> Requirements explorer
+            </a>
+          </div>
+        </div>
+      </header>
+
+      <Workspace />
+      <span id="overview" aria-hidden="true" />
+
+      <section className={styles.section} aria-labelledby="about-title" id="about">
         <div className={styles.wrap}>
-          <ol className={styles.crumbs} aria-label="Breadcrumb">
-            <li>
-              <Link href="/space">Space</Link>
-            </li>
-            <li aria-current="page">Human Spaceflight Lab</li>
-          </ol>
-          <p className={styles.eyebrow}>{EOI.mission} · {EOI.reference}</p>
-          <h1 className={styles.h1}>{LAB_TITLE}</h1>
+          <div className={styles.sectionHead}>
+            <span className={styles.index}>01 · About this lab</span>
+            <h2 id="about-title" className={styles.h2}>
+              One integrated facility, every system in place
+            </h2>
+          </div>
           <p className={styles.lede}>
-            A digital representation of the Earth-based human spaceflight engineering simulation facility HSFC describes in its Expression of Interest of {EOI.date}: the Closed Roof Facility, ten analog infrastructure modules, seven support facilities, the space specific engineering systems and the in-house subsystems that tie them together — each with its EoI requirement, a representative engineering assembly and, where the physics allows, a tested model you can run.
+            A digital representation of the Earth-based human spaceflight engineering simulation facility described in the public Expression of Interest of {EOI.date}: the Closed Roof Facility, ten analog infrastructure modules, seven support facilities, the space specific engineering systems and the in-house subsystems that tie them together — each with its EoI requirement, a representative engineering assembly and, where the physics allows, a tested model you can run.
           </p>
           <p className={styles.notice}>
-            <strong>Independent demonstrator.</strong> Prepared by the EV.ENGINEER™ engineering team from the public EoI ({EOI.acronym}). Not affiliated with, endorsed by, or selected by ISRO or HSFC. Gaganyaan and BAS configurations here are representative, not official geometry. Nothing is physically validated; no hardware is connected; every value shown is simulated and labelled.
+            <strong>Independent demonstrator.</strong> Prepared by the EV.ENGINEER™ engineering team from the public EoI ({EOI.acronym}). Not affiliated with, endorsed by, or selected by any government agency. Gaganyaan and BAS configurations here are representative, not official geometry. Nothing is physically validated; no hardware is connected; every value shown is simulated and labelled.
           </p>
           <ul className={styles.stats} aria-label="At a glance">
             <li>
@@ -98,32 +125,9 @@ export default function HumanSpaceflightLab() {
               <span>systems physically validated</span>
             </li>
           </ul>
-          <div className={styles.actions}>
-            <Link href={`${LAB_PATH}/mission-simulator`} className={styles.btn}>
-              <PlayCircle size={18} aria-hidden /> Integrated Mission Simulator
-            </Link>
-            <a href="#catalogue" className={styles.btnGhost}>
-              <FlaskConical size={18} aria-hidden /> Project catalogue
-            </a>
-            <a href="#requirements" className={styles.btnGhost}>
-              <Gauge size={18} aria-hidden /> Requirements explorer
-            </a>
-          </div>
-        </div>
-      </header>
-
-      <section className={styles.section} aria-labelledby="overview-title" id="overview">
-        <div className={styles.wrap}>
-          <div className={styles.sectionHead}>
-            <span className={styles.index}>01 · Facility overview</span>
-            <h2 id="overview-title" className={styles.h2}>
-              One integrated facility, every system in place
-            </h2>
-            <p className={styles.p}>
-              The 72 × 50 m hangar meets CRF-02, 03, 04 and 07 together; the layout model checks it. Hover a system to name it, click to open its project page. The near walls and roof are cut away.
-            </p>
-          </div>
-          <FacilityExplorer />
+          <p className={styles.p} style={{ marginTop: 18 }}>
+            The 72 × 50 m hangar meets CRF-02, 03, 04 and 07 together; the layout model checks it. Select any system or part in the workspace above to see its engineering record; the project pages and engineering studios hold the full detail. The near walls and roof are cut away.
+          </p>
         </div>
       </section>
 
@@ -191,7 +195,7 @@ export default function HumanSpaceflightLab() {
                 ))}
               </ul>
               <p className={styles.small} style={{ marginTop: 8 }}>
-                No mission dates, crews or approved scenarios are invented; HSFC defines them (8b(d)).
+                No mission dates, crews or approved scenarios are invented; the issuing agency defines them (8b(d)).
               </p>
             </div>
           </div>
@@ -256,7 +260,7 @@ export default function HumanSpaceflightLab() {
                   <div key={m} className={styles.barRow}>
                     <span>{m}</span>
                     <span className={styles.barTrack}>
-                      <span style={{ width: `${(100 * n) / SYSTEMS.length}%`, background: m === "Simulation (tested)" ? "#34d399" : m === "Visualisation" ? "#22d3ee" : m === "Specification" ? "#c4b5fd" : "#fcd34d" }} />
+                      <span style={{ width: `${(100 * n) / SYSTEMS.length}%`, background: m === "Simulation (tested)" ? "#a5e86d" : m === "Visualisation" ? "#9cc7ff" : m === "Specification" ? "#c4b5fd" : "#ffb454" }} />
                     </span>
                     <span className={styles.mono}>{n}</span>
                   </div>

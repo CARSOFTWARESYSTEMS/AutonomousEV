@@ -3,6 +3,7 @@
 // Bidder-eligibility and administrative items are kept apart from physical engineering items
 // (`kind`), and none of them is ever shown as satisfied by this demonstrator.
 import type { ImplStatus, Requirement, RequirementKind, Verification } from "./types";
+import { neutralise } from "./naming";
 
 type Opts = Partial<Pick<Requirement, "eoiId" | "interpretation" | "evidence" | "clarifications" | "mandatory">> & { systems?: string[]; verification?: Verification; status?: ImplStatus };
 
@@ -266,3 +267,5 @@ export const requirementsFor = (slug: string) => REQUIREMENTS.filter((r) => r.sy
 
 /** Engineering (physical) requirements, kept apart from bid-process and bidder items. */
 export const isEngineering = (r: Requirement) => !["administrative", "date", "process", "form", "evaluation", "eligibility"].includes(r.kind);
+
+neutralise(REQUIREMENTS);

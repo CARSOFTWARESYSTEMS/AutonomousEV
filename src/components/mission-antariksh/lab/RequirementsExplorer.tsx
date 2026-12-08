@@ -96,7 +96,7 @@ export default function RequirementsExplorer({ requirements, systemNames }: { re
                   {r.eoiId && (
                     <>
                       <br />
-                      <span style={{ color: "#22d3ee" }}>{r.eoiId}</span>
+                      <span style={{ color: "#ffa071" }}>{r.eoiId}</span>
                     </>
                   )}
                 </td>
@@ -105,7 +105,7 @@ export default function RequirementsExplorer({ requirements, systemNames }: { re
                 </td>
                 <td style={{ minWidth: 320 }}>
                   {r.text}
-                  {r.mandatory && <strong style={{ color: "#fcd34d" }}> Mandatory.</strong>}
+                  {r.mandatory && <strong style={{ color: "#ffb454" }}> Mandatory.</strong>}
                   {r.interpretation && <div className={styles.small}>Reading: {r.interpretation}</div>}
                   {r.clarifications && r.clarifications.length > 0 && <div className={styles.small}>Clarification: {r.clarifications.join(", ")}</div>}
                 </td>

@@ -1,6 +1,6 @@
 # Project registry — Mission ANTARIKSH
 
-Generated 2026-12-05 from `src/data/mission-antariksh/systems/` by `scripts/mission-antariksh-docs.mts`. Source: Invitation for Expression of Interest [EoI] for End-to-End Realization of Mission ANTARIKSH, Ref. HSFC/EoI/02/2026-27, 26 November 2026 (35 pages).
+Generated 2026-12-05 from `src/data/mission-antariksh/systems/` by `scripts/mission-antariksh-docs.mts`. Source: Invitation for Expression of Interest [EoI] for End-to-End Realization of Mission ANTARIKSH, Ref. EoI No. 02/2026-27, 26 November 2026 (35 pages).
 
 41 systems: categories A–D carry the EoI's own IDs; E and F are organisational groupings with no EoI IDs.
 
@@ -52,7 +52,7 @@ Generated 2026-12-05 from `src/data/mission-antariksh/systems/` by `scripts/miss
 
 **EoI text (p31, 32):** The Closed Roof Facility shall accommodate all analog infrastructure modules, supporting infrastructure and associated engineering systems within a common integrated facility. CRF-01 Facility Type · CRF-02 Built-Up Area · CRF-03 Clear Height · CRF-04 Analog Infrastructure clearance area · CRF-05 Doors Entry/Exit · CRF-06 Windows · CRF-07 Internal Logistics · CRF-08 Parking · CRF-09 Material Handling · CRF-10 Reconfiguration.
 
-One integrated hangar that houses every analog module, the neutral buoyancy simulator, the SsET systems and all seven support facilities. The demonstrator's layout is a conceptual engineering arrangement that meets every CRF minimum and is checked by a tested layout model; it waits for HSFC's reference drawing.
+One integrated hangar that houses every analog module, the neutral buoyancy simulator, the SsET systems and all seven support facilities. The demonstrator's layout is a conceptual engineering arrangement that meets every CRF minimum and is checked by a tested layout model; it waits for the agency's reference drawing.
 
 | Specification | Value | Classification |
 |---|---|---|
@@ -80,11 +80,11 @@ One integrated hangar that houses every analog module, the neutral buoyancy simu
 
 **Telemetry:** Lighting state (normal/blackout); Door states; Corridor obstruction flags (planned)
 
-**Hardware development:** Site survey of the HSFC-approved building; Structural assessment of the existing hangar; Blackout covers for glazing; Modular partition system for SI rooms
+**Hardware development:** Site survey of the agency-approved building; Structural assessment of the existing hangar; Blackout covers for glazing; Modular partition system for SI rooms
 
 **Software development:** Layout model (crfLayout.ts) with requirement checks; BIM import pipeline (planned)
 
-**Testing:** crfLayout.test.ts: area, height, zone, corridor, door, parking checks; Site Acceptance Test on the real building (future, HSFC-approved procedure)
+**Testing:** crfLayout.test.ts: area, height, zone, corridor, door, parking checks; Site Acceptance Test on the real building (future, agency-approved procedure)
 
 **Safety:** Fire safety per Indian norms (8a(c)); Emergency egress from every room and module (8a(m)); Forklift/pedestrian segregation in the corridor
 
@@ -98,7 +98,7 @@ One integrated hangar that houses every analog module, the neutral buoyancy simu
 
 **Clarifications:** RFP-CRF-01; RFP-CRF-02; RFP-CRF-03; RFP-CRF-04; RFP-CON-01; RFP-ADM-05
 
-**Cautions:** The layout is conceptual; HSFC's reference drawing governs.; No structural certification of any building is implied.
+**Cautions:** The layout is conceptual; the agency's reference drawing governs.; No structural certification of any building is implied.
 
 **AI:** No AI capability is implemented for this system.
 
@@ -132,7 +132,7 @@ A full-scale ground replica of the crew module, used for ingress/egress, seat in
 
 **Software development:** Panel I/O driver on the IoT gateway; Scenario-synchronised cue controller
 
-**Testing:** Ingress/egress trial (HSFC procedure); Panel I/O loop-back test; Cue timing test against the scenario clock
+**Testing:** Ingress/egress trial (agency procedure); Panel I/O loop-back test; Cue timing test against the scenario clock
 
 **Safety:** Emergency egress from the hatch and the ladder platform; Edge guarding on the hatch frame; Seat restraint inspection before each run
 
@@ -357,7 +357,7 @@ The crew-support volume for four astronauts: sleeping, storage, hygiene and work
 
 **Software development:** Environmental monitoring dashboards
 
-**Testing:** Occupancy trial (HSFC procedure)
+**Testing:** Occupancy trial (agency procedure)
 
 **Safety:** Two egress routes; Smoke detection
 
@@ -528,7 +528,7 @@ The mild-steel frame that carries the BAS modules at working height. The demonst
 
 **Software development:** Beam model (trussBeam.ts)
 
-**Testing:** trussBeam.test.ts; Load test on site (future, HSFC procedure)
+**Testing:** trussBeam.test.ts; Load test on site (future, agency procedure)
 
 **Safety:** Guardrails on access platforms; Anchor inspection
 
@@ -1310,14 +1310,14 @@ Displays in the module windows that show Earth from orbit. The model computes pe
 
 ## SsET 14 · Health and Fitness System
 
-**EoI text (p35):** Provide the agreed exercise, physiological countermeasure and crew-monitoring hardware for analog human-performance studies. The final equipment selection, monitoring scope and operating protocols shall be confirmed by HSFC in the RFP.
+**EoI text (p35):** Provide the agreed exercise, physiological countermeasure and crew-monitoring hardware for analog human-performance studies. The final equipment selection, monitoring scope and operating protocols shall be confirmed by the agency in the RFP.
 
-A representative exercise and monitoring corner. The final equipment and protocols are HSFC's to confirm, so the demonstrator shows only a representative environment and makes no health claim.
+A representative exercise and monitoring corner. The final equipment and protocols are the agency's to confirm, so the demonstrator shows only a representative environment and makes no health claim.
 
 | Specification | Value | Classification |
 |---|---|---|
 | Scope | Exercise, physiological countermeasure and crew-monitoring hardware | EoI-specified |
-| Equipment, monitoring scope, protocols | Confirmed by HSFC in the RFP (RFP-SSET-07) | RFP clarification |
+| Equipment, monitoring scope, protocols | Confirmed by the agency in the RFP (RFP-SSET-07) | RFP clarification |
 
 **Objectives:** Equipment readiness; Monitoring data acquisition (synthetic only)
 
@@ -1335,14 +1335,14 @@ A representative exercise and monitoring corner. The final equipment and protoco
 
 ## SsET 15 · Virtual Reality Systems
 
-**EoI text (p35):** Provide virtual-reality equipment and associated simulation interfaces for the mission training scenarios specified by HSFC. The final scenarios, hardware configuration and integration scope shall be confirmed by HSFC in the RFP.
+**EoI text (p35):** Provide virtual-reality equipment and associated simulation interfaces for the mission training scenarios specified by the agency. The final scenarios, hardware configuration and integration scope shall be confirmed by the agency in the RFP.
 
-VR headsets and trackers for HSFC-specified scenarios. The demonstrator's 3D facility and assemblies are the content a VR client would load; WebXR support is planned.
+VR headsets and trackers for the agency-specified scenarios. The demonstrator's 3D facility and assemblies are the content a VR client would load; WebXR support is planned.
 
 | Specification | Value | Classification |
 |---|---|---|
 | Scope | VR equipment and simulation interfaces | EoI-specified |
-| Scenarios, hardware, integration | Confirmed by HSFC in the RFP (RFP-SSET-07) | RFP clarification |
+| Scenarios, hardware, integration | Confirmed by the agency in the RFP (RFP-SSET-07) | RFP clarification |
 
 **Objectives:** Virtual exploration of AIM and SsET systems; Component selection and task rehearsal
 
@@ -1352,7 +1352,7 @@ VR headsets and trackers for HSFC-specified scenarios. The demonstrator's 3D fac
 
 **Clarifications:** RFP-SSET-07
 
-**Cautions:** Proposed scenarios are not HSFC procedures.
+**Cautions:** Proposed scenarios are not agency procedures.
 
 **AI:** No AI capability is implemented for this system.
 
@@ -1468,7 +1468,7 @@ The software the MCC runs: mission planning, scenario selection, timeline and cl
 
 **Skill sets:** Mission operations; Software architecture; HMI; Real-time systems; Cybersecurity
 
-**Cautions:** No proprietary ownership or prior mission deployment is claimed here; Form D evidence is the bidder's and stays private.; Scenarios are representative; official procedures come from HSFC.
+**Cautions:** No proprietary ownership or prior mission deployment is claimed here; Form D evidence is the bidder's and stays private.; Scenarios are representative; official procedures come from the agency.
 
 **AI:** No AI capability is implemented for this system.
 
@@ -1486,7 +1486,7 @@ The operational programme: dry rehearsal, six campaigns, inter-mission maintenan
 | Campaigns | Six (06) in two (02) phases, three (03) per phase | EoI-specified |
 | Dry rehearsal | Preparatory, before the campaigns | EoI-specified |
 | Contract | 3 years: 1 realisation + 2 operations | EoI-specified |
-| Extension | Up to 3 additional years, if required by HSFC | EoI-specified |
+| Extension | Up to 3 additional years, if required by the agency | EoI-specified |
 
 **Objectives:** Campaign definition and scheduling structure; Readiness, logs, post-mission reporting; Inter-mission maintenance and reconfiguration; Handover
 
@@ -1502,18 +1502,18 @@ The operational programme: dry rehearsal, six campaigns, inter-mission maintenan
 
 ## Engineering Assurance & Vendor Responsibilities
 
-**EoI text (p12, 13, 14, 15, 16):** Section 4 (scope split), Section 8a(a)–(t) vendor responsibilities and 8b(a)–(k) HSFC responsibilities, pp12–16.
+**EoI text (p12, 13, 14, 15, 16):** Section 4 (scope split), Section 8a(a)–(t) vendor responsibilities and 8b(a)–(k) the agency responsibilities, pp12–16.
 
 Traceability of every responsibility: design to handover, QMS, FAT/SAT, registers, audits, confidentiality and safety. The requirements explorer lists each one with its owner and status.
 
 | Specification | Value | Classification |
 |---|---|---|
 | Vendor | 8a(a)–(t) | EoI-specified |
-| HSFC | 8b(a)–(k) | EoI-specified |
-| Tests | Subsystem, integrated, FAT, SAT per HSFC-approved procedures | EoI-specified |
+| The agency | 8b(a)–(k) | EoI-specified |
+| Tests | Subsystem, integrated, FAT, SAT per agency-approved procedures | EoI-specified |
 | QMS | Limited to facility build-up; online QC, online assessment, NC management | EoI-specified |
 
-**Objectives:** Separate vendor and HSFC responsibility records; FAT/SAT and QMS traceability; Asset and calibration registers; Confidentiality of data
+**Objectives:** Separate vendor and Issuing-agency responsibility records; FAT/SAT and QMS traceability; Asset and calibration registers; Confidentiality of data
 
 **Skill sets:** Quality engineering; Systems engineering; Configuration management; Safety engineering
 

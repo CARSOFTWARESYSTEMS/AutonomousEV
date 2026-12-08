@@ -1,29 +1,36 @@
 "use client";
 // The first section of /space: "Human Spaceflight Engineering & Digital Twin Research Lab".
-// An edge-to-edge, real-time 3D film of the terrestrial Mission ANTARIKSH facility (ten scenes,
-// facility first) with the title, "Design. Develop. Simulate. Validate." and the two requested calls
-// to action in its negative space. Scene details sit in a collapsible card; the description and the
-// technology positioning follow directly below the stage. The canvas loads in the browser only; a
-// still poster stands in until it is ready, without WebGL, and for reduced motion before play.
+// One large interactive 3D viewport of the terrestrial Mission ANTARIKSH facility (the existing
+// ten-scene film, facility first) in the owner's theme: graphite stage, white type, compact floating
+// navigation, an anchored hardware label with a restrained orange selection treatment, and dark
+// engineering cards whose numbers all come from named models (labelled Simulated).
 //
-// Full screen (after the iTelematics® Space Digital Twin viewer): the whole section, calls to action
-// included, is the full-screen element; where the Fullscreen API is missing (iPhone Safari) the
-// section fills the window instead. Both calls to action leave full screen first, then navigate or
-// scroll, so they work the same in every mode.
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+// Interaction (brief §6): the tour advances only while the visitor is not interacting. A camera
+// drag, a pinch, a click on hardware or opening the engineering details pauses it; play resumes it.
+// Scene selection: previous / next, the timeline, the scene list, and the four EoI categories.
+//
+// Full screen: the whole section, calls to action included, is the full-screen element; where the
+// Fullscreen API is missing (iPhone Safari) the section fills the window instead (CSS fallback with
+// an exit control, Escape and browser Back). Both calls to action leave full screen first.
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, ChevronDown, Info, Maximize2, Minimize2, Pause, Play, RotateCcw, Volume2, VolumeX, X } from "lucide-react";
+import { ArrowRight, ChevronDown, Crosshair, Hand, Info, ListOrdered, Maximize2, Minimize2, Pause, Play, SkipBack, SkipForward, Tag, Volume2, VolumeX, X } from "lucide-react";
 import { useReducedMotion, useStageQuality } from "@/app/space/components/showcase/useStage";
 import { getWebGLSupport } from "@/components/satellite-explorer/lib/capabilities";
 import { system as systemEntry } from "@/data/mission-antariksh/systems";
+import { locatePart } from "@/data/mission-antariksh/assemblies";
 import { EOI } from "@/data/mission-antariksh/source";
-import { SCENES, readoutsAt, type Readout } from "./cinematic";
+import { SCENES, readoutsAt, type Readout, type SceneGroup } from "./cinematic";
 import { CinematicClock } from "./clock";
+import type { HeroPick } from "./AntarikshCanvas";
+import tokens from "../design/tokens.module.css";
 import styles from "./hero.module.css";
 
-const AntarikshCanvas = dynamic(() => import("./AntarikshCanvas"), { ssr: false });
+const AntarikshCanvas = dynamic(() => import("./AntarikshCanvas"), {
+  ssr: false,
+});
 
 export const LAB_HREF = "/space/human-spaceflight";
 export const PROTECT_ID = "home";
@@ -37,8 +44,19 @@ const POSITIONING = [
   { label: "Cybersecurity-Enabled", state: "Planned" },
 ] as const;
 
+/** The four authoritative EoI categories, in the order the film visits them. */
+const GROUPS: { id: SceneGroup; label: string; name: string }[] = [
+  { id: "CRF", label: "CRF", name: "Closed Roof Facility" },
+  { id: "AIM", label: "AIM", name: "Analog Infrastructure Modules" },
+  { id: "SsET", label: "SsET", name: "Space Specific Engineering Tasks" },
+  { id: "SI", label: "SI", name: "Supporting Infrastructure" },
+];
+
 type FsElement = HTMLElement & { webkitRequestFullscreen?: () => void };
-type FsDocument = Document & { webkitFullscreenElement?: Element | null; webkitExitFullscreen?: () => void };
+type FsDocument = Document & {
+  webkitFullscreenElement?: Element | null;
+  webkitExitFullscreen?: () => void;
+};
 const fullscreenElement = () => (typeof document === "undefined" ? null : (document.fullscreenElement ?? (document as FsDocument).webkitFullscreenElement ?? null));
 
 /** Resolves once the browser has left native full screen (immediately when it is not in it). */
@@ -71,6 +89,19 @@ function leaveNativeFullscreen(): Promise<void> {
   });
 }
 
+/** A media query as external state (false on the server, so hydration matches). */
+function useMedia(query: string) {
+  return useSyncExternalStore(
+    (notify) => {
+      const m = window.matchMedia(query);
+      m.addEventListener("change", notify);
+      return () => m.removeEventListener("change", notify);
+    },
+    () => window.matchMedia(query).matches,
+    () => false,
+  );
+}
+
 /** Whether the browser offers speech synthesis (false on the server, so hydration matches). */
 function useVoiceSupported() {
   return useSyncExternalStore(
@@ -89,12 +120,87 @@ function useNoWebGL() {
   );
 }
 
+/** A readout's value without its pass/fail mark, and the state word the mark stands for. */
+function splitState(value: string): {
+  text: string;
+  state: "nominal" | "critical" | null;
+} {
+  if (value.endsWith(" ✓")) return { text: value.slice(0, -2), state: "nominal" };
+  if (value.endsWith(" ✗")) return { text: value.slice(0, -2), state: "critical" };
+  return { text: value, state: null };
+}
+
+/** The scene's live readouts, polled at 4 Hz in their own component so the stage never re-renders for them. */
+function useReadouts(clock: CinematicClock, scene: number) {
+  const [readouts, setReadouts] = useState<Readout[]>(() => readoutsAt(SCENES[scene].id, 0, SCENES[scene].duration));
+  useEffect(() => {
+    const tick = () => {
+      const s = SCENES[clock.scene];
+      setReadouts(readoutsAt(s.id, clock.t, s.duration));
+    };
+    tick();
+    const id = window.setInterval(tick, 250);
+    return () => window.clearInterval(id);
+  }, [clock, scene]);
+  return readouts;
+}
+
+function Telemetry({ clock, scene }: { clock: CinematicClock; scene: number }) {
+  const readouts = useReadouts(clock, scene);
+  return (
+    <dl className={styles.readouts} aria-live="off">
+      {readouts.map((r) => {
+        const v = splitState(r.value);
+        return (
+          <div key={r.label} className={styles.readout}>
+            <dt>{r.label}</dt>
+            <dd>
+              <span className={styles.value}>{v.text}</span>
+              {v.state && (
+                <span className={styles.state} data-state={v.state}>
+                  {v.state === "nominal" ? "Meets" : "Does not meet"}
+                </span>
+              )}
+            </dd>
+            <dd className={styles.prov}>
+              <span>Simulated</span> {r.model}
+            </dd>
+          </div>
+        );
+      })}
+    </dl>
+  );
+}
+
+/** The anchored label's text for the scene (a live readout where the scene names one). */
+function SceneLabel({ clock, scene }: { clock: CinematicClock; scene: number }) {
+  const readouts = useReadouts(clock, scene);
+  const c = SCENES[scene].callout;
+  const raw = c.readout !== undefined ? (readouts[c.readout]?.value ?? "") : (c.value ?? "");
+  const v = splitState(raw);
+  return (
+    <>
+      <span className={styles.calloutId}>{c.req}</span>
+      <span className={styles.calloutText}>
+        <b>{c.name}</b>
+        <span>
+          {v.text}
+          {v.state === "nominal" && <em data-state="nominal"> · Meets</em>}
+        </span>
+      </span>
+    </>
+  );
+}
+
 export default function AntarikshHero() {
   const router = useRouter();
   const sectionRef = useRef<HTMLElement>(null);
+  const labelRef = useRef<HTMLDivElement>(null);
   const [clock] = useState(() => new CinematicClock());
   const reducedMotion = useReducedMotion();
   const quality = useStageQuality();
+  const wide = useMedia("(min-width: 1200px) and (min-height: 700px)");
+  const coarse = useMedia("(pointer: coarse)");
   const [ready, setReady] = useState(false);
   const [scene, setScene] = useState(0);
   /** The visitor's play/pause choice; until they choose, reduced motion decides. */
@@ -103,27 +209,39 @@ export default function AntarikshHero() {
   const [visible, setVisible] = useState(true);
   const [fading, setFading] = useState(false);
   const [voice, setVoice] = useState(false);
-  const [readouts, setReadouts] = useState<Readout[]>(() => readoutsAt(SCENES[0].id, 0, SCENES[0].duration));
-  const [details, setDetails] = useState(false);
+  /** The engineering panel: the visitor's choice, else open on wide frames. */
+  const [details, setDetails] = useState<boolean | null>(null);
+  const panelOpen = details ?? wide;
+  const [labels, setLabels] = useState(true);
+  const [menu, setMenu] = useState(false);
   const [present, setPresent] = useState(false);
+  // While presenting, the section leaves the page flow (fixed, or the browser's full-screen layer).
+  // A spacer of its height holds the page still behind it, so nothing below slides into view (a
+  // later section would otherwise mount its own 3D canvas on every full-screen toggle).
+  const [spacer, setSpacer] = useState(0);
+  const [touchInteract, setTouchInteract] = useState(false);
+  const [userCamera, setUserCamera] = useState(false);
+  const [pick, setPick] = useState<HeroPick | null>(null);
   const noWebGL = useNoWebGL();
   const voiceSupported = useVoiceSupported();
+  /** Every gesture reaches the camera (page scroll and wheel stay with the page otherwise). */
+  const interactive = present || touchInteract;
 
   useEffect(() => clock.onScene(setScene), [clock]);
   useEffect(() => clock.onFade(setFading), [clock]);
   // Reduced motion: no auto-play; the visitor starts it. Off screen or hidden tab: no clock.
   useEffect(() => clock.setPlaying(playing && visible), [clock, playing, visible]);
   useEffect(() => {
-    const id = window.setInterval(() => {
-      const s = SCENES[clock.scene];
-      setReadouts(readoutsAt(s.id, clock.t, s.duration));
-    }, 250);
-    return () => window.clearInterval(id);
-  }, [clock]);
-  useEffect(() => {
     const el = sectionRef.current;
     if (!el || typeof IntersectionObserver === "undefined") return;
-    const io = new IntersectionObserver(([e]) => setVisible(e.isIntersecting && !document.hidden), { threshold: 0.05 });
+    const io = new IntersectionObserver(
+      ([e]) => {
+        setVisible(e.isIntersecting && !document.hidden);
+        // Leaving the section ends touch interaction, so the page scrolls normally again.
+        if (!e.isIntersecting) setTouchInteract(false);
+      },
+      { threshold: 0.05 },
+    );
     io.observe(el);
     const onVis = () => setVisible(!document.hidden && el.getBoundingClientRect().bottom > 0);
     document.addEventListener("visibilitychange", onVis);
@@ -147,6 +265,7 @@ export default function AntarikshHero() {
   const presentScroll = useRef<number | null>(null);
   const enterPresent = () => {
     presentScroll.current = window.scrollY;
+    setSpacer(sectionRef.current?.offsetHeight ?? 0);
     setPresent(true);
     const el = sectionRef.current as FsElement | null;
     try {
@@ -201,19 +320,47 @@ export default function AntarikshHero() {
   }, [present]);
 
   const def = SCENES[scene];
-  const togglePlay = () => setChoice(!playing);
+  const subjectHref = def.callout.subject ? `${LAB_HREF}?select=${encodeURIComponent(def.callout.subject)}#workspace` : null;
+  const play = () => {
+    setUserCamera(false);
+    setPick(null);
+    if (clock.t >= def.duration - 0.05 && !clock.autoAdvance) clock.goto(scene);
+    setChoice(true);
+  };
+  const pause = () => setChoice(false);
   const goto = (i: number) => {
+    setMenu(false);
+    setUserCamera(false);
+    setPick(null);
     clock.goto(i);
-    if (!playing && !reducedMotion) setChoice(true);
+    if (!reducedMotion) setChoice(true);
+  };
+  const resetView = () => {
+    setUserCamera(false);
+    setPick(null);
+  };
+  const onUserCamera = useCallback(() => {
+    setUserCamera(true);
+    setChoice(false);
+  }, []);
+  const onPick = useCallback((p: HeroPick | null) => {
+    setPick(p);
+    if (p) setChoice(false);
+  }, []);
+  const onReady = useCallback(() => setReady(true), []);
+  const toggleDetails = () => {
+    const open = !panelOpen;
+    setDetails(open);
+    if (open) setChoice(false);
   };
 
   /** Research Lab: leave full screen first (if any), then navigate. */
-  const toLab = (e: React.MouseEvent<HTMLAnchorElement>) => {
+  const toLab = (e: React.MouseEvent<HTMLAnchorElement>, href = LAB_HREF) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
     if (!present && !fullscreenElement()) return;
     e.preventDefault();
     skipRestore.current = true;
-    void exitPresent().then(() => router.push(LAB_HREF));
+    void exitPresent().then(() => router.push(href));
   };
   /** Learn to Protect Missions: leave full screen first (if any), then scroll to the original section. */
   const toProtect = (e: React.MouseEvent<HTMLAnchorElement>) => {
@@ -222,7 +369,10 @@ export default function AntarikshHero() {
     if (!target()) return;
     e.preventDefault();
     const go = () => {
-      target()?.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" });
+      target()?.scrollIntoView({
+        behavior: reducedMotion ? "auto" : "smooth",
+        block: "start",
+      });
       history.replaceState(null, "", `#${PROTECT_ID}`);
     };
     if (present || fullscreenElement()) {
@@ -231,132 +381,273 @@ export default function AntarikshHero() {
     } else go();
   };
 
+  const picked = useMemo(() => (pick ? locatePart(pick.id) : null), [pick]);
+  const pickedSystem = picked ? systemEntry(picked.system) : undefined;
+  const groupOf = (g: SceneGroup) => SCENES.findIndex((s) => s.group === g);
+
   return (
-    <section ref={sectionRef} id="human-spaceflight-lab" className={styles.hero} aria-labelledby="antariksh-title" data-scene={def.id} data-present={present || undefined}>
-      <div className={styles.stage} data-ready={ready || undefined}>
-        <div className={styles.poster} aria-hidden="true" />
-        {quality && <AntarikshCanvas clock={clock} quality={quality} reducedMotion={reducedMotion} active={visible} onReady={() => setReady(true)} />}
-        <div className={styles.fade} data-on={fading || undefined} aria-hidden="true" />
-        <div className={styles.scrim} aria-hidden="true" />
+    <>
+      <section ref={sectionRef} id="human-spaceflight-lab" className={`${tokens.theme} ${styles.hero}`} aria-labelledby="antariksh-title" data-scene={def.id} data-present={present || undefined} data-panel={panelOpen || undefined}>
+        <div className={styles.stage} data-ready={ready || undefined} data-interact={interactive || undefined}>
+          <div className={styles.poster} aria-hidden="true" />
+          {quality && (
+            <AntarikshCanvas clock={clock} quality={quality} reducedMotion={reducedMotion} active={visible} userCamera={userCamera} interactive={interactive} panel={panelOpen && wide} labels={labels} pick={pick} label={labelRef} onReady={onReady} onUserCamera={onUserCamera} onPick={onPick} />
+          )}
+          <div className={styles.fade} data-on={fading || undefined} aria-hidden="true" />
+          <div className={styles.scrim} aria-hidden="true" />
 
-        <div className={styles.copy}>
-          <p className={styles.eyebrow}>{EOI.mission}</p>
-          <h2 id="antariksh-title" className={styles.title}>
-            Human Spaceflight Engineering &amp; Digital Twin Research Lab
-          </h2>
-          <p className={styles.tagline}>Design. Develop. Simulate. Validate.</p>
-          <div className={styles.ctas}>
-            <Link href={LAB_HREF} className={styles.primary} onClick={toLab} data-track-event="antariksh_lab_click" data-track-placement="space_hero">
-              <span>Human Spaceflight Engineering &amp; Digital Twin Research Lab</span>
-              <ArrowRight size={18} aria-hidden />
-            </Link>
-            <a href={`#${PROTECT_ID}`} className={styles.secondary} onClick={toProtect} data-track-event="antariksh_protect_click">
-              <span>Learn to Protect Missions</span>
-              <ChevronDown size={18} aria-hidden />
-            </a>
+          <div className={styles.copy}>
+            <p className={styles.eyebrow}>
+              <span>{EOI.mission}</span>
+              <span className={styles.eyebrowSep} aria-hidden="true" />
+              <span>Terrestrial analog research facility · India</span>
+            </p>
+            <h2 id="antariksh-title" className={styles.title}>
+              Human Spaceflight Engineering &amp; Digital Twin Research Lab
+            </h2>
+            <p className={styles.tagline}>Design. Develop. Simulate. Validate.</p>
+            <div className={styles.ctas}>
+              <Link href={LAB_HREF} className={styles.primary} onClick={(e) => toLab(e)} aria-label="Explore Research Lab: Human Spaceflight Engineering & Digital Twin Research Lab" data-track-event="antariksh_lab_click" data-track-placement="space_hero">
+                <span>Explore Research Lab</span>
+                <ArrowRight size={17} aria-hidden />
+              </Link>
+              <a href={`#${PROTECT_ID}`} className={styles.secondary} onClick={toProtect} data-track-event="antariksh_protect_click">
+                <span>Learn to Protect Missions</span>
+                <ChevronDown size={17} aria-hidden />
+              </a>
+            </div>
           </div>
-        </div>
 
-        <div className={styles.dock}>
-          <div className={styles.chip} aria-live="polite">
-            <span className={styles.chipNo}>
-              {def.number} / {String(SCENES.length).padStart(2, "0")}
-            </span>
-            <span className={styles.chipTitle}>{def.title}</span>
-            <span className={styles.chipBar} aria-hidden="true">
-              {playing && !reducedMotion && <span className={styles.chipFill} style={{ animationDuration: `${def.duration}s`, animationPlayState: visible ? "running" : "paused" }} key={`${scene}-${def.id}`} />}
-            </span>
-          </div>
-          <ol className={styles.rail} aria-label="Scenes">
-            {SCENES.map((s, i) => (
-              <li key={s.id}>
-                <button type="button" onClick={() => goto(i)} aria-current={i === scene ? "step" : undefined} aria-label={`Scene ${s.number}: ${s.title}`} title={s.title} className={styles.railBtn}>
-                  <span aria-hidden="true" />
-                </button>
-              </li>
+          <nav className={styles.groups} aria-label="Engineering categories">
+            {GROUPS.map((g) => (
+              <button key={g.id} type="button" className={styles.group} aria-current={def.group === g.id ? "true" : undefined} onClick={() => goto(groupOf(g.id))} title={g.name}>
+                <span>{g.label}</span>
+                <span className={styles.groupName}>{g.name}</span>
+              </button>
             ))}
-          </ol>
-          <div className={styles.tools}>
-            <button type="button" onClick={togglePlay} aria-label={playing ? "Pause the animation" : "Play the animation"} className={styles.tool}>
-              {playing ? <Pause size={16} aria-hidden /> : <Play size={16} aria-hidden />}
+          </nav>
+
+          <div className={styles.tools} role="toolbar" aria-label="Viewer tools" aria-orientation="vertical">
+            <button type="button" className={styles.tool} onClick={resetView} aria-label="Return the camera to the tour" title="Reset view" data-on={!userCamera || undefined}>
+              <Crosshair size={17} aria-hidden />
             </button>
-            <button
-              type="button"
-              onClick={() => {
-                clock.restart();
-                setChoice(true);
-              }}
-              aria-label="Restart from scene 1"
-              className={styles.tool}
-            >
-              <RotateCcw size={16} aria-hidden />
+            <button type="button" className={styles.tool} onClick={() => setLabels((l) => !l)} aria-pressed={labels} aria-label="Hardware labels" title="Hardware labels">
+              <Tag size={17} aria-hidden />
             </button>
-            {voiceSupported && (
-              <button type="button" onClick={() => setVoice((v) => !v)} aria-pressed={voice} aria-label={voice ? "Turn narration off" : "Turn narration on"} className={styles.tool}>
-                {voice ? <Volume2 size={16} aria-hidden /> : <VolumeX size={16} aria-hidden />}
+            {coarse && !present && (
+              <button type="button" className={styles.tool} onClick={() => setTouchInteract((t) => !t)} aria-pressed={touchInteract} aria-label={touchInteract ? "Stop moving the 3D view (scroll the page)" : "Move the 3D view with one finger"} title="Interact">
+                <Hand size={17} aria-hidden />
               </button>
             )}
-            <button type="button" onClick={() => setDetails((d) => !d)} aria-expanded={details} aria-controls="antariksh-details" aria-label={details ? "Hide scene details" : "Show scene details"} className={styles.tool} data-on={details || undefined}>
-              <Info size={16} aria-hidden />
+            <button type="button" className={styles.tool} onClick={toggleDetails} aria-expanded={panelOpen} aria-controls="antariksh-details" aria-label={panelOpen ? "Hide engineering details" : "Show engineering details"} title="Engineering details" data-on={panelOpen || undefined}>
+              <Info size={17} aria-hidden />
             </button>
-            <button type="button" onClick={present ? () => void exitPresent() : enterPresent} aria-label={present ? "Exit full screen" : "Full screen"} title={present ? "Exit full screen (Esc)" : "Full screen"} className={styles.tool}>
-              {present ? <Minimize2 size={16} aria-hidden /> : <Maximize2 size={16} aria-hidden />}
+            {voiceSupported && (
+              <button type="button" className={styles.tool} onClick={() => setVoice((v) => !v)} aria-pressed={voice} aria-label={voice ? "Turn narration off" : "Turn narration on"} title="Narration">
+                {voice ? <Volume2 size={17} aria-hidden /> : <VolumeX size={17} aria-hidden />}
+              </button>
+            )}
+            <button type="button" className={styles.tool} onClick={present ? () => void exitPresent() : enterPresent} aria-label={present ? "Exit full screen" : "Full screen"} title={present ? "Exit full screen (Esc)" : "Full screen"}>
+              {present ? <Minimize2 size={17} aria-hidden /> : <Maximize2 size={17} aria-hidden />}
             </button>
           </div>
+
+          {/* The anchored hardware label (positioned by the canvas every frame; the same facts are in the panel for assistive technology). */}
+          <div ref={labelRef} className={styles.callout} aria-hidden="true" data-hidden={!labels || undefined}>
+            <span className={styles.calloutDot} />
+            <span className={styles.calloutCard}>
+              {pick && picked ? (
+                <>
+                  <span className={styles.calloutId}>{pickedSystem?.eoiId ?? "CRF"}</span>
+                  <span className={styles.calloutText}>
+                    <b>{picked.part.name}</b>
+                    <span>{picked.part.dims ?? picked.part.fidelity ?? "Representative"}</span>
+                  </span>
+                </>
+              ) : (
+                <SceneLabel clock={clock} scene={scene} />
+              )}
+            </span>
+          </div>
+
+          <aside id="antariksh-details" className={styles.panel} data-open={panelOpen || undefined} aria-label="Engineering details" hidden={!panelOpen}>
+            {pick && picked && (
+              <section className={styles.card} aria-labelledby="antariksh-selected">
+                <div className={styles.cardHead}>
+                  <span className={styles.kicker}>Selected hardware</span>
+                  <button type="button" className={styles.close} onClick={() => setPick(null)} aria-label="Clear the selection">
+                    <X size={15} aria-hidden />
+                  </button>
+                </div>
+                <h3 id="antariksh-selected" className={styles.cardTitle}>
+                  {picked.part.name}
+                </h3>
+                <p className={styles.caption}>{picked.part.fn}</p>
+                <dl className={styles.facts}>
+                  <div>
+                    <dt>System</dt>
+                    <dd>{pickedSystem ? `${pickedSystem.eoiId ?? pickedSystem.category} · ${pickedSystem.name}` : picked.assembly.name}</dd>
+                  </div>
+                  {picked.part.dims && (
+                    <div>
+                      <dt>Dimensions</dt>
+                      <dd>{picked.part.dims}</dd>
+                    </div>
+                  )}
+                  <div>
+                    <dt>Geometry</dt>
+                    <dd>{picked.part.fidelity ?? "Representative"}</dd>
+                  </div>
+                </dl>
+                <Link className={styles.cardLink} href={`${LAB_HREF}?select=${encodeURIComponent(pick.id)}#workspace`} onClick={(e) => toLab(e, `${LAB_HREF}?select=${encodeURIComponent(pick.id)}#workspace`)}>
+                  Inspect in the Research Lab <ArrowRight size={14} aria-hidden />
+                </Link>
+              </section>
+            )}
+            <section className={styles.card} aria-labelledby="antariksh-scene">
+              <div className={styles.cardHead}>
+                <span className={styles.kicker}>
+                  Scene {def.number} · {def.group}
+                </span>
+                {!wide && (
+                  <button type="button" className={styles.close} onClick={() => setDetails(false)} aria-label="Close engineering details">
+                    <X size={15} aria-hidden />
+                  </button>
+                )}
+              </div>
+              <h3 id="antariksh-scene" className={styles.cardTitle}>
+                {def.title}
+              </h3>
+              <p className={styles.caption}>{def.caption}</p>
+              {subjectHref && (
+                <Link className={styles.cardLink} href={subjectHref} onClick={(e) => toLab(e, subjectHref)}>
+                  Inspect in the Research Lab <ArrowRight size={14} aria-hidden />
+                </Link>
+              )}
+            </section>
+            <section className={styles.card} aria-labelledby="antariksh-telemetry">
+              <div className={styles.cardHead}>
+                <span id="antariksh-telemetry" className={styles.kicker}>
+                  Engineering values
+                </span>
+                <span className={styles.simTag}>Simulated</span>
+              </div>
+              <Telemetry clock={clock} scene={scene} />
+            </section>
+            <section className={styles.card} aria-labelledby="antariksh-inview">
+              <span id="antariksh-inview" className={styles.kicker}>
+                Systems in view
+              </span>
+              <ul className={styles.systems}>
+                {def.systems.map((slug) => {
+                  const s = systemEntry(slug);
+                  if (!s) return null;
+                  return (
+                    <li key={slug}>
+                      <Link href={`${LAB_HREF}/projects/${slug}`} onClick={(e) => toLab(e, `${LAB_HREF}/projects/${slug}`)}>
+                        <span className={styles.sysId}>{s.eoiId ?? s.category}</span>
+                        <span>{s.name}</span>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+              <p className={styles.honesty}>{def.honesty}</p>
+            </section>
+          </aside>
+
+          <div className={styles.dock} role="group" aria-label="Scene playback">
+            <div className={styles.transport}>
+              <button type="button" className={styles.dockBtn} onClick={() => goto(scene - 1)} aria-label="Previous scene">
+                <SkipBack size={16} aria-hidden />
+              </button>
+              <button type="button" className={styles.playBtn} onClick={playing ? pause : play} aria-label={playing ? "Pause the tour" : userCamera || pick ? "Resume the tour" : "Play the tour"}>
+                {playing ? <Pause size={17} aria-hidden /> : <Play size={17} aria-hidden />}
+              </button>
+              <button type="button" className={styles.dockBtn} onClick={() => goto(scene + 1)} aria-label="Next scene">
+                <SkipForward size={16} aria-hidden />
+              </button>
+            </div>
+            <ol className={styles.timeline} aria-label="Scenes">
+              {SCENES.map((s, i) => (
+                <li key={s.id}>
+                  <button type="button" onClick={() => goto(i)} aria-current={i === scene ? "step" : undefined} aria-label={`Scene ${s.number}: ${s.title}`} title={`${s.number} · ${s.title}`} className={styles.seg} data-done={i < scene || undefined}>
+                    <span className={styles.segTrack} aria-hidden="true">
+                      {i === scene && (
+                        <span
+                          className={styles.segFill}
+                          style={{
+                            animationDuration: `${s.duration}s`,
+                            animationPlayState: playing && visible && !reducedMotion ? "running" : "paused",
+                          }}
+                          key={`${scene}-${s.id}`}
+                        />
+                      )}
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ol>
+            <div className={styles.now} aria-live="polite">
+              <span className={styles.nowNo}>
+                {def.number}
+                <span aria-hidden="true">/{String(SCENES.length).padStart(2, "0")}</span>
+              </span>
+              <span className={styles.nowTitle}>{def.title}</span>
+            </div>
+            <div className={styles.menuWrap}>
+              <button type="button" className={styles.dockBtn} onClick={() => setMenu((m) => !m)} aria-expanded={menu} aria-controls="antariksh-scenes" aria-label="All scenes">
+                <ListOrdered size={16} aria-hidden />
+              </button>
+              {menu && (
+                <ul id="antariksh-scenes" className={styles.menu} aria-label="All scenes">
+                  {SCENES.map((s, i) => (
+                    <li key={s.id}>
+                      <button type="button" onClick={() => goto(i)} aria-current={i === scene ? "step" : undefined}>
+                        <span className={styles.menuNo}>{s.number}</span>
+                        <span className={styles.menuTitle}>{s.title}</span>
+                        <span className={styles.menuGroup}>{s.group}</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </div>
+
+          <p className={styles.micro}>
+            Simulated data · Representative configurations, not official geometry ·{" "}
+            {userCamera
+              ? "Free camera: press play to resume the tour"
+              : coarse
+                ? interactive
+                  ? "Drag to turn · pinch to zoom · tap hardware"
+                  : "Swipe sideways to turn · pinch to zoom · tap hardware"
+                : interactive
+                  ? "Drag to turn · scroll to zoom · right-drag to pan"
+                  : "Drag to turn · Ctrl/⌘ + scroll to zoom · click hardware"}
+          </p>
+          <p className={styles.sr} aria-live="polite">{`Scene ${def.number} of ${SCENES.length}: ${def.title}. ${def.caption}`}</p>
         </div>
 
-        <aside id="antariksh-details" className={styles.inspector} data-open={details || undefined} aria-label="Scene details" hidden={!details}>
-          <div className={styles.inspectorHead}>
-            <span className={styles.chipNo}>Scene {def.number}</span>
-            <button type="button" className={styles.close} onClick={() => setDetails(false)} aria-label="Close scene details">
-              <X size={16} aria-hidden />
-            </button>
-          </div>
-          <h3 className={styles.sceneTitle}>{def.title}</h3>
-          <p className={styles.caption}>{def.caption}</p>
-          <dl className={styles.readouts} aria-live="off">
-            {readouts.map((r) => (
-              <div key={r.label}>
-                <dt>{r.label}</dt>
-                <dd>
-                  <span className={styles.value}>{r.value}</span>
-                  <span className={styles.prov}>SIMULATED · {r.model}</span>
-                </dd>
-              </div>
+        <div className={styles.brief}>
+          <p className={styles.lede}>An advanced engineering research and simulation platform for representative spacecraft systems, space station modules, human spaceflight operations, robotics, mission control, hardware-software integration and engineering validation.</p>
+          <ul className={styles.positioning} aria-label="Technology positioning">
+            {POSITIONING.map((p) => (
+              <li key={p.label} data-planned={p.state === "Planned" || undefined}>
+                <span>{p.label}</span>
+                <em>{p.state}</em>
+              </li>
             ))}
-          </dl>
-          <p className={styles.systems}>
-            Shown:{" "}
-            {def.systems.map((slug, i) => {
-              const s = systemEntry(slug);
-              if (!s) return null;
-              return (
-                <span key={slug}>
-                  {i > 0 && " · "}
-                  <Link href={`${LAB_HREF}/projects/${slug}`}>{s.eoiId ? `${s.eoiId} ${s.name}` : s.name}</Link>
-                </span>
-              );
-            })}
+          </ul>
+          <p className={styles.disclaimer}>
+            Independent engineering demonstrator by EV.ENGINEER, based on the public Expression of Interest {EOI.reference} ({EOI.date}). Not affiliated with, endorsed by or selected by any government agency. Representative configurations; not official geometry. Nothing shown is physically
+            validated.
+            {noWebGL ? " This browser has no WebGL, so a still image stands in for the 3D scene." : ""}
           </p>
-          <p className={styles.honesty}>{def.honesty}</p>
-        </aside>
-        <p className={styles.sr} aria-live="polite">{`Scene ${def.number} of ${SCENES.length}: ${def.title}. ${def.caption}`}</p>
-      </div>
-
-      <div className={styles.brief}>
-        <p className={styles.lede}>An advanced engineering research and simulation platform for representative spacecraft systems, space station modules, human spaceflight operations, robotics, mission control, hardware-software integration and engineering validation.</p>
-        <ul className={styles.positioning} aria-label="Technology positioning">
-          {POSITIONING.map((p) => (
-            <li key={p.label} data-planned={p.state === "Planned" || undefined}>
-              <span>{p.label}</span>
-              <em>{p.state}</em>
-            </li>
-          ))}
-        </ul>
-        <p className={styles.disclaimer}>
-          Independent engineering demonstrator based on the public EoI {EOI.reference}. Not affiliated with, endorsed by or selected by ISRO or HSFC. Representative configurations; not official geometry.{noWebGL ? " This browser has no WebGL, so a still image stands in for the 3D scene." : ""}
-        </p>
-      </div>
-    </section>
+        </div>
+      </section>
+      {present && spacer > 0 && <div aria-hidden="true" style={{ height: spacer }} />}
+    </>
   );
 }

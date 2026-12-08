@@ -121,7 +121,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
               {s.eoiId ? `${s.eoiId}, ` : ""}
               {CATEGORY[s.category].source}
             </p>
-            <blockquote style={{ margin: 0, paddingLeft: 14, borderLeft: "3px solid #22d3ee", color: "#f8fafc", fontSize: 15.5, lineHeight: 1.65 }}>{s.eoiText}</blockquote>
+            <blockquote style={{ margin: 0, paddingLeft: 14, borderLeft: "3px solid #ffa071", color: "#f5f5f5", fontSize: 15.5, lineHeight: 1.65 }}>{s.eoiText}</blockquote>
           </div>
           <div className={styles.box}>
             <h3 className={styles.h3}>Specification</h3>
@@ -287,7 +287,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
             <tbody>
               {s.simulations.map((x) => (
                 <tr key={x.name}>
-                  <td style={{ fontFamily: "inherit", whiteSpace: "normal", color: "#f8fafc" }}>{x.name}</td>
+                  <td style={{ fontFamily: "inherit", whiteSpace: "normal", color: "#f5f5f5" }}>{x.name}</td>
                   <td>{x.model ?? "—"}</td>
                   <td>
                     <Badge tone={STATUS_TONE[x.status]}>{STATUS_LABEL[x.status]}</Badge>
@@ -414,7 +414,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
                 <tr key={r.id}>
                   <td>
                     {r.id}
-                    {r.eoiId && <div style={{ color: "#22d3ee" }}>{r.eoiId}</div>}
+                    {r.eoiId && <div style={{ color: "#ffa071" }}>{r.eoiId}</div>}
                   </td>
                   <td>
                     p{r.pages.join(", ")} · {r.section}

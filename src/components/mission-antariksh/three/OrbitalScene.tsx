@@ -75,7 +75,10 @@ function StationArrays() {
   );
 }
 
-export function OrbitalScene({ approach, playing }: { approach: { current: number }; playing: boolean }) {
+/** The station's fixed attitude in the orbital context (callouts transform their anchors by it). */
+export const STATION_ROT: [number, number, number] = [0.18, -0.5, 0.06];
+
+export function OrbitalScene({ approach, playing, environment = true }: { approach: { current: number }; playing: boolean; /** Attach studio reflections (false where the canvas manages environments). */ environment?: boolean }) {
   const chaser = useRef<Group>(null);
   const station = useRef<Group>(null);
   const modules = useMemo(
@@ -93,13 +96,13 @@ export function OrbitalScene({ approach, playing }: { approach: { current: numbe
   });
   return (
     <>
-      <StudioEnvironment intensity={0.35} />
+      {environment && <StudioEnvironment intensity={0.35} />}
       <hemisphereLight args={["#9fb4d8", "#0b1430", 0.3]} />
       <directionalLight position={[SUN[0] * 100, SUN[1] * 100, SUN[2] * 100]} intensity={3.2} color="#fff2df" />
       <directionalLight position={[40, -60, -30]} intensity={0.5} color="#4f7bd6" />
       <Starfield count={1800} radius={4000} />
       <RealEarth radius={1400} position={[0, -1650, -900]} sun={SUN} playing={playing} detail="4k" exposure={0.9} />
-      <group ref={station} rotation={[0.18, -0.5, 0.06]}>
+      <group ref={station} rotation={STATION_ROT}>
         <DriversContext.Provider value={still}>
           {modules.map(({ a, at, rot }) => (
             <group key={a.id} position={at} rotation={[0, rot, 0]}>

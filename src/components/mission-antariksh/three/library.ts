@@ -9,7 +9,10 @@ import {
   Color,
   CylinderGeometry,
   DoubleSide,
+  ExtrudeGeometry,
   LatheGeometry,
+  Path,
+  Shape as ShapePath,
   Material,
   MeshPhysicalMaterial,
   MeshStandardMaterial,
@@ -22,6 +25,7 @@ import {
   Vector3,
   type Texture,
 } from "three";
+import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import type { MaterialId, Shape } from "@/data/mission-antariksh/assemblies/types";
 import { surfaceFor, type SurfaceSet } from "./textures";
 
@@ -64,7 +68,8 @@ export const FINISHES: Record<MaterialId, Finish> = {
   cushion: { color: "#334155", metalness: 0, roughness: 0.85 },
 };
 
-export const HIGHLIGHT = "#22d3ee";
+/** Selection treatment: the theme's engineering orange, as a restrained emissive tint over the real finish. */
+export const HIGHLIGHT = "#ff7837";
 
 function makeMaterial(f: Finish, surface: SurfaceSet | null): Material {
   const common = {
@@ -122,9 +127,17 @@ export class Library {
     if (hit) return hit;
     const m = makeMaterial(FINISHES[id], this.surface(id)) as MeshStandardMaterial;
     if (doubleSided) m.side = DoubleSide;
-    if (variant === "highlight" || variant === "hover") {
+    if (variant === "highlight") {
+      // A true orange part (as on an engineering callout), not a pink wash over white paint: the
+      // base colour takes the highlight hue at the finish's own brightness, plus a faint glow so it
+      // still reads in shadow.
+      const lum = m.color.r * 0.3 + m.color.g * 0.55 + m.color.b * 0.15;
+      m.color = new Color(HIGHLIGHT).multiplyScalar(Math.min(1, 0.35 + lum * 0.75));
       m.emissive = new Color(HIGHLIGHT);
-      m.emissiveIntensity = variant === "highlight" ? 0.45 : 0.22;
+      m.emissiveIntensity = 0.12;
+    } else if (variant === "hover") {
+      m.emissive = new Color(HIGHLIGHT);
+      m.emissiveIntensity = 0.08;
     }
     if (variant === "xray" || variant === "ghost") {
       m.transparent = true;
@@ -182,6 +195,8 @@ function worldUV(g: BufferGeometry, s: Shape) {
     const u0 = uv.getX(i);
     const v0 = uv.getY(i);
     switch (s.kind) {
+      case "rbox":
+      case "extrude":
       case "box": {
         // Box projection: each face takes the two axes in its plane.
         const ax = Math.abs(nrm.getX(i));
@@ -242,5 +257,16 @@ function rawGeometry(s: Shape): BufferGeometry {
       return new TubeGeometry(new CatmullRomCurve3(s.path.map((p) => new Vector3(...p))), Math.max(8, s.path.length * 12), s.r, 10, false);
     case "plane":
       return new PlaneGeometry(...s.size);
+    case "rbox":
+      return new RoundedBoxGeometry(s.size[0], s.size[1], s.size[2], s.seg ?? 2, s.r);
+    case "extrude": {
+      const shape = new ShapePath(s.profile.map(([x, y]) => new Vector2(x, y)));
+      for (const h of s.holes ?? []) shape.holes.push(new Path(h.map(([x, y]) => new Vector2(x, y))));
+      const bevel = s.bevel ?? 0;
+      const g = new ExtrudeGeometry(shape, { depth: Math.max(1e-4, s.depth - 2 * bevel), bevelEnabled: bevel > 0, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 2, curveSegments: 16 });
+      g.translate(0, 0, -(s.depth - 2 * bevel) / 2);
+      g.computeVertexNormals();
+      return g;
+    }
   }
 }

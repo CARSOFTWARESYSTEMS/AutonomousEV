@@ -18,7 +18,7 @@ import { PHASES, MISSION_END, cuesAt, phaseAt } from "@/lib/mission-antariksh/sc
 import { simulate as torsoRun } from "@/lib/mission-antariksh/models/torsoCompression";
 import { MODELS } from "@/data/mission-antariksh/models";
 import { DEG } from "@/lib/mission-antariksh/models/numeric";
-import { FACILITY_OFFSET } from "../three/scene";
+import { FACILITY_OFFSET } from "../three/frame";
 
 export type V3 = [number, number, number];
 const w = (x: number, y: number, z: number): V3 => [x + FACILITY_OFFSET[0], y, z + FACILITY_OFFSET[2]];
@@ -34,8 +34,28 @@ export interface Shot {
   target: V3;
 }
 
+/** The four authoritative EoI categories the scenes are grouped under (the stage's top navigation). */
+export type SceneGroup = "CRF" | "AIM" | "SsET" | "SI";
+
+/**
+ * The anchored label of a scene: the hardware the shot is about, its requirement ID and one
+ * engineering value (fixed from the EoI, or a live readout of the scene's model). `subject` names
+ * the part the panel's "Inspect in the lab" link opens in the research workspace.
+ */
+export interface Callout {
+  req: string;
+  name: string;
+  value?: string;
+  /** Index into the scene's readouts for a live, model-driven value. */
+  readout?: number;
+  at: V3;
+  subject?: string;
+}
+
 export interface SceneDef {
   id: string;
+  group: SceneGroup;
+  callout: Callout;
   number: string;
   title: string;
   caption: string;
@@ -61,10 +81,12 @@ export const ROOF_CUTAWAY = ["CRF.TRUSS.TOP", "CRF.TRUSS.BOTTOM", "CRF.TRUSS.WEB
 export const SCENES: SceneDef[] = [
   {
     id: "facility",
+    group: "CRF",
+    callout: { req: "CRF-02", name: "Closed Roof Facility", readout: 0, at: w(36, 0.4, 25) },
     number: "01",
     title: "Closed Roof Facility",
     caption: "The terrestrial engineering facility: one 72 × 50 m hangar, 15 m clear height, a 4 m peripheral corridor and three 6 × 6 m heavy-vehicle doors.",
-    honesty: "Conceptual engineering layout pending HSFC's reference drawing. Roof and near walls cut away. Blackout (CRF-06) mid-scene; crane and forklift moves are demonstration sequences.",
+    honesty: "Conceptual engineering layout pending the agency's reference drawing. Roof and near walls cut away. Blackout (CRF-06) mid-scene; crane and forklift moves are demonstration sequences.",
     systems: ["closed-roof-facility", "facility-utilities"],
     env: "facility",
     cutaway: true,
@@ -75,6 +97,8 @@ export const SCENES: SceneDef[] = [
   },
   {
     id: "gaganyaan",
+    group: "AIM",
+    callout: { req: "AIM-01", name: "Gaganyaan Crew Module", value: "3.0 m Ø × 3.0 m · 1:1", at: w(36, 4.55, 10), subject: "CM" },
     number: "02",
     title: "Gaganyaan Crew & Service Modules",
     caption: "The 3 m crew module stands on its 2.75 m service module; the service-module wings deploy and lock.",
@@ -88,6 +112,8 @@ export const SCENES: SceneDef[] = [
   },
   {
     id: "station",
+    group: "AIM",
+    callout: { req: "AIM-04", name: "BAS Laboratory Module", value: "4 m Ø × 8.6 m", at: w(15.3, 5.3, 12), subject: "BLM" },
     number: "03",
     title: "BAS Station Modules",
     caption: "Airlock, Lab, Node and Utility modules on the mild-steel truss, with the Crew Support module alongside.",
@@ -101,6 +127,8 @@ export const SCENES: SceneDef[] = [
   },
   {
     id: "inside",
+    group: "AIM",
+    callout: { req: "SsET 06", name: "Internal Gravity Offload", readout: 0, at: w(15.3, 4.9, 12), subject: "IGO" },
     number: "04",
     title: "Inside the Modules",
     caption: "A section through the Lab and Utility modules: racks, deck, handrails, ring frames and the gravity-offload trolley tracking a crew member along its ceiling rail.",
@@ -115,6 +143,8 @@ export const SCENES: SceneDef[] = [
   },
   {
     id: "docking",
+    group: "SsET",
+    callout: { req: "SsET 05", name: "Docking Adaptor and Hatch", readout: 0, at: w(56.9, 2.35, 8.75), subject: "DAH" },
     number: "05",
     title: "Docking and Robotics",
     caption: "Docking platform, adaptor and hatch, the Bharat Arm and the planar air-bearing floor.",
@@ -128,6 +158,8 @@ export const SCENES: SceneDef[] = [
   },
   {
     id: "orbit",
+    group: "SsET",
+    callout: { req: "SsET 04", name: "Docking simulation · orbital context", readout: 2, at: [-3, 0.6, 3.2] },
     number: "06",
     title: "Orbital Context",
     caption: "The approach the docking platform reproduces: a representative crew vehicle closing on a representative station stack in low Earth orbit.",
@@ -141,6 +173,8 @@ export const SCENES: SceneDef[] = [
   },
   {
     id: "crew",
+    group: "SsET",
+    callout: { req: "SsET 09", name: "Motion Sickness Induction Chair", readout: 0, at: w(54, 2.1, 14.5), subject: "SMS" },
     number: "07",
     title: "Crew Training Systems",
     caption: "Motion-sickness chair, vibro-acoustic seat, torso compression, EVA mobility gantry, fitness and VR stations.",
@@ -154,6 +188,8 @@ export const SCENES: SceneDef[] = [
   },
   {
     id: "eva",
+    group: "AIM",
+    callout: { req: "AIM-08", name: "Neutral Buoyancy Simulator", value: "10 × 10 × 5 m deep", at: w(36, 1.4, 23) },
     number: "08",
     title: "Neutral Buoyancy and EVA",
     caption: "A 10 × 10 × 5 m pool around the 3:4-scale static BAS module, served by the pump room.",
@@ -167,6 +203,8 @@ export const SCENES: SceneDef[] = [
   },
   {
     id: "mcc",
+    group: "SI",
+    callout: { req: "SI-01", name: "Mission Control Centre", value: "45 m² · six operator stations", at: w(46.5, 2.7, 42.75), subject: "MCC" },
     number: "09",
     title: "Mission Control Centre",
     caption: "Six operator stations and a video wall run the integrated mission simulator.",
@@ -180,6 +218,8 @@ export const SCENES: SceneDef[] = [
   },
   {
     id: "overview",
+    group: "CRF",
+    callout: { req: "Appendix", name: "43 numbered entries mapped", value: "10 CRF · 10 AIM · 7 SI · 16 SsET", at: w(36, 6, 25) },
     number: "10",
     title: "One Integrated Facility",
     caption: "Every system in place, built and tested against its models on the engineering bench: IoT gateway, sensor arrays, telemetry and mission-control software.",

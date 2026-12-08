@@ -1,0 +1,56 @@
+/* Mission ANTARIKSH design tokens: one visual language for the /space section and the Research Lab.
+   After the owner's theme reference (graphite surfaces, a photoreal central model, white type,
+   compact floating navigation, restrained orange engineering accent) and the EV.ENGINEER engineering
+   platform pattern (white interactive emphasis, colour that always carries a meaning).
+
+   Colour carries meaning, never decoration:
+     --ma-accent    engineering accent: the selected part, the current scene, focus rings on the 3D
+     --ma-nominal   a valid nominal condition only (always with a word: "Meets", "Nominal")
+     --ma-warning   a documented warning or attention state (always with a word)
+     --ma-critical  an actual simulated fault or critical condition (always with a word)
+     --ma-data      provenance of simulated values (with a "Simulated" tag)
+   Interactive emphasis (primary buttons, the selected tab) is white, so it never competes with a
+   state colour. */
+.theme {
+  --ma-bg: #080808;
+  --ma-bg-2: #101010;
+  --ma-panel: #171717;
+  --ma-raised: #252525;
+  --ma-glass: rgba(18, 18, 18, 0.72);
+  --ma-glass-strong: rgba(14, 14, 14, 0.9);
+  --ma-line: rgba(255, 255, 255, 0.1);
+  --ma-line-2: rgba(255, 255, 255, 0.16);
+  --ma-line-3: rgba(255, 255, 255, 0.28);
+
+  --ma-ink: #f5f5f5;
+  --ma-ink-2: #c9c9c9;
+  --ma-ink-3: #a3a3a3; /* ≥ 4.5:1 on --ma-bg and --ma-panel */
+  --ma-ink-4: #6b6b6b; /* decorative only */
+  --ma-on-light: #0a0a0a;
+
+  --ma-accent: #ff7837;
+  --ma-accent-2: #ffa071;
+  --ma-accent-soft: rgba(255, 120, 55, 0.14);
+  --ma-nominal: #a5e86d;
+  --ma-warning: #ffb454;
+  --ma-critical: #ff5252;
+  --ma-data: #9cc7ff;
+
+  --ma-display: var(--font-space-inter), Inter, "SF Pro Display", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --ma-text: var(--font-space-inter), Inter, "SF Pro Text", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --ma-mono: ui-monospace, "SF Mono", "SFMono-Regular", "JetBrains Mono", Menlo, Consolas, monospace;
+
+  --ma-r-xl: 28px;
+  --ma-r-lg: 20px;
+  --ma-r-md: 14px;
+  --ma-r-sm: 10px;
+  --ma-pad: clamp(16px, 3.2vw, 48px);
+  --ma-target: 44px;
+  --ma-shadow: 0 18px 48px rgba(0, 0, 0, 0.45), 0 1px 0 rgba(255, 255, 255, 0.04) inset;
+  --ma-blur: blur(14px) saturate(1.15);
+
+  font-family: var(--ma-text);
+  font-feature-settings: "cv11", "ss01";
+  color: var(--ma-ink);
+  background: var(--ma-bg);
+}

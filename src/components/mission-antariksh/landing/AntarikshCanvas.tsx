@@ -1,42 +1,95 @@
 "use client";
-// The WebGL canvas of the flagship cinematic. Loaded lazily, in the browser only. The director
-// advances the shared clock, drives joints from the engineering models and flies the camera along
-// each scene's shot; when paused, the visitor can turn the view (sideways drag; pinch or Ctrl/⌘ +
-// wheel to zoom), while a vertical drag still scrolls the page. Rendering stops entirely while the
-// section is off screen. Quality tiers follow the measured device (stage.tsx).
-import { useContext, useEffect, useMemo, useRef, useState } from "react";
-import { Canvas, useFrame, useThree } from "@react-three/fiber";
+// The WebGL canvas of the flagship cinematic. Loaded lazily, in the browser only, and kept mounted
+// for the life of the section (scene changes never remount it).
+//
+// Stability (R2 flicker review, docs/mission-antariksh/R2-RENDERING-REPORT.md):
+// - Both worlds stay mounted once needed: the facility always, the orbital context from scene 5
+//   on (one scene ahead, so its Earth imagery is decoded before it is shown). A world change only
+//   toggles visibility, environment, fog and the depth range; nothing is rebuilt.
+// - Within the facility the camera flies from the last pose into the next shot (no fade).
+// - Depth range per world (facility 0.1–900 m, orbit 0.5–12 000 m) keeps depth precision.
+// - The anchored label is positioned from the frame loop by writing its transform; React never
+//   re-renders per frame. Pixel ratio adapts with hysteresis and settles (no oscillation).
+//
+// Interaction: the director flies the camera while the tour plays. The first real camera change by
+// the visitor (a drag beyond 5 px, a pinch, a modifier wheel) hands the camera over and pauses the
+// tour; play resumes it with a smooth flight back into the shot. Clicking a part selects it.
+import { memo, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei/core/OrbitControls";
-import { Plane, SRGBColorSpace, Vector3 } from "three";
+import { Color, Euler, Fog, Plane, SRGBColorSpace, Vector3, type PerspectiveCamera, type Scene, type Texture, type WebGLRenderTarget } from "three";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
-import { DriverBank, FACILITY_OFFSET, Facility, HangarBackground, HangarLighting, LibraryProvider } from "../three/scene";
-import { OrbitalScene } from "../three/OrbitalScene";
+import { DriverBank, FACILITY_OFFSET, Facility, HangarLighting, LibraryProvider, makeStudioEnvironment } from "../three/scene";
+import { OrbitalScene, STATION_ROT } from "../three/OrbitalScene";
 import { DEFAULT_VIEW, LibraryContext, type ViewState } from "../three/AssemblyView";
-import { Cell, setInfoAutoReset, setLocalClipping, setTouchAction } from "../three/mutate";
-import { Apron, Effects, ToneMapper } from "../three/stage";
-import { ROOF_CUTAWAY, SCENES, driversAt } from "./cinematic";
+import { Cell, setBackground, setEnvironmentIntensity, setInfoAutoReset, setLocalClipping, setTouchAction } from "../three/mutate";
+import { Apron, Effects, ToneMapper, makeHangarEnvironment } from "../three/stage";
+import { ROOF_CUTAWAY, SCENES, driversAt, type V3 } from "./cinematic";
 import type { CinematicClock } from "./clock";
 
 const ease = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+const smooth = (x: number) => x * x * (3 - 2 * x);
 
 /** Narrow (portrait) frames pull the camera back so the shot's subject still fits across. */
 export const framingScale = (aspect: number) => (aspect >= 1.25 ? 1 : Math.pow(1.25 / aspect, 0.62));
 
-function Director({ clock, bank, approach, blackout, reducedMotion, controls }: { clock: CinematicClock; bank: DriverBank; approach: Cell; blackout: Cell; reducedMotion: boolean; controls: React.RefObject<OrbitControlsImpl | null> }) {
+/** A selected part: its ID, and the world point where it was picked (the label's anchor). */
+export interface HeroPick {
+  id: string;
+  point: V3;
+}
+
+const stationRot = new Euler(...STATION_ROT);
+
+/** World position of a scene's label anchor (orbit anchors are in the station frame). */
+export function calloutWorld(sceneIndex: number, out: Vector3) {
+  const s = SCENES[sceneIndex];
+  out.set(...s.callout.at);
+  if (s.env === "orbit") out.applyEuler(stationRot);
+  return out;
+}
+
+interface DirectorProps {
+  clock: CinematicClock;
+  bank: DriverBank;
+  approach: Cell;
+  blackout: Cell;
+  reducedMotion: boolean;
+  controls: React.RefObject<OrbitControlsImpl | null>;
+  userCamera: boolean;
+}
+
+function Director({ clock, bank, approach, blackout, reducedMotion, controls, userCamera }: DirectorProps) {
   const camera = useThree((s) => s.camera);
   const size = useThree((s) => s.size);
-  const tmp = useMemo(() => ({ p: new Vector3(), q: new Vector3(), a: new Vector3(), b: new Vector3() }), []);
+  const invalidate = useThree((s) => s.invalidate);
+  const tmp = useMemo(() => ({ p: new Vector3(), q: new Vector3(), a: new Vector3(), b: new Vector3(), fromP: new Vector3(), fromQ: new Vector3() }), []);
+  const state = useRef({ scene: -1, env: "", blend: 1, user: false });
   useFrame((_, dt) => {
     if (!reducedMotion) clock.advance(dt);
     const s = SCENES[clock.scene];
-    const u = reducedMotion ? 0.35 : ease(Math.min(1, clock.t / s.duration));
+    const st = state.current;
     const drivers = driversAt(s.id, reducedMotion ? s.duration * 0.6 : clock.t, s.duration);
     for (const [id, values] of Object.entries(drivers)) {
       if (id === "orbit") approach.set(values.approach);
       else bank.set(id, values);
     }
     blackout.set(drivers.facility?.blackout ?? 0);
-    if (!clock.playing && !reducedMotion) return;
+    const c = controls.current;
+    // A new scene, or the tour taking the camera back: fly from wherever the camera is now.
+    const resumed = st.user && !userCamera;
+    if (clock.scene !== st.scene || resumed) {
+      const cut = st.scene === -1 || st.env !== s.env || reducedMotion;
+      st.scene = clock.scene;
+      st.env = s.env;
+      st.blend = cut ? 1 : 0;
+      tmp.fromP.copy(camera.position);
+      if (c) tmp.fromQ.copy(c.target);
+      else camera.getWorldDirection(tmp.fromQ).multiplyScalar(20).add(camera.position);
+    }
+    st.user = userCamera;
+    if (userCamera) return;
+    const u = reducedMotion ? 0.35 : ease(Math.min(1, clock.t / s.duration));
     tmp.a.set(...s.from.target);
     tmp.b.set(...s.to.target);
     tmp.q.lerpVectors(tmp.a, tmp.b, u);
@@ -46,30 +99,39 @@ function Director({ clock, bank, approach, blackout, reducedMotion, controls }: 
     // Keep the shot's direction, scale its distance for narrow frames.
     const k = framingScale(size.width / Math.max(1, size.height));
     if (k !== 1) tmp.p.sub(tmp.q).multiplyScalar(k).add(tmp.q);
+    if (st.blend < 1) {
+      st.blend = Math.min(1, st.blend + Math.min(dt, 0.05) / 1.6);
+      const b = smooth(st.blend);
+      tmp.p.lerpVectors(tmp.fromP, tmp.p, b);
+      tmp.q.lerpVectors(tmp.fromQ, tmp.q, b);
+      // While paused the canvas renders on demand: keep frames coming until the flight lands.
+      invalidate();
+    }
     camera.position.copy(tmp.p);
     camera.lookAt(tmp.q);
-    controls.current?.target.copy(tmp.q);
+    c?.target.copy(tmp.q);
   });
   return null;
 }
 
 /**
- * Composition around the copy: in portrait frames the title and buttons cover the lower part, so
- * the image centre moves up; in wide frames they sit on the left, so the subject moves right.
+ * Composition around the overlays: in portrait frames the title sits at the top and the dock at
+ * the bottom, so the image centre stays mid-frame; in wide frames the copy sits on the left and
+ * (when open) the engineering panel on the right, so the subject moves into the free middle.
  */
-function Framing() {
+function Framing({ panel }: { panel: boolean }) {
   const camera = useThree((s) => s.camera);
   const width = useThree((s) => s.size.width);
   const height = useThree((s) => s.size.height);
   const invalidate = useThree((s) => s.invalidate);
   useEffect(() => {
     const aspect = width / Math.max(1, height);
-    if (aspect < 0.9) camera.setViewOffset(width, height, 0, height * 0.17, width, height);
-    else if (aspect > 1.2) camera.setViewOffset(width, height, -width * 0.15, height * 0.03, width, height);
-    else camera.setViewOffset(width, height, 0, height * 0.1, width, height);
+    if (aspect < 0.9) camera.setViewOffset(width, height, 0, height * 0.02, width, height);
+    else if (aspect > 1.2) camera.setViewOffset(width, height, -width * (panel ? 0.06 : 0.12), height * 0.02, width, height);
+    else camera.setViewOffset(width, height, 0, height * 0.04, width, height);
     invalidate();
     return () => camera.clearViewOffset();
-  }, [camera, width, height, invalidate]);
+  }, [camera, width, height, invalidate, panel]);
   return null;
 }
 
@@ -103,37 +165,185 @@ function SectionBox({ box }: { box?: { min: [number, number, number]; max: [numb
   return null;
 }
 
-/** A page-friendly pointer: one finger or a plain wheel scrolls the page; sideways drag turns. */
-function PageFriendlyControls({ controls, enabled }: { controls: React.RefObject<OrbitControlsImpl | null>; enabled: boolean }) {
+/**
+ * Environment, background, fog and depth range for the world on show. Both reflection maps are
+ * built once (the orbital one on first need) and swapped, never rebuilt.
+ */
+function WorldEnvironment({ env }: { env: "facility" | "orbit" }) {
+  const gl = useThree((s) => s.gl);
+  const scene = useThree((s) => s.scene);
+  const camera = useThree((s) => s.camera) as PerspectiveCamera;
+  const invalidate = useThree((s) => s.invalidate);
+  const maps = useRef<{ hangar?: WebGLRenderTarget<Texture>; studio?: WebGLRenderTarget<Texture> }>({});
+  const fog = useMemo(() => new Fog("#080808", 130, 320), []);
+  const bg = useMemo(() => ({ facility: new Color("#080808"), orbit: new Color("#000000") }), []);
+  useEffect(() => {
+    const m = maps.current;
+    if (env === "facility") m.hangar ??= makeHangarEnvironment(gl);
+    else m.studio ??= makeStudioEnvironment(gl);
+    const rt = env === "facility" ? m.hangar : m.studio;
+    applyWorld(scene, camera, rt!.texture, bg[env], env === "facility" ? fog : null, env === "facility" ? [0.1, 900] : [0.5, 12000]);
+    if (env === "orbit") setEnvironmentIntensity(scene, 0.35);
+    invalidate();
+  }, [env, gl, scene, camera, fog, bg, invalidate]);
+  useEffect(
+    () => () => {
+      maps.current.hangar?.dispose();
+      maps.current.studio?.dispose();
+    },
+    [],
+  );
+  return null;
+}
+
+function applyWorld(scene: Scene, camera: PerspectiveCamera, env: Texture, background: Color, fog: Fog | null, depth: [number, number]) {
+  scene.environment = env;
+  scene.fog = fog;
+  setBackground(scene, background);
+  camera.near = depth[0];
+  camera.far = depth[1];
+  camera.updateProjectionMatrix();
+}
+
+/**
+ * Page-friendly pointer handling. Outside interactive mode one finger scrolls the page vertically
+ * and a plain wheel scrolls the page; a sideways drag, a pinch or Ctrl/⌘ + wheel move the camera.
+ * In interactive mode (full screen, or the visitor's "Interact" toggle) every gesture reaches the
+ * camera and the page does not scroll behind it. The first real camera change is reported once.
+ */
+function PageFriendlyControls({ controls, interactive, onUserCamera }: { controls: React.RefObject<OrbitControlsImpl | null>; interactive: boolean; onUserCamera: () => void }) {
+  const report = useRef(onUserCamera);
+  useEffect(() => {
+    report.current = onUserCamera;
+  }, [onUserCamera]);
   useEffect(() => {
     const c = controls.current;
     const el = c?.domElement as HTMLElement | undefined;
     if (!el) return;
-    setTouchAction(el, "pan-y");
-    const wheel = (e: WheelEvent) => {
-      if (!e.ctrlKey && !e.metaKey) e.stopImmediatePropagation();
+    setTouchAction(el, interactive ? "none" : "pan-y");
+    let down: { x: number; y: number } | null = null;
+    const pointers = new Set<number>();
+    const onDown = (e: PointerEvent) => {
+      pointers.add(e.pointerId);
+      down = { x: e.clientX, y: e.clientY };
+      if (pointers.size > 1) report.current();
     };
-    el.addEventListener("wheel", wheel, { capture: true });
-    return () => el.removeEventListener("wheel", wheel, { capture: true });
-  }, [controls]);
-  return <OrbitControls ref={controls} enabled={enabled} enablePan={false} enableDamping dampingFactor={0.1} rotateSpeed={0.55} zoomSpeed={0.6} minDistance={2} maxDistance={180} />;
+    const onMove = (e: PointerEvent) => {
+      if (!down || !pointers.has(e.pointerId)) return;
+      if (Math.hypot(e.clientX - down.x, e.clientY - down.y) > 5) {
+        down = null;
+        report.current();
+      }
+    };
+    const onUp = (e: PointerEvent) => {
+      pointers.delete(e.pointerId);
+      if (pointers.size === 0) down = null;
+    };
+    const wheel = (e: WheelEvent) => {
+      if (!interactive && !e.ctrlKey && !e.metaKey) {
+        e.stopImmediatePropagation();
+        return;
+      }
+      if (interactive) e.preventDefault();
+      report.current();
+    };
+    el.addEventListener("pointerdown", onDown);
+    el.addEventListener("pointermove", onMove);
+    el.addEventListener("pointerup", onUp);
+    el.addEventListener("pointercancel", onUp);
+    el.addEventListener("wheel", wheel, { capture: true, passive: false });
+    return () => {
+      el.removeEventListener("pointerdown", onDown);
+      el.removeEventListener("pointermove", onMove);
+      el.removeEventListener("pointerup", onUp);
+      el.removeEventListener("pointercancel", onUp);
+      el.removeEventListener("wheel", wheel, { capture: true });
+    };
+  }, [controls, interactive]);
+  return <OrbitControls ref={controls} enablePan={interactive} screenSpacePanning enableDamping dampingFactor={0.1} rotateSpeed={0.55} zoomSpeed={0.6} minDistance={2} maxDistance={220} />;
 }
 
-function Adaptive() {
+/**
+ * Pixel ratio with hysteresis: after a warm-up, step down 0.25 when two consecutive windows run
+ * below 45 fps, step up when four run above 58; after the third change the ratio is fixed, so it
+ * never oscillates. At ratio 1, a further slow window switches the post chain to economy (no AO).
+ * The ceiling is the screen's own ratio (capped at `max`): a 1× screen is never rendered above 1×.
+ */
+function Adaptive({ max, onEconomy }: { max: number; onEconomy: () => void }) {
   const setDpr = useThree((s) => s.setDpr);
-  const stats = useRef({ frames: 0, time: 0, done: false });
+  const ceiling = useThree((s) => Math.max(1, Math.min(max, s.viewport.initialDpr)));
+  const st = useRef({ frames: 0, time: 0, low: 0, high: 0, dpr: 0, changes: 0, economy: false });
   useFrame((_, dt) => {
-    const s = stats.current;
-    if (s.done) return;
+    const s = st.current;
+    if (s.dpr === 0) s.dpr = ceiling;
+    if (s.changes >= 3 && s.economy) return;
     s.frames += 1;
-    if (s.frames <= 30) return;
-    s.time += dt;
-    if (s.frames >= 120) {
-      s.done = true;
-      if (s.time / 90 > 1 / 40) setDpr(1);
+    if (s.frames <= 45) return; // warm-up: shader compilation, first uploads
+    s.time += Math.min(dt, 0.25);
+    if (s.frames % 60 !== 0) return;
+    const fps = 60 / s.time;
+    s.time = 0;
+    if (fps < 45) {
+      s.low += 1;
+      s.high = 0;
+    } else if (fps > 58) {
+      s.high += 1;
+      s.low = 0;
+    } else {
+      s.low = 0;
+      s.high = 0;
+    }
+    if (s.low >= 2) {
+      s.low = 0;
+      if (s.dpr > 1 && s.changes < 3) {
+        s.dpr = Math.max(1, s.dpr - 0.25);
+        s.changes += 1;
+        setDpr(s.dpr);
+      } else if (!s.economy) {
+        s.economy = true;
+        onEconomy();
+      }
+    } else if (s.high >= 4 && s.dpr < ceiling && s.changes < 3) {
+      s.high = 0;
+      s.dpr = Math.min(ceiling, s.dpr + 0.25);
+      s.changes += 1;
+      setDpr(s.dpr);
     }
   });
   return null;
+}
+
+/** Positions the anchored label every frame (no React state); hides it behind the camera or off-frame. */
+function LabelProjector({ anchor, label, enabled, reserveRight }: { anchor: React.RefObject<Vector3 | null>; label: React.RefObject<HTMLElement | null>; enabled: boolean; /** Pixels on the right covered by the open panel. */ reserveRight: number }) {
+  const camera = useThree((s) => s.camera);
+  const size = useThree((s) => s.size);
+  const v = useMemo(() => new Vector3(), []);
+  const dir = useMemo(() => new Vector3(), []);
+  useFrame(() => {
+    const el = label.current;
+    const a = anchor.current;
+    if (!el) return;
+    if (!enabled || !a) {
+      placeLabel(el, 0, 0, false, false);
+      return;
+    }
+    camera.getWorldDirection(dir);
+    const ahead = v.copy(a).sub(camera.position).dot(dir) > 0;
+    v.copy(a).project(camera);
+    const x = ((v.x + 1) / 2) * size.width;
+    const y = ((1 - v.y) / 2) * size.height;
+    const inside = ahead && x > 8 && x < size.width - 8 - reserveRight && y > 140 && y < size.height - 96;
+    placeLabel(el, x, y, inside, x > size.width - reserveRight - 340);
+  });
+  return null;
+}
+
+function placeLabel(el: HTMLElement, x: number, y: number, show: boolean, flip: boolean) {
+  el.style.transform = `translate3d(${Math.round(x)}px, ${Math.round(y)}px, 0)`;
+  el.style.opacity = show ? "1" : "0";
+  el.style.visibility = show ? "visible" : "hidden";
+  if (flip) el.dataset.flip = "";
+  else delete el.dataset.flip;
 }
 
 /** Read-only renderer counters and a frame-time probe for performance checks (development, or ?twin-debug). */
@@ -179,57 +389,98 @@ function DebugInfo() {
   return null;
 }
 
-export default function AntarikshCanvas({ clock, quality, reducedMotion, active, onReady }: { clock: CinematicClock; quality: "high" | "low"; reducedMotion: boolean; active: boolean; onReady: () => void }) {
+export interface AntarikshCanvasProps {
+  clock: CinematicClock;
+  quality: "high" | "low";
+  reducedMotion: boolean;
+  active: boolean;
+  /** The visitor owns the camera (the director stops flying it). */
+  userCamera: boolean;
+  /** Every gesture reaches the camera (full screen, or the Interact toggle on touch screens). */
+  interactive: boolean;
+  /** The engineering panel is open on a wide frame (the subject moves into the free middle). */
+  panel: boolean;
+  /** Show the anchored label. */
+  labels: boolean;
+  /** The selected part, if any (it replaces the scene's own highlight and label). */
+  pick: HeroPick | null;
+  label: React.RefObject<HTMLElement | null>;
+  onReady: () => void;
+  onUserCamera: () => void;
+  onPick: (pick: HeroPick | null) => void;
+}
+
+function AntarikshCanvas({ clock, quality, reducedMotion, active, userCamera, interactive, panel, labels, pick, label, onReady, onUserCamera, onPick }: AntarikshCanvasProps) {
   const [bank] = useState(() => new DriverBank());
   const [approach] = useState(() => new Cell(40));
   const [blackout] = useState(() => new Cell(0));
   const [scene, setScene] = useState(clock.scene);
   const [playing, setPlaying] = useState(clock.playing);
+  const [economy, setEconomy] = useState(false);
   const controls = useRef<OrbitControlsImpl>(null);
+  const anchor = useRef<Vector3 | null>(null);
   useEffect(() => clock.onScene(setScene), [clock]);
-  useEffect(() => {
-    const id = window.setInterval(() => setPlaying(clock.playing), 300);
-    return () => window.clearInterval(id);
-  }, [clock]);
+  useEffect(() => clock.onPlaying(setPlaying), [clock]);
   const def = SCENES[scene];
+  const env = def.env;
+  // The orbital world mounts one scene ahead (Earth imagery decodes before it is shown) and stays.
+  const [orbitMounted, setOrbitMounted] = useState(false);
+  if (!orbitMounted && (scene >= 4 || env === "orbit")) setOrbitMounted(true);
+  // The label's anchor: the picked point, else the scene's own.
+  useEffect(() => {
+    anchor.current = pick ? new Vector3(...pick.point) : calloutWorld(scene, new Vector3());
+  }, [pick, scene]);
   const high = quality === "high";
-  const view: ViewState = useMemo(() => ({ ...DEFAULT_VIEW, ...(def.xray ? { xray: true, showInternal: true } : {}), ...(def.section ? { showInternal: true } : {}), ...(def.cutaway ? { skip: new Set(ROOF_CUTAWAY) } : {}) }), [def.xray, def.section, def.cutaway]);
+  // Only a part the visitor picks turns orange. The scene's subject is marked by its callout and
+  // anchor dot, never by tinting the whole assembly, so its detail stays readable.
+  const selected = pick?.id ?? null;
+  const view: ViewState = useMemo(
+    () => ({ ...DEFAULT_VIEW, selected, ...(def.xray ? { xray: true, showInternal: true } : {}), ...(def.section ? { showInternal: true } : {}), ...(def.cutaway ? { skip: new Set(ROOF_CUTAWAY) } : {}) }),
+    [def.xray, def.section, def.cutaway, selected],
+  );
   // Touch devices keep shadows and tone mapping but skip ambient occlusion and MSAA (battery, heat).
   const touch = useMemo(() => typeof window !== "undefined" && window.matchMedia("(pointer: coarse)").matches, []);
+  const maxDpr = high ? (touch ? 2 : 1.75) : 1;
+  const onFacilityPick = (id: string, e: ThreeEvent<MouseEvent>) => onPick({ id, point: [e.point.x, e.point.y, e.point.z] });
   return (
     <Canvas
       frameloop={active ? (playing ? "always" : "demand") : "never"}
-      shadows={high}
-      dpr={high ? [1, 1.75] : 1}
+      shadows={high ? "percentage" : false}
+      dpr={[1, maxDpr]}
       gl={{ antialias: !high, alpha: false, powerPreference: "high-performance", stencil: false }}
-      camera={{ fov: 36, near: 0.1, far: 12000, position: [26, 9, 34] }}
+      camera={{ fov: 36, near: 0.1, far: 900, position: [26, 9, 34] }}
       onCreated={({ gl }) => {
         gl.outputColorSpace = SRGBColorSpace;
-        gl.setClearColor("#0b1017", 1);
+        gl.setClearColor("#080808", 1);
         onReady();
       }}
+      onPointerMissed={() => pick && onPick(null)}
       aria-hidden="true"
     >
       <ToneMapper post={high} exposure={high ? 1 : 1.05} />
+      <WorldEnvironment env={env} />
       <LibraryProvider shadows={high}>
-        {def.env === "orbit" ? (
-          <OrbitalScene approach={approach} playing={playing && !reducedMotion} />
-        ) : (
-          <>
-            <HangarBackground />
-            <HangarLighting blackout={blackout} shadows={high} />
-            <Apron />
-            <Facility bank={bank} state={view} />
-            <SectionBox box={def.section} />
-          </>
+        <group visible={env === "facility"}>
+          <HangarLighting blackout={blackout} shadows={high} environment={false} active={env === "facility"} />
+          <Apron />
+          <Facility bank={bank} state={view} onPick={onFacilityPick} />
+          {env === "facility" && <SectionBox box={def.section} />}
+        </group>
+        {orbitMounted && (
+          <group visible={env === "orbit"}>
+            <OrbitalScene approach={approach} playing={playing && !reducedMotion && env === "orbit"} environment={false} />
+          </group>
         )}
       </LibraryProvider>
-      <Director clock={clock} bank={bank} approach={approach} blackout={blackout} reducedMotion={reducedMotion} controls={controls} />
-      <Framing />
-      <PageFriendlyControls controls={controls} enabled={!playing} />
-      {high && <Effects ao={!touch} aoRadius={def.env === "orbit" ? 3 : 1.6} intensity={def.env === "orbit" ? 1.2 : 2.2} />}
-      {high && <Adaptive />}
+      <Director clock={clock} bank={bank} approach={approach} blackout={blackout} reducedMotion={reducedMotion} controls={controls} userCamera={userCamera} />
+      <Framing panel={panel} />
+      <PageFriendlyControls controls={controls} interactive={interactive} onUserCamera={onUserCamera} />
+      <LabelProjector anchor={anchor} label={label} enabled={labels} reserveRight={panel ? 420 : 0} />
+      {high && <Effects ao={!touch && !economy} msaa={touch || economy ? 0 : 4} aoRadius={env === "orbit" ? 3 : 1.6} intensity={env === "orbit" ? 1.2 : 2.2} />}
+      {high && <Adaptive max={maxDpr} onEconomy={() => setEconomy(true)} />}
       <DebugInfo />
     </Canvas>
   );
 }
+
+export default memo(AntarikshCanvas);
