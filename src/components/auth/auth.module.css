@@ -131,6 +131,7 @@
 .close:focus-visible,
 .primary:focus-visible,
 .secondary:focus-visible,
+.linkButton:focus-visible,
 .noticeClose:focus-visible {
   outline: 2px solid var(--auth-focus);
   outline-offset: 2px;
@@ -520,6 +521,137 @@
   .secondary {
     flex: none;
     width: 100%;
+  }
+}
+
+/* ── Demo-access request (card and dialog) ──────────────────────────────── */
+
+/* Stacked, full-width actions: the request's labels are too long to share a row. */
+.actionsStack {
+  flex-direction: column;
+  gap: 10px;
+}
+
+.actionsStack .primary,
+.actionsStack .secondary {
+  flex: none;
+  width: 100%;
+  gap: 10px;
+  padding: 10px 18px;
+  white-space: normal;
+  text-align: center;
+  line-height: 1.3;
+}
+
+.actionsTight {
+  margin-top: 14px;
+}
+
+.secondary:disabled,
+.linkButton:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+/* "Authentication successful" / "Signed in": a quiet line, the accent only on the tick. */
+.signedIn {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0 0 12px;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--auth-text-2);
+}
+
+.signedIn svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+  color: var(--auth-accent);
+}
+
+.signedInEmail {
+  font-weight: 500;
+  color: var(--auth-text-3);
+  overflow-wrap: anywhere;
+}
+
+.demoDetails {
+  display: grid;
+  gap: 10px;
+  margin: 18px 0 0;
+  padding: 14px 16px;
+  border: 1px solid var(--auth-border);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.demoDetails div {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  gap: 12px;
+  align-items: baseline;
+}
+
+.demoDetails dt {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--auth-text-3);
+}
+
+.demoDetails dd {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--auth-text);
+  overflow-wrap: anywhere;
+}
+
+/* The request's status: neutral, never a confirmation. */
+.demoStatus {
+  margin: 14px 0 0;
+  padding: 12px 14px;
+  border: 1px solid var(--auth-border);
+  border-left: 2px solid var(--auth-accent);
+  border-radius: 12px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--auth-text);
+}
+
+.demoStatus + .text,
+div[role="status"] + .text {
+  margin-top: 12px;
+}
+
+.linkButton {
+  display: inline;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--auth-accent);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+/* The touch target of an inline text button: the line around it, made taller. */
+.note:has(.linkButton) {
+  padding: 6px 0;
+  line-height: 2;
+}
+
+@media (max-width: 480px) {
+  .demoDetails div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
   }
 }
 

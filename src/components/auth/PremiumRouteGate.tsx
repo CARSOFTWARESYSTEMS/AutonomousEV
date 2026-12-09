@@ -4,6 +4,9 @@ import { useEffect, useId, useRef } from "react";
 import type { ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { CATEGORY_HOME, routeConfigFor, type PremiumAuthRoute } from "@/config/premiumAuthRoutes";
+import { trackDemo } from "@/lib/auth/analytics";
+import { hasDemoAccess } from "@/lib/auth/demoAccess";
+import { takeRequestFor } from "@/lib/auth/demoAccessState";
 import { useAuth } from "./AuthProvider";
 import PremiumLoginCard from "./PremiumLoginCard";
 import styles from "./auth.module.css";
@@ -15,17 +18,20 @@ import styles from "./auth.module.css";
 
 /**
  * Whether the current required-login page must stay locked: until the session
- * is known, and for a visitor who is not signed in. Hosts without a sign-in
- * service (local development, previews) are never locked; where the service
- * is configured but not answering, the page stays locked.
+ * is known, for a visitor who is not signed in, and — on a demoAccess page —
+ * for a signed-in visitor without demo access (`demoLocked`). Hosts without a
+ * sign-in service (local development, previews) are never locked; where the
+ * service is configured but not answering, the page stays locked.
  *
  * Coming back from sign-in, the page appears after the browser has already
  * looked for its #hash, so this scrolls there once the page is unlocked.
  */
-export function usePremiumLock(scrollOnUnlock = true): { route: PremiumAuthRoute | null; locked: boolean } {
+export function usePremiumLock(scrollOnUnlock = true): { route: PremiumAuthRoute | null; locked: boolean; demoLocked: boolean } {
   const route = routeConfigFor(usePathname());
-  const { status } = useAuth();
-  const locked = route?.access === "required-login" && status !== "authenticated" && status !== "none";
+  const { status, roles } = useAuth();
+  const required = route?.access === "required-login";
+  const demoLocked = required && route?.demoAccess === true && status === "authenticated" && !hasDemoAccess(roles);
+  const locked = (required && status !== "authenticated" && status !== "none") || demoLocked;
 
   const wasLocked = useRef(false);
   useEffect(() => {
@@ -33,7 +39,7 @@ export function usePremiumLock(scrollOnUnlock = true): { route: PremiumAuthRoute
     wasLocked.current = locked;
   }, [locked, scrollOnUnlock]);
 
-  return { route, locked };
+  return { route, locked, demoLocked };
 }
 
 function scrollToHash() {
@@ -56,8 +62,24 @@ function scrollToHash() {
 export default function PremiumRouteGate({ children }: { children: ReactNode }) {
   // A page with a public preview scrolls to its own #hash (PremiumContent).
   const { route, locked } = usePremiumLock(!routeConfigFor(usePathname())?.publicPreview);
+  useDemoApprovalGreeting(route, locked);
   if (!locked || !route || route.publicPreview) return <>{children}</>;
   return <Gate key={route.path} route={route} />;
+}
+
+/**
+ * A demoAccess page this browser asked for now opens: say so once. Approval
+ * comes from an Admin in Intern2026, never from the request itself; the site
+ * only notices it here, in the session's roles.
+ */
+function useDemoApprovalGreeting(route: PremiumAuthRoute | null, locked: boolean) {
+  const { status, site, announce } = useAuth();
+  useEffect(() => {
+    if (!route?.demoAccess || locked || status !== "authenticated" || !site) return;
+    if (!takeRequestFor(route.path, Date.now())) return;
+    trackDemo("demo_access_granted", site, route.label, "granted");
+    announce(`Demo access approved. Welcome to ${route.label}.`);
+  }, [route, locked, status, site, announce]);
 }
 
 function Gate({ route }: { route: PremiumAuthRoute }) {

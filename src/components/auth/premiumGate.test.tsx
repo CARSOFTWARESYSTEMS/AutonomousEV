@@ -277,11 +277,22 @@ describe("layout gate, for a route without a public preview", () => {
     expect(content()).not.toBeNull();
   });
 
-  it("is signed in without a membership: the page shows, protected data stays a server decision", async () => {
+  it("is signed in without a membership on a sign-in-only page: the page shows, protected data stays a server decision", async () => {
+    pathname = "/internships";
     serveSessions({ ...SIGNED_IN, roles: [] });
     render(layoutOnly());
     await settle();
     expect(content()).not.toBeNull();
+  });
+
+  it("is signed in without a membership on a demo-access page: the card offers the request, never the page", async () => {
+    serveSessions({ ...SIGNED_IN, roles: [] });
+    render(layoutOnly());
+    await settle();
+    expect(content()).toBeNull();
+    expect(screen.getByRole("main")).toHaveAttribute("data-auth-prompt", "off");
+    expect(screen.getAllByRole("heading", { level: 1, name: "Request Demo Access" })).toHaveLength(1);
+    expect(screen.getByRole("link", { name: "Back to Space" })).toHaveAttribute("href", "/space");
   });
 
   it("gates a premium page reached by in-app navigation", async () => {

@@ -9,6 +9,8 @@ import { ArrowRight, ArrowUpRight } from "lucide-react";
 import PropulsionTwinCardVisual from "../PropulsionTwinCardVisual";
 import { APEX_ENTRY_HREF } from "../PartnersEcosystem";
 import { APEX_OFFICIAL_SITE_URL } from "@/data/apex/site";
+import ProtectedPlatformLink from "@/components/auth/ProtectedPlatformLink";
+import type { PROTECTED_PLATFORMS } from "@/config/demoAccess";
 import { apexImage, imageFile, imageSrcSet } from "@/data/apex/images";
 import ShowcaseVisual from "./ShowcaseVisual";
 import SolarDiagram from "../../satellite-energy-academy/components/SolarDiagram";
@@ -33,7 +35,14 @@ interface Item {
   description: string[];
   cta: { label: string; href: string; track?: Record<string, string> };
   /** Further actions under the primary one (the CubeTwin row: Keynote and the CubeTwin Platform). */
-  secondary?: { label: string; href: string; external?: boolean; track?: Record<string, string> }[];
+  secondary?: {
+    label: string;
+    href: string;
+    external?: boolean;
+    /** A platform that opens only after sign-in and demo access (src/config/demoAccess.ts); its href is the platform's. */
+    protect?: keyof typeof PROTECTED_PLATFORMS;
+    track?: Record<string, string>;
+  }[];
   note: React.ReactNode;
   visual: { topic: ShowcaseTopic; name: string; label: string; caption: string; poster: React.ReactNode; animated?: boolean } | "apex";
   flagship?: boolean;
@@ -107,7 +116,7 @@ const ITEMS: Item[] = [
     cta: { label: "Explore CubeTwin", href: "/space/cubesat" },
     secondary: [
       { label: "Keynote", href: "/space/cubesat/keynote", track: project("cubetwin_keynote") },
-      { label: "Explore CubeTwin Platform", href: "https://cubetwin.ev.engineer/", external: true, track: project("cubetwin_platform") },
+      { label: "Explore CubeTwin Platform", href: "https://cubetwin.ev.engineer/", external: true, protect: "cubetwin", track: project("cubetwin_platform") },
     ],
     note: "Educational R&D prototype · Simulated data · Not flight software.",
     visual: {
@@ -279,7 +288,12 @@ export default function TutorialShowcase() {
                   {item.secondary && (
                     <div className={styles.ctaRow}>
                       {item.secondary.map((a) =>
-                        a.external ? (
+                        a.protect ? (
+                          <ProtectedPlatformLink key={a.href} platform={a.protect} returnHash={`#tutorial-${item.key}`} className={styles.ctaSecondary} {...a.track}>
+                            {a.label} <ArrowUpRight size={16} aria-hidden="true" />
+                            <span className={styles.srOnly}> (opens in a new tab)</span>
+                          </ProtectedPlatformLink>
+                        ) : a.external ? (
                           <a key={a.href} href={a.href} className={styles.ctaSecondary} target="_blank" rel="noopener noreferrer" {...a.track}>
                             {a.label} <ArrowUpRight size={16} aria-hidden="true" />
                             <span className={styles.srOnly}> (opens in a new tab)</span>

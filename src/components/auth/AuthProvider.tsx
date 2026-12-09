@@ -2,7 +2,11 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { trackAuth, type AuthEventName } from "@/lib/auth/analytics";
+import { PROTECTED_PLATFORMS } from "@/config/demoAccess";
+import { routeConfigFor } from "@/config/premiumAuthRoutes";
+import { trackAuth, trackDemo, type AuthEventName } from "@/lib/auth/analytics";
+import { hasDemoAccess } from "@/lib/auth/demoAccess";
+import { peekContinueTo } from "@/lib/auth/demoAccessState";
 import { currentLoginContext, type SiteLoginTrigger } from "@/lib/auth/loginContext";
 import {
   announceSessionChange,
@@ -33,25 +37,41 @@ interface AuthState {
   status: AuthStatus;
   site: AuthSite | null;
   user: AuthUser | null;
+  /** The session's roles for this site's Partner; empty unless signed in. Demo access reads them. */
+  roles: readonly string[];
+}
+
+export interface StartLoginOptions {
+  /** What the sign-in is for, when it is not the page itself ("CubeTwin Platform"). */
+  label?: string;
+  /** Where on the page to return to, when it is not the current #hash. */
+  hash?: string;
 }
 
 interface AuthContextValue extends AuthState {
   workspaceUrl: string | null;
+  /** A Login click in this tab has just come back signed in (this page load). */
+  justSignedIn: boolean;
   /** Re-reads the session and resolves with the status it leaves. */
   refresh: () => Promise<AuthStatus>;
   /** Sends the browser to this site's sign-in, returning to the current page. */
-  startLogin: (trigger: SiteLoginTrigger) => void;
+  startLogin: (trigger: SiteLoginTrigger, options?: StartLoginOptions) => void;
   signOut: () => Promise<void>;
+  /** A short message in the sign-in notice. */
+  announce: (text: string, tone?: AuthNoticeMessage["tone"]) => void;
 }
 
 const AuthContext = createContext<AuthContextValue>({
   status: "none",
   site: null,
   user: null,
+  roles: [],
   workspaceUrl: null,
+  justSignedIn: false,
   refresh: async () => "none",
   startLogin: () => {},
   signOut: async () => {},
+  announce: () => {},
 });
 
 export const useAuth = () => useContext(AuthContext);
@@ -69,11 +89,28 @@ const VISIBILITY_RECHECK_MS = 15_000;
 const sameUser = (a: AuthUser | null, b: AuthUser | null) =>
   a === b || (a !== null && b !== null && a.id === b.id && a.name === b.name && a.email === b.email);
 
-const INITIAL_STATE: AuthState = { status: "loading", site: null, user: null };
+const sameRoles = (a: readonly string[], b: readonly string[]) => a.length === b.length && a.every((role, i) => role === b[i]);
+
+const NO_ROLES: readonly string[] = [];
+
+const INITIAL_STATE: AuthState = { status: "loading", site: null, user: null, roles: NO_ROLES };
+
+/**
+ * A demo-access sign-in that has just come back: the page's own (a
+ * demoAccess route) or the platform its Login was for.
+ */
+function demoSignInTarget(): string | null {
+  const route = routeConfigFor(window.location.pathname);
+  if (route?.demoAccess) return route.label;
+  const key = peekContinueTo(Date.now());
+  const platform = Object.values(PROTECTED_PLATFORMS).find((p) => p.id === key);
+  return platform?.name ?? null;
+}
 
 export default function AuthProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<AuthState>(INITIAL_STATE);
   const [notice, setNotice] = useState<AuthNoticeMessage | null>(null);
+  const [justSignedIn, setJustSignedIn] = useState(false);
   // Mirrors `state` for callbacks; only apply() changes either.
   const stateRef = useRef(INITIAL_STATE);
   const checkSeq = useRef(0);
@@ -86,7 +123,7 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
 
   const apply = useCallback((next: AuthState) => {
     const prev = stateRef.current;
-    if (prev.status === next.status && prev.site === next.site && sameUser(prev.user, next.user)) return;
+    if (prev.status === next.status && prev.site === next.site && sameUser(prev.user, next.user) && sameRoles(prev.roles, next.roles)) return;
     stateRef.current = next;
     setState(next);
   }, []);
@@ -94,7 +131,7 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
   const refresh = useCallback(async (): Promise<AuthStatus> => {
     const site = authSiteForHost(window.location.hostname);
     if (!site) {
-      apply({ status: "none", site: null, user: null });
+      apply({ status: "none", site: null, user: null, roles: NO_ROLES });
       return "none";
     }
     const seq = ++checkSeq.current;
@@ -105,21 +142,24 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
     const prev = stateRef.current;
     if (result.kind === "unavailable") {
       // Only the first answer decides that sign-in is unavailable; a failed re-check keeps what the visitor sees.
-      if (prev.status === "loading") apply({ status: "unavailable", site, user: null });
+      if (prev.status === "loading") apply({ status: "unavailable", site, user: null, roles: NO_ROLES });
       return stateRef.current.status;
     }
 
     // A Login click in this tab that has now come back: signed in, or not (failed or cancelled).
     const trigger = takeLoginPending(Date.now());
     if (result.kind === "authenticated") {
-      apply({ status: "authenticated", site, user: result.user });
+      apply({ status: "authenticated", site, user: result.user, roles: result.roles });
       if (trigger) {
+        setJustSignedIn(true);
         trackAuth("login_success_return", site, { trigger });
         if (trigger === "premium_route_required") trackAuth("premium_route_login_success", site, { trigger });
+        const demoTarget = demoSignInTarget();
+        if (demoTarget) trackDemo("demo_login_success", site, demoTarget, hasDemoAccess(result.roles) ? "granted" : "demo_required");
         announceSessionChange(Date.now());
       }
     } else {
-      apply({ status: "anonymous", site, user: null });
+      apply({ status: "anonymous", site, user: null, roles: NO_ROLES });
       if (trigger) announce("Sign-in wasn’t completed. You can keep browsing, or log in again from the menu.");
     }
     return stateRef.current.status;
@@ -154,10 +194,15 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, [refresh]);
 
-  const startLogin = useCallback((trigger: SiteLoginTrigger) => {
+  const startLogin = useCallback((trigger: SiteLoginTrigger, options: StartLoginOptions = {}) => {
     const { site } = stateRef.current;
     // Read at click time, so the return is the page the visitor is on now, after any in-app navigation.
-    const href = loginHref(window.location, currentLoginContext(trigger));
+    const { hostname, pathname, search, hash } = window.location;
+    const context = currentLoginContext(trigger);
+    const href = loginHref(
+      { hostname, pathname, search, hash: options.hash ?? hash },
+      options.label ? { ...context, label: options.label } : context,
+    );
     if (!site || !href) return;
     trackAuth(LOGIN_START_EVENTS[trigger], site, { trigger });
     markLoginPending(trigger, Date.now());
@@ -172,7 +217,8 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
       return;
     }
     checkSeq.current++;
-    apply({ status: "anonymous", site, user: null });
+    apply({ status: "anonymous", site, user: null, roles: NO_ROLES });
+    setJustSignedIn(false);
     quietPromptForSession();
     announceSessionChange(Date.now());
     announce("You’re signed out of this site.");
@@ -182,11 +228,13 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
     () => ({
       ...state,
       workspaceUrl: state.site ? workspaceUrlFor(state.site) : null,
+      justSignedIn,
       refresh,
       startLogin,
       signOut,
+      announce,
     }),
-    [state, refresh, startLogin, signOut],
+    [state, justSignedIn, refresh, startLogin, signOut, announce],
   );
 
   return (

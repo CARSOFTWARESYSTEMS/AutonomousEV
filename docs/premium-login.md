@@ -28,8 +28,10 @@ data is delivered**, never by the route table. A server route or proxy calls
 
 **Authentication alone is never authorization.** A visitor who signed in with
 no membership (`roles: []`, shown to Admins as *Authenticated · No
-Membership*) may see premium pages and must get no protected functionality.
-This site has no such server routes today.
+Membership*) may see sign-in-only premium pages and must get no protected
+functionality. This site has no such server routes today. Demo-access pages
+(§2a) hide their full experience from such visitors too. That is still a
+browser-side gate, not access control.
 
 ## 2. Which pages ask for a sign-in
 
@@ -44,6 +46,71 @@ One table: [`src/config/premiumAuthRoutes.ts`](../src/config/premiumAuthRoutes.t
 Paths match exactly. An address that serves the same page through a rewrite
 must be listed too: `/workshop` is `/internships` (`next.config.ts`), so both
 are listed — otherwise the second address would be a way round.
+
+## 2a. Demo access (WhatsApp requests)
+
+Ten required-login pages also need **demo access**: `demoAccess: true` in the
+route table. These are the Space and Aerospace premium pages: UFlight 3D,
+Satellite Engineering and its Interactive 3D page, Everyday Applications,
+Model Rocketry, CubeSat, Space Station, Human Spaceflight and both Rocket
+Engine Digital Twins. `/internships` and `/workshop` stay sign-in only. The
+**Explore CubeTwin Platform** button on `/space` works the same way
+(`PROTECTED_PLATFORMS` in `src/config/demoAccess.ts`).
+
+**Who has demo access.** A visitor has it when `/api/auth/session` reports any
+role for the site's Partner: an Active membership, or Platform Admin. A visitor
+signed in without one (*Authenticated · No Membership*, `roles: []`) keeps the
+page's public preview and gets the **Request Demo Access** dialog instead.
+Authorization stays Intern2026's. This site only reads the roles.
+
+**The journey.** Login (the existing flow, which returns to the exact URL).
+Signed in without a role, the dialog opens by itself once per page per tab.
+It shows the session's email, the page's name and its URL, and offers
+**Request Demo Access via WhatsApp**. That opens WhatsApp Click-to-Chat
+(`https://wa.me/919108206147?text=…`) in a new tab with this predefined message:
+
+```
+Hello Team,
+
+I would like to request demo access to the following platform.
+
+URL: <the page asked for>
+
+Registered Email: <the signed-in email>
+
+Kindly provide me with demo access.
+
+Thank you.
+```
+
+The visitor presses Send in WhatsApp themselves. When they come back to the
+tab, the site re-reads the session and shows a neutral status: *If you have
+sent your WhatsApp request, our team will review it.* The card beside the
+preview keeps **Request Demo Access** and **Check access again**.
+
+**Approving a request.** In the Intern2026 dashboard (Admin → Users or
+Invitations) on the **requesting site's Partner**, give the email an Active
+membership. EV.ENGINEER hosts use `ev-engineer`, `aerospace.gamyaa.in` uses
+`gamyaa`, `aerospace.stellrspace.com` uses `stellr-space`. Roles are read on
+every session check, so the visitor's next **Check access again**, tab return
+or page load opens the page without signing in again. A browser that made the
+request greets the approval once (*Demo access approved…*).
+
+> **Choose the role with care.** Any membership role opens the demo pages,
+> but every role also opens that Partner's Engineering Command Center
+> (Viewer: read-only dashboards, stories, reports and people). Intern2026 has
+> no demo-only role today.
+
+**What the site can't know.** WhatsApp Click-to-Chat reports nothing back.
+Opening WhatsApp, closing it or coming back is never treated as a sent
+request. There is no "sent" status or event.
+
+**Where things live.** WhatsApp number: `src/config/demoAccess.ts`. Message,
+link and URL rules: `src/lib/auth/demoAccess.ts`. The URL in a request must be
+https on a host in `AUTH_SITES` or a protected platform's host; credential
+parameters (`token`, `code`, `state`, `session_id`…) and ad-click tags (`utm_*`,
+`gclid`, `fbclid`…) are removed. Browser state (`demoAccessState.ts`) holds
+route paths, platform ids and times only: never an email, message or link.
 
 ## 3. Search engines: public previews
 
@@ -83,6 +150,23 @@ never a name, email, role, token or session id.
 | `premium_route_login_success` | Back from that sign-in, signed in | — |
 | `login_header_click`, `login_success_return`, `workspace_open` | Unchanged | — |
 
+Demo-access events carry `site`, `hostname`, `page_path`, `platform_name`,
+`authentication_provider` (`google`) and `access_status` (`signed_out`,
+`demo_required` or `granted`). They never carry the email, the requested URL's
+query, the message or the WhatsApp link. GA collects device category itself.
+The dialog is `data-track-manual`, and its WhatsApp control is a button, not a
+link, so neither the site's click listener nor GA4's automatic outbound-click
+measurement sees the `wa.me` URL, which contains the email.
+
+| Event | When |
+|---|---|
+| `demo_login_started` | Login on a demo-access page or the CubeTwin Platform button |
+| `demo_login_success` | Back from that sign-in, signed in (`access_status` says whether access is there) |
+| `demo_access_modal_viewed` | Request Demo Access dialog shown |
+| `demo_whatsapp_clicked` | Request Demo Access via WhatsApp pressed |
+| `demo_website_returned` | Back in the tab after WhatsApp opened (not proof of a sent message) |
+| `demo_access_granted` | A target this browser asked for now opens |
+
 `trigger` values changed from `header` / `prompt` / `timer` to
 `header_login` / `five_minute_prompt` / `premium_route_required`. GA reports,
 explorations, audiences or conversions built on the old names or values must
@@ -110,8 +194,21 @@ checklist (its `docs/auth/multi-domain-sso.md`) covers the first three; then:
       for five minutes: the prompt opens once with Login and Continue Browsing;
       Continue Browsing keeps it away for a day.
 - [ ] **No membership:** sign in with a Google account that has no membership:
-      premium pages open, `/api/auth/session` shows `roles: []`, and the
+      `/internships` opens, `/api/auth/session` shows `roles: []`, and the
       dashboard's Users page lists the account as *Authenticated · No Membership*.
+- [ ] **Demo access:** with that account, open
+      `https://aerospace.ev.engineer/space/satellite-engineering`: the preview
+      stays and the Request Demo Access dialog shows the email, the page and
+      its URL. **Request Demo Access via WhatsApp** opens WhatsApp with the
+      message filled in. Come back: the status is neutral and the page stays
+      locked. Give the account a membership on `ev-engineer` in the
+      dashboard, then press **Check access again**: the page opens with no new
+      sign-in, and *Demo access approved* shows once. Repeat on a phone, with
+      WhatsApp installed and without it.
+- [ ] **CubeTwin Platform:** on `/space`, signed out, **Explore CubeTwin
+      Platform** asks for Login and comes back to the CubeTwin row. Without a
+      membership, it offers the request for `https://cubetwin.ev.engineer/`.
+      With one, it opens the platform.
 - [ ] **Phones:** repeat the exact-return and prompt checks on iOS Safari and
       Android Chrome (bottom-sheet prompt, Login returning to the page).
 - [ ] **Search Console:** URL Inspection → *Test live URL* on `/internships`
@@ -128,3 +225,7 @@ checklist (its `docs/auth/multi-domain-sso.md`) covers the first three; then:
 | `src/components/auth/PremiumRouteGate.tsx` | Root-layout fallback gate; the shared lock hook |
 | `src/components/auth/LoginPrompt.tsx` | The optional five-minute prompt |
 | `src/lib/auth/sites.ts`, `loginContext.ts` | Login host per site; trigger and page label sent with Login |
+| `src/config/demoAccess.ts` | WhatsApp number; protected platforms (CubeTwin) |
+| `src/lib/auth/demoAccess.ts`, `demoAccessState.ts` | Who has demo access; message, link and URL rules; UX state |
+| `src/components/auth/DemoAccessDialog.tsx`, `DemoAccessPanel.tsx`, `useDemoRequest.ts` | The request dialog, the card's demo state, opening WhatsApp and the return |
+| `src/components/auth/ProtectedPlatformLink.tsx` | The CubeTwin Platform button |

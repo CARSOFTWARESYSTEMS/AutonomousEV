@@ -17,6 +17,11 @@
 //                   - otherwise — the bare premium login gate (root layout).
 //                   Never the full page behind either; Login returns to the
 //                   exact URL.
+//                   - demoAccess: true — signing in is not enough: the full
+//                     page also needs demo access, a role for the site's
+//                     Partner in the session (src/lib/auth/demoAccess.ts).
+//                     A signed-in visitor without one keeps the preview and
+//                     gets the Request Demo Access dialog (WhatsApp) instead.
 //
 // Paths match exactly (a trailing slash is ignored): listing
 // /space/satellite-engineering does not cover /space/satellite-engineering/x.
@@ -37,7 +42,8 @@
 //   authenticated + active membership + correct domain/partner
 //   + required role/permission
 // "Authenticated · No Membership" visitors (signed in, roles: []) may see
-// premium pages and must get no protected functionality.
+// sign-in-only premium pages and must get no protected functionality;
+// demoAccess pages show them only the preview (a browser decision too).
 
 import { fromHostVariant } from "@/data/space-host-brands";
 
@@ -57,6 +63,12 @@ export interface PremiumAuthRoute {
    * layout's gate replaces the whole page.
    */
   publicPreview?: boolean;
+  /**
+   * required-login only: the full page also needs demo access (any role for
+   * the site's Partner). Signed in without it, the visitor is offered a
+   * WhatsApp demo-access request. A test checks it is never set elsewhere.
+   */
+  demoAccess?: boolean;
 }
 
 /** Pages not listed below. */
@@ -66,6 +78,7 @@ export const premiumAuthRoutes: readonly PremiumAuthRoute[] = [
   {
     path: "/aerospace/uflight-3d",
     access: "required-login",
+    demoAccess: true,
     publicPreview: true,
     category: "aerospace",
     label: "UFlight 3D",
@@ -73,6 +86,7 @@ export const premiumAuthRoutes: readonly PremiumAuthRoute[] = [
   {
     path: "/space/satellite-engineering",
     access: "required-login",
+    demoAccess: true,
     publicPreview: true,
     category: "space",
     label: "Satellite Engineering",
@@ -80,6 +94,7 @@ export const premiumAuthRoutes: readonly PremiumAuthRoute[] = [
   {
     path: "/space/satellite-engineering/interactive-3d",
     access: "required-login",
+    demoAccess: true,
     publicPreview: true,
     category: "space",
     label: "Interactive 3D Satellite",
@@ -87,6 +102,7 @@ export const premiumAuthRoutes: readonly PremiumAuthRoute[] = [
   {
     path: "/space/everyday-applications",
     access: "required-login",
+    demoAccess: true,
     publicPreview: true,
     category: "space",
     label: "Everyday Applications",
@@ -94,6 +110,7 @@ export const premiumAuthRoutes: readonly PremiumAuthRoute[] = [
   {
     path: "/space/model-rocketry",
     access: "required-login",
+    demoAccess: true,
     publicPreview: true,
     category: "space",
     label: "Model Rocketry",
@@ -101,6 +118,7 @@ export const premiumAuthRoutes: readonly PremiumAuthRoute[] = [
   {
     path: "/space/cubesat",
     access: "required-login",
+    demoAccess: true,
     publicPreview: true,
     category: "space",
     label: "CubeSat / CubeTwin",
@@ -128,6 +146,7 @@ export const premiumAuthRoutes: readonly PremiumAuthRoute[] = [
   {
     path: "/space/space-station",
     access: "required-login",
+    demoAccess: true,
     publicPreview: true,
     category: "space",
     label: "Space Station",
@@ -135,6 +154,7 @@ export const premiumAuthRoutes: readonly PremiumAuthRoute[] = [
   {
     path: "/space/human-spaceflight",
     access: "required-login",
+    demoAccess: true,
     publicPreview: true,
     category: "space",
     label: "Human Spaceflight Lab",
@@ -142,6 +162,7 @@ export const premiumAuthRoutes: readonly PremiumAuthRoute[] = [
   {
     path: "/space/rocket-engine-digital-twin",
     access: "required-login",
+    demoAccess: true,
     publicPreview: true,
     category: "space",
     label: "Rocket Engine Digital Twin",
@@ -149,6 +170,7 @@ export const premiumAuthRoutes: readonly PremiumAuthRoute[] = [
   {
     path: "/space/rocket-engine-digital-twin-advanced",
     access: "required-login",
+    demoAccess: true,
     publicPreview: true,
     category: "space",
     label: "Advanced Rocket Engine Digital Twin",

@@ -4,15 +4,18 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, KeyRound } from "lucide-react";
 import { CATEGORY_HOME, type PremiumAuthRoute } from "@/config/premiumAuthRoutes";
-import { trackAuth } from "@/lib/auth/analytics";
+import { trackAuth, trackDemo } from "@/lib/auth/analytics";
+import { hasDemoAccess } from "@/lib/auth/demoAccess";
 import { useAuth } from "./AuthProvider";
+import DemoAccessPanel from "./DemoAccessPanel";
 import styles from "./auth.module.css";
 
 /**
  * The login card of a required-login page, in every session state: checking
  * (quiet, fades in late), signed out (Login only — never Continue Browsing),
- * and sign-in unavailable (Try again). Used alone by the layout gate, and
- * beside a page's public preview by PremiumPreview.
+ * sign-in unavailable (Try again) and, on a demoAccess page, signed in
+ * without demo access (Request Demo Access). Used alone by the layout gate,
+ * and beside a page's public preview by PremiumPreview.
  */
 export default function PremiumLoginCard({
   route,
@@ -28,10 +31,11 @@ export default function PremiumLoginCard({
   showLabel?: boolean;
   showBack?: boolean;
 }) {
-  const { status, site, startLogin, refresh } = useAuth();
+  const { status, site, roles, startLogin, refresh } = useAuth();
   const [retrying, setRetrying] = useState(false);
   const checking = status === "loading";
   const unavailable = status === "unavailable";
+  const demoRequired = route.demoAccess === true && status === "authenticated" && !hasDemoAccess(roles);
   const Heading = heading;
   const home = CATEGORY_HOME[route.category];
 
@@ -46,6 +50,8 @@ export default function PremiumLoginCard({
           <span className={styles.gateSpinner} aria-hidden="true" />
           <span id={heading === "h1" ? titleId : undefined}>Checking your sign-in…</span>
         </div>
+      ) : demoRequired ? (
+        <DemoAccessPanel route={route} heading={heading} titleId={titleId} showLabel={showLabel} showBack={showBack} />
       ) : (
         <>
           <div className={styles.brandRow} aria-hidden="true">
@@ -86,7 +92,14 @@ export default function PremiumLoginCard({
               <p className={styles.text}>Sign in to continue to this engineering experience.</p>
               <p className={styles.note}>You’ll return directly to this page after login.</p>
               <div className={styles.actions}>
-                <button type="button" className={styles.primary} onClick={() => startLogin("premium_route_required")}>
+                <button
+                  type="button"
+                  className={styles.primary}
+                  onClick={() => {
+                    if (route.demoAccess && site) trackDemo("demo_login_started", site, route.label, "signed_out");
+                    startLogin("premium_route_required");
+                  }}
+                >
                   Login
                 </button>
               </div>

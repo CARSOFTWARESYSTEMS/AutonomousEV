@@ -105,3 +105,17 @@ describe("matching", () => {
     expect(routeAccessFor(null)).toBe("optional-login");
   });
 });
+
+describe("demo access", () => {
+  const DEMO = REQUIRED.filter((path) => path !== "/internships" && path !== "/workshop");
+
+  it("needs demo access on the Space and Aerospace premium pages only (owner's decision, 9 Dec 2026)", () => {
+    expect(premiumAuthRoutes.filter((r) => r.demoAccess).map((r) => r.path).sort()).toEqual([...DEMO].sort());
+    expect(routeConfigFor("/internships")?.demoAccess).toBeUndefined();
+    expect(routeConfigFor("/workshop")?.demoAccess).toBeUndefined();
+  });
+
+  it("is set only on required-login routes", () => {
+    for (const route of premiumAuthRoutes.filter((r) => r.demoAccess)) expect(route.access, route.path).toBe("required-login");
+  });
+});

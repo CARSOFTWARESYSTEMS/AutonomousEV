@@ -1,0 +1,117 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { ArrowLeft, CircleCheck, KeyRound } from "lucide-react";
+import { CATEGORY_HOME, type PremiumAuthRoute } from "@/config/premiumAuthRoutes";
+import { dialogShownFor, markDialogShown } from "@/lib/auth/demoAccessState";
+import { useAuth } from "./AuthProvider";
+import DemoAccessDialog from "./DemoAccessDialog";
+import { useDemoRequest, type DemoAccessTarget } from "./useDemoRequest";
+import styles from "./auth.module.css";
+
+/**
+ * The login card's content on a demoAccess page for a signed-in visitor
+ * without demo access: who they are, the request's status, and the Request
+ * Demo Access dialog, which opens by itself once per page per tab (right
+ * after sign-in, usually) and from here after that.
+ */
+export default function DemoAccessPanel({
+  route,
+  heading,
+  titleId,
+  showLabel,
+  showBack,
+}: {
+  route: PremiumAuthRoute;
+  heading: "h1" | "h2";
+  titleId?: string;
+  showLabel: boolean;
+  showBack: boolean;
+}) {
+  const { site, user, justSignedIn } = useAuth();
+  const Heading = heading;
+  const home = CATEGORY_HOME[route.category];
+  // The page as its public https address names it: host, path, query and #hash, read at the click.
+  const getUrl = useCallback(() => {
+    const { hostname, pathname, search, hash } = window.location;
+    return `https://${hostname}${pathname}${search}${hash}`;
+  }, []);
+  const target = useMemo<DemoAccessTarget>(() => ({ key: route.path, name: route.label, getUrl }), [route.path, route.label, getUrl]);
+  const request = useDemoRequest(target);
+  // Rendered only in the browser, once the session is known, so storage can be read here. Opens by itself once per tab.
+  const [open, setOpen] = useState(() => !dialogShownFor(route.path));
+  useEffect(() => {
+    if (open) markDialogShown(route.path);
+  }, [open, route.path]);
+
+  const { visit, checking, notYet, checkAgain } = request;
+  const status = checking
+    ? "Checking your access…"
+    : notYet
+      ? "Demo access hasn’t been approved yet. If you have sent your WhatsApp request, our team will review it."
+      : visit
+        ? "If you have sent your WhatsApp request, our team will review it."
+        : null;
+
+  return (
+    <>
+      <div className={styles.brandRow} aria-hidden="true">
+        <span className={styles.brandIcon}>
+          <KeyRound size={17} />
+        </span>
+        <span className={styles.brandName}>{site?.brand}</span>
+      </div>
+      {showLabel && <p className={styles.gateEyebrow}>{route.label}</p>}
+      <p className={styles.signedIn}>
+        <CircleCheck size={16} aria-hidden="true" />
+        <span>
+          {justSignedIn ? "Authentication successful" : "Signed in"}
+          {user?.email && (
+            <>
+              {" · "}
+              <span className={styles.signedInEmail}>{user.email}</span>
+            </>
+          )}
+        </span>
+      </p>
+      <Heading id={titleId} className={styles.title}>
+        Request Demo Access
+      </Heading>
+      <p className={styles.text}>This engineering experience opens once demo access is approved for your account.</p>
+      {/* Always present, so a status that appears is announced. */}
+      <div role="status">{status && <p className={styles.demoStatus}>{status}</p>}</div>
+      <div className={`${styles.actions} ${styles.actionsStack}`}>
+        <button
+          type="button"
+          className={styles.primary}
+          aria-haspopup="dialog"
+          onClick={(event) => {
+            // Safari doesn't focus a clicked button; the dialog gives focus back to whatever had it.
+            event.currentTarget.focus({ preventScroll: true });
+            setOpen(true);
+          }}
+        >
+          Request Demo Access
+        </button>
+        <button type="button" className={styles.secondary} disabled={checking} onClick={() => void checkAgain()}>
+          {checking ? "Checking…" : "Check access again"}
+        </button>
+      </div>
+      {showBack && (
+        <Link href={home.href} className={styles.gateBack}>
+          <ArrowLeft size={15} aria-hidden="true" />
+          Back to {home.label}
+        </Link>
+      )}
+      <DemoAccessDialog
+        open={open}
+        mode="request"
+        target={target}
+        request={request}
+        family={home.family}
+        onClose={() => setOpen(false)}
+      />
+    </>
+  );
+}
