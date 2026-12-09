@@ -11,7 +11,7 @@
 // front wall, z into the hall, y up), the same frame as `FACILITY`.
 
 import { ALONG_X, box, cyl, group, part, rbox } from "@/data/mission-antariksh/assemblies/build";
-import { BAS_AXIS_Y, BAS_AXIS_Z } from "@/data/mission-antariksh/assemblies/facility";
+import { BAS_AXIS_Z } from "@/data/mission-antariksh/assemblies/facility";
 import type { PartNode, V3 } from "@/data/mission-antariksh/assemblies/types";
 import { LAYOUT } from "@/lib/mission-antariksh/models/crfLayout";
 
@@ -24,9 +24,17 @@ const COL_X = Array.from({ length: 13 }, (_, i) => i * 6);
 const COL_Z = Array.from({ length: 9 }, (_, i) => i * 6.25);
 
 /** Facility parts the closed hall replaces or that cannot be seen from inside it. */
-export const SET_HIDES = ["CRF.COLUMNS.X.CUT", "CRF.COLUMNS.Z.CUT", "CRF.WALL.FRONT.LOW", "CRF.WALL.RIGHT.LOW", "CRF.PARKING", "CRF.WINDOW.COVERS"];
+export const SET_HIDES = ["CRF.COLUMNS.X.CUT", "CRF.COLUMNS.Z.CUT", "CRF.WALL.FRONT.LOW", "CRF.WALL.RIGHT.LOW", "CRF.WALL.BACK", "CRF.WALL.LEFT", "CRF.WINDOW.GLASS", "CRF.WINDOW.COVERS", "CRF.PARKING"];
 
 const steps = (from: number, to: number, pitch: number) => Array.from({ length: Math.max(2, Math.round((to - from) / pitch) + 1) }, (_, i) => from + ((to - from) * i) / Math.max(1, Math.round((to - from) / pitch)));
+
+/** Roof-light strips: translucent sheets between the purlins, one row per bay. */
+export const ROOFLIGHTS: { at: V3; size: [number, number] }[] = COL_X.slice(0, -1).flatMap((x) => [15, 35].map((z) => ({ at: [x + 3, ROOF - 0.03, z] as V3, size: [4.6, 1.6] as [number, number] })));
+/** Clerestory glazing on both long walls, just inside the wall face (the hero draws each pane as daylight). */
+export const WINDOWS: { at: V3; size: [number, number]; facing: 1 | -1 }[] = COL_X.slice(0, -1).flatMap((x) => [
+  { at: [x + 3, 12, D + 0.47] as V3, size: [4, 1.6] as [number, number], facing: -1 as const },
+  { at: [x + 3, 12, -0.47] as V3, size: [4, 1.6] as [number, number], facing: 1 as const },
+]);
 
 /** Guard rail along x or z: posts every ~1.5 m, top and knee rails, toe board. */
 function railing(id: string, a: V3, b: V3, h = 1.1): PartNode {
@@ -80,17 +88,19 @@ function envelope(): PartNode {
   for (let i = 0; i < edges.length; i += 2) panels.push([edges[i], edges[i + 1]]);
   const doorH = DOORS[0][2];
   return group("SET.ENVELOPE", "Building envelope (closed hall)", "Walls and roof as built: the hero tours the hall from inside.", [
-    ...panels.map(([a, b], i) => part(`SET.WALL.FRONT.${i}`, "Front wall cladding", "Building envelope.", { shape: box(b - a, top, 0.2), at: [(a + b) / 2, top / 2, -0.6], mat: "cladding" })),
-    part("SET.WALL.FRONT.LINTELS", "Front wall above the doors", "Building envelope.", { shape: box(DOORS[0][1] - DOORS[0][0], top - doorH, 0.2), instances: DOORS.map(([a, b]) => [(a + b) / 2, (top + doorH) / 2, -0.6] as V3), mat: "cladding" }),
+    ...panels.map(([a, b], i) => part(`SET.WALL.FRONT.${i}`, "Front wall", "Insulated wall panels.", { shape: box(b - a, top, 0.2), at: [(a + b) / 2, top / 2, -0.6], mat: "wall-panel" })),
+    part("SET.WALL.FRONT.LINTELS", "Front wall above the doors", "Insulated wall panels.", { shape: box(DOORS[0][1] - DOORS[0][0], top - doorH, 0.2), instances: DOORS.map(([a, b]) => [(a + b) / 2, (top + doorH) / 2, -0.6] as V3), mat: "wall-panel" }),
     part("SET.SHUTTERS", "Rolling shutter curtains (closed)", "Slatted curtains of the heavy-vehicle doors.", { shape: box(DOORS[0][1] - DOORS[0][0] - 0.3, doorH, 0.06), instances: DOORS.map(([a, b]) => [(a + b) / 2, doorH / 2, -0.45] as V3), mat: "galvanised" }),
     part("SET.SHUTTERS.SLATS", "Shutter slat joints", "Interlocking slat lines.", { shape: box(DOORS[0][1] - DOORS[0][0] - 0.3, 0.025, 0.02), instances: DOORS.flatMap(([a, b]) => steps(0.15, doorH - 0.15, 0.25).map((y) => [(a + b) / 2, y, -0.41] as V3)), mat: "mild-steel" }),
     part("SET.SHUTTERS.BOTTOM", "Shutter bottom bars", "Weighted bottom rail with seal.", { shape: box(DOORS[0][1] - DOORS[0][0] - 0.3, 0.1, 0.1), instances: DOORS.map(([a, b]) => [(a + b) / 2, 0.05, -0.43] as V3), mat: "safety-yellow" }),
-    part("SET.WALL.RIGHT", "Right gable cladding", "Building envelope.", { shape: box(0.2, top, D + 1.4), at: [W + 0.6, top / 2, D / 2], mat: "cladding" }),
-    part("SET.WALL.BACK.UPPER", "Back wall above the trusses", "Building envelope.", { shape: box(W + 1.4, top - H, 0.2), at: [W / 2, (H + top) / 2, D + 0.6], mat: "cladding" }),
-    part("SET.WALL.LEFT.UPPER", "Left gable above the trusses", "Building envelope.", { shape: box(0.2, top - H, D + 1.4), at: [-0.6, (H + top) / 2, D / 2], mat: "cladding" }),
+    part("SET.WALL.RIGHT", "Right gable", "Insulated wall panels.", { shape: box(0.2, top, D + 1.4), at: [W + 0.6, top / 2, D / 2], mat: "wall-panel" }),
+    part("SET.WALL.BACK", "Back wall", "Insulated wall panels.", { shape: box(W + 1.4, top, 0.2), at: [W / 2, top / 2, D + 0.6], mat: "wall-panel" }),
+    part("SET.WALL.LEFT", "Left gable", "Insulated wall panels.", { shape: box(0.2, top, D + 1.4), at: [-0.6, top / 2, D / 2], mat: "wall-panel" }),
+    part("SET.WINDOWS.FRAMES.H", "Clerestory frames (rails)", "Window heads and sills on both long walls.", { shape: box(4.2, 0.1, 0.12), instances: WINDOWS.flatMap((w) => [-1, 1].map((s) => [w.at[0], w.at[1] + (s * (w.size[1] + 0.1)) / 2, w.at[2] + w.facing * 0.03] as V3)), mat: "dark-anodised" }),
+    part("SET.WINDOWS.FRAMES.V", "Clerestory frames (mullions)", "Jambs and a centre mullion.", { shape: box(0.08, 1.7, 0.12), instances: WINDOWS.flatMap((w) => [-2.06, 0, 2.06].map((dx) => [w.at[0] + dx, w.at[1], w.at[2] + w.facing * 0.03] as V3)), mat: "dark-anodised" }),
     part("SET.DADO", "Dado band", "Painted impact band along the foot of the back wall.", { shape: box(W + 1.0, 1.2, 0.04), at: [W / 2, 0.6, D + 0.48], mat: "machine-paint" }),
     part("SET.DADO.GABLES", "Dado band (gables)", "Painted impact band.", { shape: box(0.04, 1.2, D + 1.0), instances: [[-0.48, 0.6, D / 2], [W + 0.48, 0.6, D / 2]], mat: "machine-paint" }),
-    part("SET.ROOF", "Roof deck", "Profiled steel roof deck on the purlins.", { shape: box(W + 1.4, 0.15, D + 1.4), at: [W / 2, ROOF + 0.075, D / 2], mat: "cladding" }),
+    part("SET.ROOF", "Roof deck", "Insulated roof deck on the purlins (liner panels below).", { shape: box(W + 1.4, 0.15, D + 1.4), at: [W / 2, ROOF + 0.075, D / 2], mat: "wall-panel" }),
     part("SET.COLUMNS.FRONT.FLANGE", "Front-wall column flanges", "Portal-frame columns on the front wall line.", { shape: box(0.6, H, 0.04), instances: COL_X.flatMap((x) => [[x, H / 2, -0.02] as V3, [x, H / 2, -0.58] as V3]), mat: "mild-steel" }),
     part("SET.COLUMNS.FRONT.WEB", "Front-wall column webs", "Portal-frame columns.", { shape: box(0.025, H, 0.54), instances: COL_X.map((x) => [x, H / 2, -0.3] as V3), mat: "mild-steel" }),
     part("SET.COLUMNS.RIGHT.FLANGE", "Right-gable column flanges", "Gable columns.", { shape: box(0.03, H, 0.5), instances: COL_Z.slice(1, -1).flatMap((z) => [[W + 0.04, H / 2, z] as V3, [W + 0.56, H / 2, z] as V3]), mat: "mild-steel" }),
@@ -205,10 +215,3 @@ export const HANGAR_SET: PartNode = group("SET", "Hangar set (hero)", "Represent
 
 /** Subtrees that only receive shadows: the envelope, high services and room ceilings would only darken the hall. */
 export const SET_NO_SHADOW = ["SET.ENVELOPE", "SET.SERVICES", "SET.CEILINGS"];
-/** Roof-light strips: translucent sheets between the purlins, one row per bay. */
-export const ROOFLIGHTS: { at: V3; size: [number, number] }[] = COL_X.slice(0, -1).flatMap((x) => [15, 35].map((z) => ({ at: [x + 3, ROOF - 0.005, z] as V3, size: [4.6, 1.6] as [number, number] })));
-/** Clerestory glazing on the long walls (back wall: `CRF.WINDOW.GLASS`; front wall: the closed hall's). */
-export const WINDOWS: { at: V3; size: [number, number]; facing: 1 | -1 }[] = COL_X.slice(0, -1).flatMap((x) => [
-  { at: [x + 3, 12, D + 0.5] as V3, size: [4, 1.6] as [number, number], facing: -1 as const },
-  { at: [x + 3, 12, -0.49] as V3, size: [4, 1.6] as [number, number], facing: 1 as const },
-]);

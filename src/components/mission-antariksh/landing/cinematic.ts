@@ -65,8 +65,6 @@ export interface SceneDef {
   env: "orbit" | "facility";
   /** Shells drawn transparent so internal hardware shows (the "inside" scene). */
   xray?: boolean;
-  /** Roof structure and high services cut away (wide shots of the whole facility). */
-  cutaway?: boolean;
   /** A section box (facility frame, metres) whose contents are cut away, revealing interiors. */
   section?: { min: V3; max: V3 };
   /**
@@ -82,14 +80,20 @@ export interface SceneDef {
    * story but out of shot (its hardware would only feed the shadow pass).
    */
   inShot?: string[];
+  /** The shot for the open cutaway model (the mission simulator page frames its phases with it). */
   from: Shot;
   to: Shot;
+  /**
+   * The hero's shot inside the closed hall (facility scenes). `bounds` (facility frame) keeps the
+   * camera inside when narrow frames pull it back; the lens widens instead. Defaults to the hall.
+   */
+  interior?: { from: Shot; to: Shot; bounds?: { min: V3; max: V3 } };
   duration: number;
   narration: string;
 }
 
-/** Facility nodes removed in cut-away shots: the roof structure and the services hung from it. */
-export const ROOF_CUTAWAY = ["CRF.TRUSS.TOP", "CRF.TRUSS.BOTTOM", "CRF.TRUSS.WEB", "CRF.TRUSS.DIAG.A", "CRF.TRUSS.DIAG.B", "CRF.PURLINS", "CRF.VENT", "CRF.DUCT", "CRF.SPRINKLER"];
+/** The hall's interior, inset from the walls and below the ventilation fans (facility frame). */
+export const HALL_BOUNDS: { min: V3; max: V3 } = { min: [0.8, 0.5, 0.6], max: [71.2, 14.8, 49.4] };
 
 export const SCENES: SceneDef[] = [
   {
@@ -99,12 +103,13 @@ export const SCENES: SceneDef[] = [
     number: "01",
     title: "Closed Roof Facility",
     caption: "The terrestrial engineering facility: one 72 × 50 m hangar, 15 m clear height, a 4 m peripheral corridor and three 6 × 6 m heavy-vehicle doors.",
-    honesty: "Conceptual engineering layout pending the agency's reference drawing. Roof and near walls cut away. Blackout (CRF-06) mid-scene; crane and forklift moves are demonstration sequences.",
+    honesty: "Conceptual engineering layout pending the agency's reference drawing. Gallery, platforms, ducts, signage and workshop equipment are representative set dressing. Blackout (CRF-06) mid-scene; crane and forklift moves are demonstration sequences.",
     systems: ["closed-roof-facility", "facility-utilities"],
     env: "facility",
-    cutaway: true,
     from: { pos: w(-22, 56, -52), target: w(36, 0, 24) },
     to: { pos: w(84, 36, -30), target: w(38, 1, 22) },
+    // A crane rise from the front-left corner across the whole hall.
+    interior: { from: { pos: w(3.2, 4.6, 2.2), target: w(34, 3.6, 27) }, to: { pos: w(13, 12.6, 1.4), target: w(40, 2.2, 29) } },
     duration: 12,
     narration: "Mission ANTARIKSH rehearses human spaceflight on the ground, inside one closed roof facility of at least three thousand six hundred square metres, with fifteen metres of clear height.",
   },
@@ -120,6 +125,7 @@ export const SCENES: SceneDef[] = [
     env: "facility",
     from: { pos: w(46, 6.8, -1.5), target: w(36, 2.6, 10) },
     to: { pos: w(40.5, 4.4, 2.6), target: w(36, 2.9, 10) },
+    interior: { from: { pos: w(45, 6.2, 1.4), target: w(36, 2.6, 10) }, to: { pos: w(40.5, 4.0, 3.2), target: w(36, 2.9, 10) } },
     duration: 10,
     narration: "A full-scale Gaganyaan crew module stands on its service module, with a ladder for crew ingress. The service module's solar wings deploy and lock.",
   },
@@ -135,6 +141,8 @@ export const SCENES: SceneDef[] = [
     env: "facility",
     from: { pos: w(0, 12.5, -9), target: w(15, 3.0, 12) },
     to: { pos: w(32, 10.5, -7.5), target: w(20, 3.2, 13) },
+    // A dolly along the front corridor, above the platform rail.
+    interior: { from: { pos: w(4.5, 7.6, 1.5), target: w(14, 3.0, 12) }, to: { pos: w(31, 6.6, 1.7), target: w(21, 3.2, 13) } },
     duration: 11,
     narration: "Full-scale replicas of the station's airlock, laboratory, node, utility and crew support modules sit on a reconfigurable mild-steel truss.",
   },
@@ -228,6 +236,8 @@ export const SCENES: SceneDef[] = [
     env: "facility",
     from: { pos: w(46.5, 10, 33.5), target: w(46.5, 0.8, 43) },
     to: { pos: w(40.5, 9, 36.5), target: w(47, 0.8, 43.5) },
+    // Inside the room, from behind the back row of consoles towards the video wall.
+    interior: { from: { pos: w(44.0, 2.35, 40.0), target: w(46.5, 1.6, 45.8) }, to: { pos: w(49.0, 2.05, 40.1), target: w(46.8, 1.55, 45.8) }, bounds: { min: [43.2, 0.4, 39.7], max: [49.8, 3.5, 45.7] } },
     duration: 9,
     narration: "The mission control centre brings it together: one mission clock, telemetry with its source on every value, events, faults and replay.",
   },
@@ -238,12 +248,13 @@ export const SCENES: SceneDef[] = [
     number: "10",
     title: "One Integrated Facility",
     caption: "Every system in place, built and tested against its models on the engineering bench: IoT gateway, sensor arrays, telemetry and mission-control software.",
-    honesty: "Virtual HIL interface only: no physical hardware is connected. Models are verified by automated tests; nothing is physically validated yet.",
+    honesty: "Virtual HIL interface only: no physical hardware is connected. Models are verified by automated tests; nothing is physically validated yet. Hall fit-out beyond the EoI systems is representative.",
     systems: ["closed-roof-facility", "iot-frameworks", "specialized-sensor-arrays", "telemetry-modules", "mission-control-software"],
     env: "facility",
-    cutaway: true,
     from: { pos: w(98, 44, -28), target: w(36, 0, 25) },
     to: { pos: w(28, 66, -50), target: w(36, 0, 24) },
+    // A high crane move along the back of the hall, over the support rooms, looking back across it.
+    interior: { from: { pos: w(69.5, 13.2, 47.2), target: w(32, 2.0, 14) }, to: { pos: w(50, 14.2, 47.8), target: w(28, 2.0, 16) } },
     duration: 11,
     narration: "One integrated facility, every system in place, and the in-house software that ties it together, built and tested against the engineering models.",
   },

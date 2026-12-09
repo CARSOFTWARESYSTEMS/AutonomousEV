@@ -22,10 +22,12 @@ import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import { DriverBank, FACILITY_OFFSET, Facility, HangarLighting, LibraryProvider, makeStudioEnvironment } from "../three/scene";
 import { OrbitalScene, STATION_ROT } from "../three/OrbitalScene";
 import { DEFAULT_VIEW, ExplodeContext, ExplodeOffsetsContext, LibraryContext, type ViewState } from "../three/AssemblyView";
-import { Cell, setBackground, setEnvironmentIntensity, setInfoAutoReset, setLocalClipping, setTouchAction } from "../three/mutate";
+import { Cell, setBackground, setEnvironmentIntensity, setFov, setInfoAutoReset, setLocalClipping, setTouchAction } from "../three/mutate";
 import { Apron, Effects, ToneMapper, makeHangarEnvironment } from "../three/stage";
 import { TwinProbe } from "../three/probe";
-import { ROOF_CUTAWAY, SCENES, driversAt, type V3 } from "./cinematic";
+import { HALL_BOUNDS, SCENES, driversAt, type V3 } from "./cinematic";
+import { HangarSet } from "./HangarSet";
+import { SET_HIDES } from "./hallSet";
 import { EXPLODE_SPREAD } from "@/lib/mission-antariksh/hardware/inspect";
 import type { CinematicClock } from "./clock";
 
@@ -36,6 +38,27 @@ const smooth = (x: number) => x * x * (3 - 2 * x);
 
 /** Narrow (portrait) frames pull the camera back so the shot's subject still fits across. */
 export const framingScale = (aspect: number) => (aspect >= 1.25 ? 1 : Math.pow(1.25 / aspect, 0.62));
+
+/** The camera's lens (vertical field of view, degrees) where nothing constrains it. */
+const BASE_FOV = 36;
+const MAX_FOV = 78;
+/** Facility parts the hero's closed hall replaces (cutaway walls, exterior apron). */
+const HALL_SKIP = new Set(SET_HIDES);
+
+/**
+ * How far along the ray from `q` (inside the box) towards `p` the camera may go and stay inside:
+ * 1 when `p` is inside, less when the pull-back would leave the room.
+ */
+export function insideFraction(q: Vector3, p: Vector3, min: readonly number[], max: readonly number[]): number {
+  let t = 1;
+  const d = [p.x - q.x, p.y - q.y, p.z - q.z];
+  const o = [q.x, q.y, q.z];
+  for (let i = 0; i < 3; i++) {
+    if (d[i] > 1e-9 && o[i] + d[i] > max[i]) t = Math.min(t, (max[i] - o[i]) / d[i]);
+    else if (d[i] < -1e-9 && o[i] + d[i] < min[i]) t = Math.min(t, (min[i] - o[i]) / d[i]);
+  }
+  return Math.max(0.05, t);
+}
 
 /** A selected part: its ID, and the world point where it was picked (the label's anchor). */
 export interface HeroPick {
@@ -174,7 +197,7 @@ function Director({ clock, bank, approach, blackout, reducedMotion, controls, us
   const size = useThree((s) => s.size);
   const invalidate = useThree((s) => s.invalidate);
   const tmp = useMemo(() => ({ p: new Vector3(), q: new Vector3(), a: new Vector3(), b: new Vector3(), fromP: new Vector3(), fromQ: new Vector3() }), []);
-  const state = useRef({ scene: -1, env: "", blend: 1, user: false });
+  const state = useRef({ scene: -1, env: "", blend: 1, user: false, fromFov: BASE_FOV });
   useFrame((_, dt) => {
     if (!reducedMotion) clock.advance(dt);
     const s = SCENES[clock.scene];
@@ -194,29 +217,44 @@ function Director({ clock, bank, approach, blackout, reducedMotion, controls, us
       st.env = s.env;
       st.blend = cut ? 1 : 0;
       tmp.fromP.copy(camera.position);
+      st.fromFov = (camera as PerspectiveCamera).fov;
       if (c) tmp.fromQ.copy(c.target);
       else camera.getWorldDirection(tmp.fromQ).multiplyScalar(20).add(camera.position);
     }
     st.user = userCamera;
     if (userCamera) return;
     const u = reducedMotion ? 0.35 : ease(Math.min(1, clock.t / s.duration));
-    tmp.a.set(...s.from.target);
-    tmp.b.set(...s.to.target);
+    // The hero tours the closed hall from inside: facility scenes fly their interior shot.
+    const shot = s.interior ?? s;
+    tmp.a.set(...shot.from.target);
+    tmp.b.set(...shot.to.target);
     tmp.q.lerpVectors(tmp.a, tmp.b, u);
-    tmp.a.set(...s.from.pos);
-    tmp.b.set(...s.to.pos);
+    tmp.a.set(...shot.from.pos);
+    tmp.b.set(...shot.to.pos);
     tmp.p.lerpVectors(tmp.a, tmp.b, u);
     // Keep the shot's direction, scale its distance for narrow frames.
     const k = framingScale(size.width / Math.max(1, size.height));
     if (k !== 1) tmp.p.sub(tmp.q).multiplyScalar(k).add(tmp.q);
+    // Indoors the pull-back stops at the walls (or the room's); a wider lens keeps the framing.
+    let fov = BASE_FOV;
+    if (s.env === "facility") {
+      const box = s.interior?.bounds ?? HALL_BOUNDS;
+      const f = insideFraction(tmp.q, tmp.p, [box.min[0] + FACILITY_OFFSET[0], box.min[1], box.min[2] + FACILITY_OFFSET[2]], [box.max[0] + FACILITY_OFFSET[0], box.max[1], box.max[2] + FACILITY_OFFSET[2]]);
+      if (f < 1) {
+        tmp.p.sub(tmp.q).multiplyScalar(f).add(tmp.q);
+        fov = Math.min(MAX_FOV, (2 * Math.atan(Math.tan((BASE_FOV * Math.PI) / 360) / f) * 180) / Math.PI);
+      }
+    }
     if (st.blend < 1) {
       st.blend = Math.min(1, st.blend + Math.min(dt, 0.05) / 1.6);
       const b = smooth(st.blend);
       tmp.p.lerpVectors(tmp.fromP, tmp.p, b);
       tmp.q.lerpVectors(tmp.fromQ, tmp.q, b);
+      fov = st.fromFov + (fov - st.fromFov) * b;
       // While paused the canvas renders on demand: keep frames coming until the flight lands.
       invalidate();
     }
+    setFov(camera, fov);
     camera.position.copy(tmp.p);
     camera.lookAt(tmp.q);
     c?.target.copy(tmp.q);
@@ -285,7 +323,8 @@ function WorldEnvironment({ env }: { env: "facility" | "orbit" }) {
   const camera = useThree((s) => s.camera) as PerspectiveCamera;
   const invalidate = useThree((s) => s.invalidate);
   const maps = useRef<{ hangar?: WebGLRenderTarget<Texture>; studio?: WebGLRenderTarget<Texture> }>({});
-  const fog = useMemo(() => new Fog("#080808", 130, 320), []);
+  // Indoors: a light haze gives the 72 m hall its depth (HangarSet darkens it for blackout).
+  const fog = useMemo(() => new Fog("#5d6672", 30, 230), []);
   const bg = useMemo(() => ({ facility: new Color("#080808"), orbit: new Color("#000000") }), []);
   useEffect(() => {
     const m = maps.current;
@@ -591,10 +630,10 @@ function AntarikshCanvas({ clock, quality, reducedMotion, active, userCamera, in
       detail: def.detail ?? 1,
       ...(xray ? { xray: true, showInternal: true } : {}),
       ...(def.section ? { showInternal: true } : {}),
-      ...(def.cutaway ? { skip: new Set(ROOF_CUTAWAY) } : {}),
+      skip: HALL_SKIP,
       ...(isolate ? { isolate: selected, isolatePath: new Set(path) } : {}),
     }),
-    [xray, def.section, def.cutaway, def.detail, selected, isolate, path],
+    [xray, def.section, def.detail, selected, isolate, path],
   );
   const [ex] = useState(() => new HeroExplode());
   // The scene's subjects in shot draw their construction; everything else at `detail`.
@@ -624,6 +663,7 @@ function AntarikshCanvas({ clock, quality, reducedMotion, active, userCamera, in
         <group visible={env === "facility"}>
           <HangarLighting blackout={blackout} shadows={high} environment={false} active={env === "facility"} />
           <Apron />
+          <HangarSet blackout={blackout} active={env === "facility"} />
           <ExplodeContext.Provider value={ex}>
             <ExplodeOffsetsContext.Provider value={inspect?.offsets ?? NO_OFFSETS}>
               <Facility bank={bank} state={view} onPick={onFacilityPick} subjects={subjects} />
