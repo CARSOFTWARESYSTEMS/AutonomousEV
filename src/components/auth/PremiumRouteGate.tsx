@@ -9,6 +9,7 @@ import { hasDemoAccess } from "@/lib/auth/demoAccess";
 import { takeRequestFor } from "@/lib/auth/demoAccessState";
 import { useAuth } from "./AuthProvider";
 import PremiumLoginCard from "./PremiumLoginCard";
+import { useDemoContinued } from "./useDemoRequest";
 import styles from "./auth.module.css";
 
 // A LOGIN GATE, NOT ACCESS CONTROL. Everything here decides what the browser
@@ -19,7 +20,8 @@ import styles from "./auth.module.css";
 /**
  * Whether the current required-login page must stay locked: until the session
  * is known, for a visitor who is not signed in, and — on a demoAccess page —
- * for a signed-in visitor without demo access (`demoLocked`). Hosts without a
+ * for a signed-in visitor without demo access who hasn't yet requested it and
+ * chosen Continue to Website (`demoLocked`). Hosts without a
  * sign-in service (local development, previews) are never locked; where the
  * service is configured but not answering, the page stays locked.
  *
@@ -30,7 +32,8 @@ export function usePremiumLock(scrollOnUnlock = true): { route: PremiumAuthRoute
   const route = routeConfigFor(usePathname());
   const { status, roles } = useAuth();
   const required = route?.access === "required-login";
-  const demoLocked = required && route?.demoAccess === true && status === "authenticated" && !hasDemoAccess(roles);
+  const continued = useDemoContinued();
+  const demoLocked = required && route?.demoAccess === true && status === "authenticated" && !hasDemoAccess(roles) && !continued;
   const locked = (required && status !== "authenticated" && status !== "none") || demoLocked;
 
   const wasLocked = useRef(false);
@@ -73,13 +76,15 @@ export default function PremiumRouteGate({ children }: { children: ReactNode }) 
  * only notices it here, in the session's roles.
  */
 function useDemoApprovalGreeting(route: PremiumAuthRoute | null, locked: boolean) {
-  const { status, site, announce } = useAuth();
+  const { status, site, roles, announce } = useAuth();
+  // An approval only: a page opened by Continue to Website keeps its request for the approval to come.
+  const approved = status === "authenticated" && hasDemoAccess(roles);
   useEffect(() => {
-    if (!route?.demoAccess || locked || status !== "authenticated" || !site) return;
+    if (!route?.demoAccess || locked || !approved || !site) return;
     if (!takeRequestFor(route.path, Date.now())) return;
     trackDemo("demo_access_granted", site, route.label, "granted");
     announce(`Demo access approved. Welcome to ${route.label}.`);
-  }, [route, locked, status, site, announce]);
+  }, [route, locked, approved, site, announce]);
 }
 
 function Gate({ route }: { route: PremiumAuthRoute }) {

@@ -1,10 +1,33 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { trackDemo } from "@/lib/auth/analytics";
 import { demoRequestHref, requestUrlFor } from "@/lib/auth/demoAccess";
-import { markWhatsAppOpened, markWhatsAppReturned, openWhatsApp, whatsAppVisitFor, type WhatsAppVisit } from "@/lib/auth/demoAccessState";
+import {
+  continuedFor,
+  markWhatsAppOpened,
+  markWhatsAppReturned,
+  openWhatsApp,
+  subscribeContinued,
+  whatsAppVisitFor,
+  type WhatsAppVisit,
+} from "@/lib/auth/demoAccessState";
 import { useAuth } from "./AuthProvider";
+
+/**
+ * Whether the signed-in account has requested demo access and chosen Continue
+ * to Website in this browser, which opens the demo pages (`markContinued`).
+ * False in the server's HTML and until the session is known.
+ */
+export function useDemoContinued(): boolean {
+  const { status, user } = useAuth();
+  const accountId = status === "authenticated" ? user?.id : null;
+  return useSyncExternalStore(
+    subscribeContinued,
+    () => continuedFor(accountId, Date.now()),
+    () => false,
+  );
+}
 
 /** What a demo-access request is for. */
 export interface DemoAccessTarget {

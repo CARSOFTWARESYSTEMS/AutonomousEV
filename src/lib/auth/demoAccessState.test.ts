@@ -1,6 +1,10 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
+  accountTag,
   clearContinueTo,
+  continuedFor,
+  markContinued,
+  subscribeContinued,
   DEMO_REQUEST_MEMORY_MS,
   DEMO_STORAGE_KEYS,
   dialogShownFor,
@@ -96,5 +100,46 @@ describe("opening WhatsApp", () => {
     vi.stubGlobal("location", { ...window.location, assign });
     expect(openWhatsApp(HREF)).toBe("this-tab");
     expect(assign).toHaveBeenCalledWith(HREF);
+  });
+});
+
+describe("requested, then Continue to Website", () => {
+  it("remembers the account for 30 days, by a one-way tag only", () => {
+    expect(continuedFor("uid-1", NOW)).toBe(false);
+    markContinued("uid-1", NOW);
+    expect(continuedFor("uid-1", NOW + 1000)).toBe(true);
+    expect(continuedFor("uid-2", NOW + 1000)).toBe(false);
+    expect(continuedFor(null, NOW)).toBe(false);
+    expect(continuedFor("uid-1", NOW + DEMO_REQUEST_MEMORY_MS)).toBe(false);
+    const stored = localStorage.getItem(DEMO_STORAGE_KEYS.continued)!;
+    expect(stored).not.toContain("uid-1");
+    expect(JSON.parse(stored)).toEqual({ [accountTag("uid-1")]: NOW });
+  });
+
+  it("tags accounts apart, stably", () => {
+    expect(accountTag("uid-1")).toMatch(/^[0-9a-f]{8}$/);
+    expect(accountTag("uid-1")).toBe(accountTag("uid-1"));
+    expect(accountTag("uid-1")).not.toBe(accountTag("uid-2"));
+  });
+
+  it("tells subscribers in this tab and from other tabs", () => {
+    const listener = vi.fn();
+    const stop = subscribeContinued(listener);
+    markContinued("uid-1", NOW);
+    expect(listener).toHaveBeenCalledTimes(1);
+    window.dispatchEvent(new StorageEvent("storage", { key: DEMO_STORAGE_KEYS.continued }));
+    expect(listener).toHaveBeenCalledTimes(2);
+    window.dispatchEvent(new StorageEvent("storage", { key: "something_else" }));
+    expect(listener).toHaveBeenCalledTimes(2);
+    stop();
+    markContinued("uid-2", NOW);
+    expect(listener).toHaveBeenCalledTimes(2);
+  });
+
+  it("survives unreadable storage", () => {
+    localStorage.setItem(DEMO_STORAGE_KEYS.continued, "not json");
+    expect(continuedFor("uid-1", NOW)).toBe(false);
+    markContinued("uid-1", NOW);
+    expect(continuedFor("uid-1", NOW)).toBe(true);
   });
 });

@@ -6,6 +6,7 @@ import { createPortal } from "react-dom";
 import { ArrowUpRight, CircleCheck, KeyRound, X } from "lucide-react";
 import { DEMO_ACCESS_WHATSAPP } from "@/config/demoAccess";
 import { trackDemo } from "@/lib/auth/analytics";
+import { markContinued } from "@/lib/auth/demoAccessState";
 import { useAuth } from "./AuthProvider";
 import type { DemoAccessTarget, DemoRequest } from "./useDemoRequest";
 import styles from "./auth.module.css";
@@ -19,7 +20,7 @@ import styles from "./auth.module.css";
  */
 export type DemoDialogMode = "request" | "signedOut" | "granted" | "checking" | "unavailable";
 
-export type DemoDialogCloseMethod = "close" | "escape" | "backdrop" | "return";
+export type DemoDialogCloseMethod = "close" | "escape" | "backdrop" | "return" | "continue";
 
 const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
@@ -116,7 +117,7 @@ export default function DemoAccessDialog({
 
   if (!mounted) return null;
 
-  const { requestUrl, ready, visit, checking, notYet, openRequest, checkAgain } = request;
+  const { requestUrl, ready, visit, checking, notYet, openRequest } = request;
 
   const body = (() => {
     switch (mode) {
@@ -221,14 +222,19 @@ export default function DemoAccessDialog({
                     : "If you have sent your WhatsApp request, our team will review it."}
               </p>
               <p className={styles.text}>
-                Once access is approved, {target.name} opens here — no need to sign in again. Your login session remains active.
+                Our team will reply on WhatsApp to schedule your demo. Meanwhile, continue to the website. Your login session remains active.
               </p>
             </div>
             <div className={`${styles.actions} ${styles.actionsStack}`}>
-              <button type="button" className={styles.primary} disabled={checking} onClick={() => void checkAgain()}>
-                {checking ? "Checking…" : "Check access again"}
-              </button>
-              <button type="button" className={styles.secondary} onClick={() => onClose("return")}>
+              <button
+                type="button"
+                className={styles.primary}
+                onClick={() => {
+                  // The request is for a demo, not a gate: the demo pages open for this account from here on.
+                  if (user) markContinued(user.id, Date.now());
+                  onClose("continue");
+                }}
+              >
                 Continue to Website
               </button>
             </div>

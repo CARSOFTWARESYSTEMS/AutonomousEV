@@ -4,9 +4,10 @@ import { LOGIN_PENDING_MS } from "./promptState";
 //
 // Which request dialogs this tab has shown, whether this tab opened WhatsApp
 // and came back, which targets this browser asked for (so an approval can be
-// greeted once), and which platform a sign-in should continue to. Keys are
-// route paths and platform ids. Never an email, a message, a WhatsApp link or
-// anything from the session.
+// greeted once), which accounts asked and continued to the website, and which
+// platform a sign-in should continue to. Keys are route paths, platform ids
+// and a one-way tag of the account id. Never an email, a message, a WhatsApp
+// link or anything else from the session.
 //
 // None of it is evidence that a request was sent: Click-to-Chat reports
 // nothing back. Storage can be missing or throw; every access is guarded.
@@ -23,6 +24,8 @@ export const DEMO_STORAGE_KEYS = {
   requested: "demo_access_requested",
   /** sessionStorage: the platform a Login click should continue to on its return ({ key, at }). */
   continueTo: "demo_access_continue",
+  /** localStorage: accounts that requested demo access and chose Continue to Website ({ [accountTag]: at }). */
+  continued: "demo_access_continued",
 } as const;
 
 type Area = "local" | "session";
@@ -121,6 +124,59 @@ export function takeRequestFor(key: string, now: number): boolean {
   if (Object.keys(requested).length > 0) writeJson("local", DEMO_STORAGE_KEYS.requested, requested);
   else remove("local", DEMO_STORAGE_KEYS.requested);
   return at <= now && now - at < DEMO_REQUEST_MEMORY_MS;
+}
+
+// ── Requested, then Continue to Website: the demo pages open ───────────────
+//
+// The request asks the team for a demo, scheduled over WhatsApp; it doesn't
+// hold back the pages. A signed-in account that opened the request and chose
+// Continue to Website sees every demo page on this site in this browser for
+// 30 days. An approval in Intern2026 is still what "Demo access approved"
+// and demo_access_granted mean.
+
+/** A one-way tag of the account id (FNV-1a), so the browser keeps no session data and accounts stay apart. */
+export function accountTag(accountId: string): string {
+  let hash = 0x811c9dc5;
+  for (const char of `demo-access:${accountId}`) {
+    hash ^= char.codePointAt(0)!;
+    hash = Math.imul(hash, 0x01000193) >>> 0;
+  }
+  return hash.toString(16).padStart(8, "0");
+}
+
+function continuedAccounts(): Record<string, number> {
+  const value = readJson("local", DEMO_STORAGE_KEYS.continued);
+  if (!value || typeof value !== "object" || Array.isArray(value)) return {};
+  return Object.fromEntries(Object.entries(value).filter(([, at]) => isTime(at))) as Record<string, number>;
+}
+
+const continuedListeners = new Set<() => void>();
+
+export function markContinued(accountId: string, now: number): void {
+  const accounts = continuedAccounts();
+  accounts[accountTag(accountId)] = now;
+  writeJson("local", DEMO_STORAGE_KEYS.continued, accounts);
+  continuedListeners.forEach((listener) => listener());
+}
+
+/** Whether this account requested demo access and continued to the website in this browser, within 30 days. */
+export function continuedFor(accountId: string | null | undefined, now: number): boolean {
+  if (!accountId) return false;
+  const at = continuedAccounts()[accountTag(accountId)];
+  return at !== undefined && at <= now && now - at < DEMO_REQUEST_MEMORY_MS;
+}
+
+/** For useSyncExternalStore: this tab's Continue clicks, and other tabs' through the storage event. */
+export function subscribeContinued(listener: () => void): () => void {
+  continuedListeners.add(listener);
+  const onStorage = (event: StorageEvent) => {
+    if (event.key === null || event.key === DEMO_STORAGE_KEYS.continued) listener();
+  };
+  window.addEventListener("storage", onStorage);
+  return () => {
+    continuedListeners.delete(listener);
+    window.removeEventListener("storage", onStorage);
+  };
 }
 
 // ── A platform to continue to once a Login click returns ───────────────────

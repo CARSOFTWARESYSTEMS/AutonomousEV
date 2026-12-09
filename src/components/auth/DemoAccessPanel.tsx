@@ -78,7 +78,9 @@ export default function DemoAccessPanel({
       <Heading id={titleId} className={styles.title}>
         Request Demo Access
       </Heading>
-      <p className={styles.text}>This engineering experience opens once demo access is approved for your account.</p>
+      <p className={styles.text}>
+        This engineering experience opens once you have requested demo access on WhatsApp. Our team schedules your demo with you there.
+      </p>
       {/* Always present, so a status that appears is announced. */}
       <div role="status">{status && <p className={styles.demoStatus}>{status}</p>}</div>
       <div className={`${styles.actions} ${styles.actionsStack}`}>

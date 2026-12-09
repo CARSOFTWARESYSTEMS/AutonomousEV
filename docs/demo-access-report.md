@@ -28,8 +28,9 @@ only. The CubeTwin Platform button on `/space` follows the same flow.
    - **Has a role:** the full page, as before.
    - **No role:** the preview stays. The **Request Demo Access** dialog opens by itself, once per page per tab. It shows *Authentication successful*, the email, the platform name and the requested URL.
 3. **Request Demo Access via WhatsApp** opens `https://wa.me/919108206147?text=<encoded predefined message>` in a new tab. The WhatsApp app takes over where installed; WhatsApp Web or its fallback page shows otherwise. The original tab and session stay. If a browser refuses new tabs (some in-app browsers), the link opens in the same tab, and Back or a reload restores the page.
-4. Coming back (visibility, focus, or a `pageshow` from the back/forward cache, or a reload) re-reads the session. The status stays neutral: *If you have sent your WhatsApp request, our team will review it.* There is **Check access again** and a visible **Continue to Website**.
-5. An Admin gives the email a membership in Intern2026. The next check opens the page with no new sign-in, and the browser that asked shows *Demo access approved* once.
+4. Coming back (visibility, focus, or a `pageshow` from the back/forward cache, or a reload) re-reads the session. The status stays neutral: *If you have sent your WhatsApp request, our team will review it.* and *Our team will reply on WhatsApp to schedule your demo.* The dialog offers **Continue to Website**.
+5. **Continue to Website opens the page** (owner's decision, 9 Dec: the request is to schedule a demo over WhatsApp, not a gate; it supersedes the brief's "Opening WhatsApp must not automatically unlock protected functionality"). It opens every demo-access page on this site, and the CubeTwin button, for that signed-in account in this browser for 30 days. The WhatsApp click alone opens nothing; before it, the dialog offers only **Return to website**. The browser keeps a one-way tag of the account (`demo_access_continued`), never the email or the account id.
+6. Optionally, an Admin gives the email a membership in Intern2026. That opens the pages in every browser without a request, and the browser that asked shows *Demo access approved* once.
 
 **CubeTwin Platform button:** it stays a real `<a href="https://cubetwin.ev.engineer/">`, so crawlers, previews and hosts without sign-in behave as before.
 - With access, a click opens the platform.
@@ -87,7 +88,7 @@ engine) and Firefox, each at desktop 1280×800 and phone 390×844 (Firefox 400×
 - The dialog fits the viewport, with no overflow or clipped text and buttons ≥ 44 px.
 - Focus starts inside, Tab stays inside, Escape closes, and focus returns, WebKit included after a fix.
 - The new tab opens `wa.me/919108206147` with the exact message, URL (token removed) and email. The original tab stays.
-- The status stays neutral. Approval opens the page without a new sign-in, and the greeting shows once.
+- The status stays neutral. Continue to Website opens the page; another account still gets the request. Approval opens the page without a new sign-in, and the greeting shows once.
 - A reload doesn't reopen the dialog.
 - dataLayer and storage hold no email, link or message. No console errors.
 - CubeTwin: signed out gets Login; a member's click opens the platform.
@@ -129,3 +130,4 @@ a real Intern2026 sign-in. The post-deployment checklist in
 - **CubeTwin gates itself now** (9 Dec): both CubeTwin hosts sign in through their own login host and show the same Request Demo Access dialog (CubeSatDigitalTwin `documentation/SIGN-IN-AND-DEMO-ACCESS.md`). The button here checks first only where CubeTwin signs in under the same Partner: EV.ENGINEER hosts → `cubetwin.ev.engineer`, Gamyaa hosts → `cubetwin.gamyaa.in`. On STELLR SPACE, UFlight and iTelematics hosts it is a plain link to `cubetwin.ev.engineer`, because their roles say nothing about EV.ENGINEER's.
 - **The number is still hard-coded elsewhere.** Older WhatsApp links on unrelated pages (internships, careers, contact, footer) still name `919108206147` themselves. The demo-access code reads only `src/config/demoAccess.ts`.
 - **The greeting is per browser.** The approval greeting shows only in the browser that opened the request, within 30 days.
+- **Continue to Website is per browser and per site.** It opens the pages for that account in that browser for 30 days. Another browser, another site (`aerospace.gamyaa.in`, CubeTwin's own hosts) or day 31 asks again. Nothing checks that the message was sent.

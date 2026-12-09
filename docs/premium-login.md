@@ -61,11 +61,13 @@ is the platform's. On STELLR SPACE, UFlight and iTelematics hosts it is a plain
 link to `cubetwin.ev.engineer`, whose own sign-in decides (`bySite` in
 `PROTECTED_PLATFORMS`, `src/config/demoAccess.ts`).
 
-**Who has demo access.** A visitor has it when `/api/auth/session` reports any
-role for the site's Partner: an Active membership, or Platform Admin. A visitor
-signed in without one (*Authenticated · No Membership*, `roles: []`) keeps the
-page's public preview and gets the **Request Demo Access** dialog instead.
-Authorization stays Intern2026's. This site only reads the roles.
+**Who sees the demo pages.** A signed-in visitor whose `/api/auth/session`
+reports any role for the site's Partner (an Active membership, or Platform
+Admin), or who has requested demo access on WhatsApp and chosen **Continue to
+Website** in this browser within 30 days. A visitor signed in without either
+(*Authenticated · No Membership*, `roles: []`) keeps the page's public preview
+and gets the **Request Demo Access** dialog instead. The request is for
+scheduling a demo; it doesn't hold back the pages (owner's decision, 9 Dec 2026).
 
 **The journey.** Login (the existing flow, which returns to the exact URL).
 Signed in without a role, the dialog opens by itself once per page per tab.
@@ -89,12 +91,16 @@ Thank you.
 
 The visitor presses Send in WhatsApp themselves. When they come back to the
 tab, the site re-reads the session and shows a neutral status: *If you have
-sent your WhatsApp request, our team will review it.* The card beside the
-preview keeps **Request Demo Access** and **Check access again**.
+sent your WhatsApp request, our team will review it.* **Continue to Website**
+then opens the page, and every demo page on this site, for that account in
+this browser for 30 days (a one-way account tag in localStorage,
+`demo_access_continued`). Opening WhatsApp alone opens nothing. The card beside
+the preview keeps **Request Demo Access** and **Check access again**.
 
-**Approving a request.** In the Intern2026 dashboard (Admin → Users or
-Invitations) on the **requesting site's Partner**, give the email an Active
-membership. EV.ENGINEER hosts use `ev-engineer`, `aerospace.gamyaa.in` uses
+**Approving a request** (optional: the pages already open after the request;
+a membership opens them in every browser without asking). In the Intern2026
+dashboard (Admin → Users or Invitations) on the **requesting site's Partner**,
+give the email an Active membership. EV.ENGINEER hosts use `ev-engineer`, `aerospace.gamyaa.in` uses
 `gamyaa`, `aerospace.stellrspace.com` uses `stellr-space`. Roles are read on
 every session check, so the visitor's next **Check access again**, tab return
 or page load opens the page without signing in again. A browser that made the
@@ -205,10 +211,11 @@ checklist (its `docs/auth/multi-domain-sso.md`) covers the first three; then:
       stays and the Request Demo Access dialog shows the email, the page and
       its URL. **Request Demo Access via WhatsApp** opens WhatsApp with the
       message filled in. Come back: the status is neutral and the page stays
-      locked. Give the account a membership on `ev-engineer` in the
-      dashboard, then press **Check access again**: the page opens with no new
-      sign-in, and *Demo access approved* shows once. Repeat on a phone, with
-      WhatsApp installed and without it.
+      locked until **Continue to Website**, which opens it (and stays open on
+      reload). With another account it asks again. Give an account a
+      membership on `ev-engineer` in the dashboard, then press **Check access
+      again**: the page opens with no new sign-in, and *Demo access approved*
+      shows once. Repeat on a phone, with WhatsApp installed and without it.
 - [ ] **CubeTwin Platform:** on `/space`, signed out, **Explore CubeTwin
       Platform** asks for Login and comes back to the CubeTwin row. Without a
       membership, it offers the request for `https://cubetwin.ev.engineer/`

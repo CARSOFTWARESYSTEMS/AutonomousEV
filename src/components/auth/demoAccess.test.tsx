@@ -3,7 +3,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi, type Mock }
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { trackEvent } from "@/utils/analytics";
 import { STORAGE_KEYS } from "@/lib/auth/promptState";
-import { DEMO_STORAGE_KEYS } from "@/lib/auth/demoAccessState";
+import { DEMO_STORAGE_KEYS, accountTag } from "@/lib/auth/demoAccessState";
 import AuthProvider from "./AuthProvider";
 import PremiumContent from "./PremiumContent";
 import PremiumPreview from "./PremiumPreview";
@@ -250,6 +250,78 @@ describe("demo-access page, signed in", () => {
     ]);
   });
 
+  it("Continue to Website after the WhatsApp request shows the page: a demo request, not a gate", async () => {
+    serveSessions(NO_MEMBERSHIP);
+    allowNewTabs();
+    render(page());
+    await settle();
+    fireEvent.click(dialog().getByRole("button", { name: "Request Demo Access via WhatsApp" }));
+    await leaveAndComeBack();
+    expect(content()).toBeNull();
+    expect(dialog().getByText(/Our team will reply on WhatsApp to schedule your demo/)).toBeInTheDocument();
+    expect(dialog().queryByRole("button", { name: "Check access again" })).toBeNull();
+    fireEvent.click(dialog().getByRole("button", { name: "Continue to Website" }));
+    await settle();
+    expect(content()).not.toBeNull();
+    expect(openDialog()).toBeNull();
+    // Not an approval: no greeting and no demo_access_granted.
+    expect(screen.queryByText(/Demo access approved/)).toBeNull();
+    expect(demoEvents().some((e) => e.name === "demo_access_granted")).toBe(false);
+    // The browser keeps a one-way tag of the account, never the email or the id.
+    const stored = localStorage.getItem(DEMO_STORAGE_KEYS.continued) ?? "";
+    expect(stored).toMatch(/^\{"[0-9a-f]{8}":\d+\}$/);
+    expect(JSON.stringify({ ...localStorage, ...sessionStorage })).not.toMatch(/@|wa\.me|text=|"u1"/);
+  });
+
+  it("once continued, the account's demo pages open on later visits; another account and day 31 still get the request", async () => {
+    localStorage.setItem(DEMO_STORAGE_KEYS.continued, JSON.stringify({ [accountTag("u1")]: Date.now() - 60_000 }));
+    serveSessions(NO_MEMBERSHIP);
+    const first = render(page());
+    await settle();
+    expect(content()).not.toBeNull();
+    expect(openDialog()).toBeNull();
+    first.unmount();
+
+    serveSessions({ ...NO_MEMBERSHIP, user: { id: "u2", name: "Ravi K", email: "ravi.k@example.com" } });
+    const second = render(page());
+    await settle();
+    expect(content()).toBeNull();
+    expect(screen.getAllByText("Request Demo Access").length).toBeGreaterThan(0);
+    second.unmount();
+
+    vi.setSystemTime(Date.now() + 31 * 24 * 60 * 60_000);
+    serveSessions(NO_MEMBERSHIP);
+    render(page());
+    await settle();
+    expect(content()).toBeNull();
+  });
+
+  it("Return to website before any request keeps the page locked", async () => {
+    serveSessions(NO_MEMBERSHIP);
+    render(page());
+    await settle();
+    fireEvent.click(dialog().getByRole("button", { name: "Return to website" }));
+    await settle();
+    expect(content()).toBeNull();
+    expect(localStorage.getItem(DEMO_STORAGE_KEYS.continued)).toBeNull();
+  });
+
+  it("an approval after Continue to Website is still greeted once", async () => {
+    localStorage.setItem(DEMO_STORAGE_KEYS.continued, JSON.stringify({ [accountTag("u1")]: Date.now() - 60_000 }));
+    localStorage.setItem(DEMO_STORAGE_KEYS.requested, JSON.stringify({ "/space/satellite-engineering": Date.now() - 60_000 }));
+    serveSessions(NO_MEMBERSHIP);
+    const first = render(page());
+    await settle();
+    expect(content()).not.toBeNull();
+    expect(screen.queryByText(/Demo access approved/)).toBeNull();
+    first.unmount();
+    serveSessions(MEMBER);
+    render(page());
+    await settle();
+    expect(screen.getByText("Demo access approved. Welcome to Satellite Engineering.")).toBeInTheDocument();
+    expect(demoEvents().filter((e) => e.name === "demo_access_granted")).toHaveLength(1);
+  });
+
   it("Check access again says when there is no approval yet", async () => {
     serveSessions(NO_MEMBERSHIP);
     render(page());
@@ -362,6 +434,24 @@ describe("CubeTwin Platform button", () => {
     expect(link()).toHaveAttribute("target", "_blank");
     expect(link()).toHaveAttribute("rel", "noopener noreferrer");
     expect(link()).toHaveAttribute("data-track-event", "space_project_card_click");
+  });
+
+  it("after a request and Continue to Website, the button opens the platform", async () => {
+    vi.stubGlobal("location", { ...window.location, ...SPACE });
+    serveSessions(NO_MEMBERSHIP);
+    allowNewTabs();
+    render(button());
+    await settle();
+    fireEvent.click(link());
+    fireEvent.click(dialog().getByRole("button", { name: "Request Demo Access via WhatsApp" }));
+    await leaveAndComeBack();
+    fireEvent.click(dialog().getByRole("button", { name: "Continue to Website" }));
+    await settle();
+    expect(openDialog()).toBeNull();
+    // The link now opens CubeTwin as a plain link (not prevented), with no approval greeting.
+    expect(fireEvent.click(link())).toBe(true);
+    expect(openDialog()).toBeNull();
+    expect(demoEvents().some((e) => e.name === "demo_access_granted")).toBe(false);
   });
 
   it("opens the platform as before for a visitor with demo access", async () => {

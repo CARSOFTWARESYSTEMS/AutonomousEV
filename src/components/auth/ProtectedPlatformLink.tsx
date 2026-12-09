@@ -9,7 +9,7 @@ import { clearContinueTo, markContinueTo, peekContinueTo, takeRequestFor } from 
 import { authSiteForHost } from "@/lib/auth/sites";
 import { useAuth } from "./AuthProvider";
 import DemoAccessDialog, { type DemoDialogMode } from "./DemoAccessDialog";
-import { useDemoRequest, type DemoAccessTarget } from "./useDemoRequest";
+import { useDemoContinued, useDemoRequest, type DemoAccessTarget } from "./useDemoRequest";
 
 type PlatformId = keyof typeof PROTECTED_PLATFORMS;
 
@@ -50,7 +50,10 @@ export default function ProtectedPlatformLink({
   const getUrl = useCallback(() => href, [href]);
   const target = useMemo<DemoAccessTarget>(() => ({ key: platform.id, name: platform.name, getUrl }), [platform.id, platform.name, getUrl]);
   const request = useDemoRequest(target);
-  const access = status === "authenticated" && hasDemoAccess(roles);
+  const approved = status === "authenticated" && hasDemoAccess(roles);
+  // Requested and continued to the website: the platform opens too (the request is for a demo, not a gate).
+  const continued = useDemoContinued();
+  const access = approved || continued;
 
   const mode: DemoDialogMode =
     status === "loading" ? "checking" : status === "unavailable" ? "unavailable" : status !== "authenticated" ? "signedOut" : access ? "granted" : "request";
@@ -65,10 +68,10 @@ export default function ProtectedPlatformLink({
 
   // A request this browser made has been approved: say so once.
   useEffect(() => {
-    if (!gatedUrl || !access || !site || !takeRequestFor(platform.id, Date.now())) return;
+    if (!gatedUrl || !approved || !site || !takeRequestFor(platform.id, Date.now())) return;
     trackDemo("demo_access_granted", site, platform.name, "granted");
     announce(`Demo access approved. You can now open ${platform.name}.`);
-  }, [gatedUrl, access, site, platform.id, platform.name, announce]);
+  }, [gatedUrl, approved, site, platform.id, platform.name, announce]);
 
   const onClick = (event: MouseEvent<HTMLAnchorElement>) => {
     // No sign-in on this host (local development, previews), a site whose Partner the platform doesn't sign in
