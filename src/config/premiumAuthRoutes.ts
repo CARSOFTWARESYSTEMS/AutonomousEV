@@ -133,6 +133,13 @@ export const premiumAuthRoutes: readonly PremiumAuthRoute[] = [
     label: "Space Station",
   },
   {
+    path: "/space/human-spaceflight",
+    access: "required-login",
+    publicPreview: true,
+    category: "space",
+    label: "Human Spaceflight Lab",
+  },
+  {
     path: "/space/rocket-engine-digital-twin",
     access: "required-login",
     publicPreview: true,

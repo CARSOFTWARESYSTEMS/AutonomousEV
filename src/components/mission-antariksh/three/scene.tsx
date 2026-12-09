@@ -7,15 +7,15 @@ import { Color, PMREMGenerator, type AmbientLight, type DirectionalLight, type H
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { ASSEMBLIES, FACILITY, PLACEMENTS, assembly } from "@/data/mission-antariksh/assemblies";
 import { CastShadowContext, DEFAULT_VIEW, DriversContext, LibraryContext, PartView, ShadowsContext, type Drivers, type Pick, type ViewState } from "./AssemblyView";
-import { Library } from "./library";
+import { Library, type FinishOverrides } from "./library";
 import { setBackground, setEnvironmentIntensity, setIntensity } from "./mutate";
 import { HangarEnvironment } from "./stage";
 import { FACILITY_OFFSET } from "./frame";
 
 /** One library per canvas, released when the canvas unmounts. `detail` adds surface textures. */
-export function LibraryProvider({ children, shadows = false, detail = true }: { children: ReactNode; shadows?: boolean; detail?: boolean }) {
+export function LibraryProvider({ children, shadows = false, detail = true, finishes }: { children: ReactNode; shadows?: boolean; detail?: boolean; finishes?: FinishOverrides }) {
   const gl = useThree((s) => s.gl);
-  const [lib] = useState(() => new Library(Math.min(8, gl.capabilities.getMaxAnisotropy()), detail));
+  const [lib] = useState(() => new Library(Math.min(8, gl.capabilities.getMaxAnisotropy()), detail, finishes));
   useEffect(() => () => lib.dispose(), [lib]);
   return (
     <LibraryContext.Provider value={lib}>

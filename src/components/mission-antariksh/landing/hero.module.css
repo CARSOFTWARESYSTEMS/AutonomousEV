@@ -153,12 +153,29 @@
   margin: 0;
   max-width: 15ch;
   font-family: var(--ma-display);
-  font-weight: 500;
+  font-weight: 700;
   font-size: clamp(30px, 3.3vw, 56px);
   line-height: 1.05;
   letter-spacing: -0.03em;
-  color: var(--ma-ink);
+  color: #ffffff;
+  /* Keeps the white type crisp over the bright hall behind it. */
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 4px 28px rgba(0, 0, 0, 0.45);
   text-wrap: balance;
+}
+
+/* Desktop and laptop: two set lines, "Human Spaceflight Engineering &" / "Digital Twin Research Lab". */
+@media (min-width: 900px) {
+  .title {
+    width: max-content;
+    max-width: none;
+    font-size: clamp(34px, 3.6vw, 66px);
+    line-height: 1.04;
+  }
+
+  .titleLine {
+    display: block;
+    white-space: nowrap;
+  }
 }
 
 .tagline {
@@ -328,6 +345,34 @@
 .tool[data-on] {
   color: var(--ma-ink);
   background: rgba(255, 255, 255, 0.1);
+}
+
+/* Share feedback: a small note just above the rail ("Link copied"). */
+.shareNote {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 8px);
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: var(--ma-glass);
+  border: 1px solid var(--ma-line);
+  backdrop-filter: var(--ma-blur);
+  -webkit-backdrop-filter: var(--ma-blur);
+  color: var(--ma-ink);
+  font-size: 12px;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.shareNote:empty {
+  padding: 0;
+  border: 0;
+}
+
+.shareNote[data-show] {
+  opacity: 1;
 }
 
 /* ── Anchored hardware label ── */
@@ -1427,6 +1472,11 @@
       linear-gradient(to top, rgba(8, 8, 8, 0.82), transparent 26%);
   }
 
+  .shareNote {
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
   .tools {
     left: 50%;
     transform: translateX(-50%);
@@ -1525,9 +1575,14 @@
     font-size: 13px;
   }
 
-  /* Six 44px tools still fit a 320px screen with a tighter gap. */
+  /* Seven tools (Share included) fit a 320px screen at 40px with a tighter gap. */
   .tools {
     gap: 2px;
+  }
+
+  .tool {
+    width: 40px;
+    height: 40px;
   }
 }
 

@@ -17,6 +17,7 @@ const REQUIRED = [
   "/space/model-rocketry",
   "/space/cubesat",
   "/space/space-station",
+  "/space/human-spaceflight",
   "/space/rocket-engine-digital-twin",
   "/space/rocket-engine-digital-twin-advanced",
   "/internships",

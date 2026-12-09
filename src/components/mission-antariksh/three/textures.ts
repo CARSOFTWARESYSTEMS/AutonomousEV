@@ -337,6 +337,28 @@ function cladding(a: number): SurfaceSet {
   return { map: tex(colour, metres, a, true), normalMap: relief(bump, metres, a, 3.5) };
 }
 
+/**
+ * Insulated wall panels: light grey-white sandwich panels, a recessed joint every 1 m and faint
+ * micro-profile lines. The lines stay faint: fine regular stripes strobe as the camera moves.
+ */
+function wallPanels(a: number): SurfaceSet {
+  const S = 512;
+  const metres = 2;
+  const n = valueNoise(91, 8);
+  const joint = (v: number) => {
+    const t = (v * 2) % 1;
+    return t < 0.012 || t > 0.988;
+  };
+  const micro = (v: number) => (v * 10) % 1 < 0.05;
+  const colour = paint(S, (u, v) => {
+    const m = (n(u * 8, v * 8) - 0.5) * 7;
+    const j = joint(v) ? -44 : micro(v) ? -4 : 0;
+    return [clamp255(210 + m + j), clamp255(215 + m + j), clamp255(220 + m + j)];
+  });
+  const bump = paint(S, (_, v) => clamp255(joint(v) ? 30 : micro(v) ? 170 : 185));
+  return { map: tex(colour, metres, a, true), normalMap: relief(bump, metres, a, 1.6) };
+}
+
 /** Ablative heat-shield finish: charcoal honeycomb cells with a burnished sheen. */
 function ablative(a: number): SurfaceSet {
   const S = 512;
@@ -466,6 +488,8 @@ export function surfaceFor(id: MaterialId, anisotropy: number): SurfaceSet | nul
       return concrete(anisotropy);
     case "cladding":
       return cladding(anisotropy);
+    case "wall-panel":
+      return wallPanels(anisotropy);
     case "ablative":
       return ablative(anisotropy);
     case "radiator":

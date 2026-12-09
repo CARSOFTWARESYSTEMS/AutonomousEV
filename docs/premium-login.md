@@ -59,14 +59,14 @@ in place of the full experience:
 - the login card.
 
 The page wraps its full experience in `<PremiumContent preview={<PremiumPreview …/>}>`;
-a test fails if a route claims a preview its page does not render. All eleven
+a test fails if a route claims a preview its page does not render. All twelve
 required-login routes have previews. A future page that must stay entirely
 non-public can leave `publicPreview` off: the root layout's gate then replaces
 the whole page with the login card (nothing indexable).
 
 To add a premium page: list it in the table with `publicPreview: true`, then
 in its `page.tsx` rename the default export to an inner component and export a
-new default that wraps it — copy any of the eleven existing pages.
+new default that wraps it — copy any of the twelve existing pages.
 
 ## 4. Analytics (Google Analytics)
 

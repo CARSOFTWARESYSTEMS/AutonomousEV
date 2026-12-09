@@ -77,3 +77,7 @@ export function setInfoAutoReset(info: { autoReset: boolean }, value: boolean) {
 export function setLocalClipping(gl: WebGLRenderer, on: boolean) {
   gl.localClippingEnabled = on;
 }
+
+export function setEmissiveIntensity(m: { emissiveIntensity: number }, value: number) {
+  m.emissiveIntensity = value;
+}

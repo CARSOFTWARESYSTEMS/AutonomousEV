@@ -29,7 +29,7 @@ import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeom
 import type { MaterialId, Shape } from "@/data/mission-antariksh/assemblies/types";
 import { surfaceFor, type SurfaceSet } from "./textures";
 
-type Finish = { color: string; metalness: number; roughness: number; emissive?: string; emissiveIntensity?: number; opacity?: number; transmission?: number; clearcoat?: number; side?: "double"; envMapIntensity?: number };
+export type Finish = { color: string; metalness: number; roughness: number; emissive?: string; emissiveIntensity?: number; opacity?: number; transmission?: number; clearcoat?: number; side?: "double"; envMapIntensity?: number };
 
 /** Finishes chosen to read as real materials under the hangar and orbital lighting. */
 export const FINISHES: Record<MaterialId, Finish> = {
@@ -64,6 +64,7 @@ export const FINISHES: Record<MaterialId, Finish> = {
   granite: { color: "#2f3338", metalness: 0.1, roughness: 0.4 },
   led: { color: "#f1f8ff", metalness: 0, roughness: 0.4, emissive: "#e6f4ff", emissiveIntensity: 1.6 },
   cladding: { color: "#9aa3ad", metalness: 0.45, roughness: 0.55 },
+  "wall-panel": { color: "#d9dde2", metalness: 0.06, roughness: 0.64 },
   wood: { color: "#8a6a4a", metalness: 0, roughness: 0.7 },
   cushion: { color: "#334155", metalness: 0, roughness: 0.85 },
   // Engineering finishes (H1): restrained, satin rather than glossy, so small parts read as
@@ -105,6 +106,9 @@ function makeMaterial(f: Finish, surface: SurfaceSet | null): Material {
 
 export type Variant = "base" | "highlight" | "hover" | "xray" | "ghost";
 
+/** Per-canvas adjustments to named finishes. */
+export type FinishOverrides = Partial<Record<MaterialId, Partial<Finish>>>;
+
 /** One material and geometry cache per canvas. */
 export class Library {
   private materials = new Map<string, Material>();
@@ -121,8 +125,12 @@ export class Library {
     for (const m of this.materials.values()) applyClip(m, planes);
   }
 
-  /** `anisotropy` from the renderer; `detail` false skips surface textures (low quality tier). */
-  constructor(private anisotropy = 4, private detail = true) {}
+  /**
+   * `anisotropy` from the renderer; `detail` false skips surface textures (low quality tier);
+   * `finishes` adjusts named finishes for one canvas (the hero's cinematic grade), leaving the
+   * shared table alone.
+   */
+  constructor(private anisotropy = 4, private detail = true, private finishes: FinishOverrides = {}) {}
 
   private surface(id: MaterialId): SurfaceSet | null {
     if (!this.detail || typeof document === "undefined") return null;
@@ -135,7 +143,7 @@ export class Library {
     const key = `${id}:${variant}${doubleSided ? ":ds" : ""}`;
     const hit = this.materials.get(key);
     if (hit) return hit;
-    const m = makeMaterial(FINISHES[id], this.surface(id)) as MeshStandardMaterial;
+    const m = makeMaterial({ ...FINISHES[id], ...this.finishes[id] }, this.surface(id)) as MeshStandardMaterial;
     if (doubleSided) m.side = DoubleSide;
     if (variant === "highlight") {
       // A true orange part (as on an engineering callout), not a pink wash over white paint: the

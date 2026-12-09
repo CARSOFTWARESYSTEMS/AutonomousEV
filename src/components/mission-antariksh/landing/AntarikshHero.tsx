@@ -16,7 +16,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, ChevronDown, ChevronUp, Crosshair, Expand, Focus, Hand, Info, Layers, ListOrdered, Maximize2, Minimize2, Pause, Play, SkipBack, SkipForward, Tag, Volume2, VolumeX, X } from "lucide-react";
+import { ArrowRight, ChevronDown, ChevronUp, Crosshair, Expand, Focus, Hand, Info, Layers, ListOrdered, Maximize2, Minimize2, Pause, Play, Share2, SkipBack, SkipForward, Tag, Volume2, VolumeX, X } from "lucide-react";
 import { useReducedMotion, useStageQuality } from "@/app/space/components/showcase/useStage";
 import { getWebGLSupport } from "@/components/satellite-explorer/lib/capabilities";
 import { system as systemEntry } from "@/data/mission-antariksh/systems";
@@ -30,11 +30,50 @@ import type { HeroInspect, HeroPick } from "./AntarikshCanvas";
 import tokens from "../design/tokens.module.css";
 import styles from "./hero.module.css";
 
+/** Copies text: the Clipboard API, else the selection fallback (embedded or older browsers). */
+async function copyText(text: string): Promise<boolean> {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    const area = document.createElement("textarea");
+    area.value = text;
+    area.setAttribute("readonly", "");
+    area.style.cssText = "position:fixed;top:0;left:0;opacity:0;pointer-events:none";
+    // Inside the section: in native full screen only its subtree is rendered and focusable.
+    (document.fullscreenElement ?? document.body).appendChild(area);
+    area.select();
+    let ok = false;
+    try {
+      ok = document.execCommand("copy");
+    } catch {
+      ok = false;
+    }
+    area.remove();
+    return ok;
+  }
+}
+
+const SHARE_TITLE = "Human Spaceflight Engineering & Digital Twin Research Lab";
+const SHARE_TEXT = "Mission ANTARIKSH: an engineering digital twin of a terrestrial human spaceflight facility, India.";
+
 const AntarikshCanvas = dynamic(() => import("./AntarikshCanvas"), {
   ssr: false,
 });
 
 export const LAB_HREF = "/space/human-spaceflight";
+/** The section's anchor on /space. */
+export const SECTION_ID = "human-spaceflight-lab";
+/** Query value that opens the section in its full-screen presentation (the Share link). */
+export const FULLSCREEN_VIEW = "fullscreen";
+
+/** The link the Share control hands out: this page, the section, opened full screen. */
+export function shareUrl(href: string): string {
+  const u = new URL(href);
+  u.search = `?view=${FULLSCREEN_VIEW}`;
+  u.hash = SECTION_ID;
+  return u.toString();
+}
 export const PROTECT_ID = "home";
 
 /** Capabilities the architecture is built for; the planned ones say so (brief §5). */
@@ -222,6 +261,13 @@ export default function AntarikshHero() {
   // later section would otherwise mount its own 3D canvas on every full-screen toggle).
   const [spacer, setSpacer] = useState(0);
   const [touchInteract, setTouchInteract] = useState(false);
+  /** Feedback after Share copied the link (cleared after a moment). */
+  const [shareNote, setShareNote] = useState<string | null>(null);
+  useEffect(() => {
+    if (!shareNote) return;
+    const id = window.setTimeout(() => setShareNote(null), 2200);
+    return () => window.clearTimeout(id);
+  }, [shareNote]);
   const [userCamera, setUserCamera] = useState(false);
   const [pick, setPick] = useState<HeroPick | null>(null);
   // Inspector toggles for the picked part; keyed by its ID so a new pick starts clean.
@@ -283,7 +329,9 @@ export default function AntarikshHero() {
 
   // ── Full screen ──
   const presentScroll = useRef<number | null>(null);
-  const enterPresent = () => {
+  /** Opened from a shared link: leaving returns to the section itself and drops the link's query. */
+  const fromLink = useRef(false);
+  const enterPresent = useCallback(() => {
     presentScroll.current = window.scrollY;
     const el = sectionRef.current as FsElement | null;
     // The section's height plus its margins, so nothing behind it moves while it is full screen.
@@ -296,7 +344,18 @@ export default function AntarikshHero() {
     } catch {
       // No Fullscreen API: the section still fills the window (CSS fallback).
     }
-  };
+  }, []);
+  // A shared link (?view=fullscreen) opens the section in its presentation. Browsers allow the
+  // native Fullscreen API only from a click, so the section fills the window (the CSS fallback);
+  // the full-screen control still takes it native.
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("view") !== FULLSCREEN_VIEW) return;
+    const id = requestAnimationFrame(() => {
+      fromLink.current = true;
+      enterPresent();
+    });
+    return () => cancelAnimationFrame(id);
+  }, [enterPresent]);
   /** Leaves presentation and native full screen; resolves when the page is back at its normal size. */
   const exitPresent = useCallback(async () => {
     setPresent(false);
@@ -334,11 +393,18 @@ export default function AntarikshHero() {
     if (present || presentScroll.current === null) return;
     const y = presentScroll.current;
     presentScroll.current = null;
+    const linked = fromLink.current;
+    if (linked) {
+      fromLink.current = false;
+      const u = new URL(window.location.href);
+      u.searchParams.delete("view");
+      history.replaceState(history.state, "", u.pathname + u.search + u.hash);
+    }
     if (skipRestore.current) {
       skipRestore.current = false;
       return;
     }
-    void leaveNativeFullscreen().then(() => window.scrollTo(0, y));
+    void leaveNativeFullscreen().then(() => (linked ? sectionRef.current?.scrollIntoView({ block: "start" }) : window.scrollTo(0, y)));
   }, [present]);
 
   const def = SCENES[scene];
@@ -419,10 +485,25 @@ export default function AntarikshHero() {
     setTools({ ...t, [key]: on, frame });
   };
   const groupOf = (g: SceneGroup) => SCENES.findIndex((s) => s.group === g);
+  /** Share: the system share sheet where there is one, else copy the link. */
+  const share = async () => {
+    const url = shareUrl(window.location.href);
+    const data = { title: SHARE_TITLE, text: SHARE_TEXT, url };
+    if (typeof navigator.share === "function" && (!navigator.canShare || navigator.canShare(data))) {
+      try {
+        await navigator.share(data);
+        return;
+      } catch (e) {
+        if (e instanceof DOMException && e.name === "AbortError") return;
+      }
+    }
+    if (await copyText(url)) setShareNote("Link copied");
+    else window.prompt("Copy this link", url);
+  };
 
   return (
     <>
-      <section ref={sectionRef} id="human-spaceflight-lab" className={`${tokens.theme} ${styles.hero}`} aria-labelledby="antariksh-title" data-scene={def.id} data-present={present || undefined} data-panel={panelOpen || undefined}>
+      <section ref={sectionRef} id={SECTION_ID} className={`${tokens.theme} ${styles.hero}`} aria-labelledby="antariksh-title" data-scene={def.id} data-present={present || undefined} data-panel={panelOpen || undefined}>
         <div className={styles.stage} data-ready={ready || undefined} data-interact={interactive || undefined}>
           <div className={styles.poster} aria-hidden="true" />
           {quality && near && (
@@ -438,7 +519,7 @@ export default function AntarikshHero() {
               <span>Terrestrial analog research facility · India</span>
             </p>
             <h2 id="antariksh-title" className={styles.title} data-label-avoid="text">
-              Human Spaceflight Engineering &amp; Digital Twin Research Lab
+              <span className={styles.titleLine}>Human Spaceflight Engineering &amp;</span> <span className={styles.titleLine}>Digital Twin Research Lab</span>
             </h2>
             <p className={styles.tagline} data-label-avoid="text">Design. Develop. Simulate. Validate.</p>
             <div className={styles.ctas}>
@@ -485,6 +566,12 @@ export default function AntarikshHero() {
             <button type="button" className={styles.tool} onClick={present ? () => void exitPresent() : enterPresent} aria-label={present ? "Exit full screen" : "Full screen"} title={present ? "Exit full screen (Esc)" : "Full screen"}>
               {present ? <Minimize2 size={17} aria-hidden /> : <Maximize2 size={17} aria-hidden />}
             </button>
+            <button type="button" className={styles.tool} onClick={() => void share()} aria-label="Share this section (opens full screen)" title="Share (opens full screen)">
+              <Share2 size={17} aria-hidden />
+            </button>
+            <span className={styles.shareNote} role="status" data-show={shareNote ? true : undefined}>
+              {shareNote}
+            </span>
           </div>
 
           {/* The anchored hardware label (positioned by the canvas every frame; the same facts are in the panel for assistive technology). */}

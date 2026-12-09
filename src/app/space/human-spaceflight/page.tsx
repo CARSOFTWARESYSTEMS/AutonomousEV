@@ -1,4 +1,11 @@
 import Link from "next/link";
+import PremiumContent from "@/components/auth/PremiumContent";
+import PremiumPreview from "@/components/auth/PremiumPreview";
+import SpaceHeader from "@/app/space/components/SpaceHeader";
+import spaceTheme from "@/app/space/spaceTheme.module.css";
+import { manrope, inter } from "@/app/space/fonts";
+import { hostBrandLinks } from "@/app/space/space-station/data/organisations";
+import { renderHostBrand } from "@/lib/host-brand-render";
 import { ArrowRight, ArrowUpRight, FileText, FlaskConical, Gauge, PlayCircle } from "lucide-react";
 import LabShell, { Badge } from "@/components/mission-antariksh/lab/LabShell";
 import Catalogue, { type CatalogueItem } from "@/components/mission-antariksh/lab/Catalogue";
@@ -50,7 +57,7 @@ const graph = {
   ],
 };
 
-export default function HumanSpaceflightLab() {
+function FullExperience() {
   const statusCounts = (Object.keys(STATUS_LABEL) as ImplStatus[]).map((s) => ({ s, n: REQUIREMENTS.filter((r) => r.status === s).length }));
   const eng = REQUIREMENTS.filter(isEngineering);
   const engCounts = (Object.keys(STATUS_LABEL) as ImplStatus[]).map((s) => ({ s, n: eng.filter((r) => r.status === s).length }));
@@ -368,5 +375,32 @@ export default function HumanSpaceflightLab() {
         </div>
       </section>
     </LabShell>
+  );
+}
+
+/**
+ * Signed-in visitors get the Lab. Everyone else, and the server render search
+ * engines index, gets the public preview (premiumAuthRoutes), as /space/cubesat does.
+ */
+export default function HumanSpaceflightLab() {
+  return (
+    <PremiumContent
+      preview={
+        <PremiumPreview
+          path="/space/human-spaceflight"
+          title={LAB_TITLE}
+          description={LAB_DESCRIPTION}
+          structuredData={graph}
+          topics={ORDER.map((c) => CATEGORY[c].name)}
+          header={
+            <div className={`${spaceTheme.theme} ${manrope.variable} ${inter.variable}`}>
+              <SpaceHeader basePath="/space" brandLinks={hostBrandLinks(renderHostBrand() !== null)} />
+            </div>
+          }
+        />
+      }
+    >
+      <FullExperience />
+    </PremiumContent>
   );
 }

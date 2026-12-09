@@ -53,6 +53,8 @@ export type MaterialId =
   | "granite"
   | "led"
   | "cladding"
+  /** Light insulated wall panels (the hero's closed hall; 1 m panel joints). */
+  | "wall-panel"
   | "wood"
   | "cushion"
   /** Micrometeoroid-shield panels on station-module exteriors (bolted, square). */
