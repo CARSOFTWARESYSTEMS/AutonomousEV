@@ -5,6 +5,7 @@ import { DEMO_ACCESS_WHATSAPP, PROTECTED_PLATFORMS } from "@/config/demoAccess";
 import {
   demoRequestHref,
   demoRequestMessage,
+  gatedPlatformUrl,
   hasDemoAccess,
   permittedRequestHosts,
   requestUrlFor,
@@ -135,6 +136,7 @@ describe("the requested URL", () => {
     expect(hosts.has("aerospace.ev.engineer")).toBe(true);
     expect(hosts.has("aerospace.stellrspace.com")).toBe(true);
     expect(hosts.has("cubetwin.ev.engineer")).toBe(true);
+    expect(hosts.has("cubetwin.gamyaa.in")).toBe(true);
     expect([...hosts].some((h) => h.startsWith("login."))).toBe(false);
   });
 
@@ -145,7 +147,17 @@ describe("the requested URL", () => {
     expect(requestUrlForPage({ hostname: "localhost", pathname: "/space", search: "", hash: "" })).toBeNull();
   });
 
-  it("accepts every protected platform's own URL", () => {
-    for (const platform of Object.values(PROTECTED_PLATFORMS)) expect(requestUrlFor(platform.url), platform.id).toBe(platform.url);
+  it("accepts every protected platform's own URLs", () => {
+    for (const platform of Object.values(PROTECTED_PLATFORMS)) {
+      for (const url of [platform.url, ...Object.values(platform.bySite)]) expect(requestUrlFor(url), platform.id).toBe(url);
+    }
+  });
+
+  it("checks CubeTwin access only on sites whose Partner CubeTwin signs in under", () => {
+    const cubetwin = PROTECTED_PLATFORMS.cubetwin;
+    expect(gatedPlatformUrl(cubetwin, "ev_engineer")).toBe("https://cubetwin.ev.engineer/");
+    expect(gatedPlatformUrl(cubetwin, "gamyaa")).toBe("https://cubetwin.gamyaa.in/");
+    for (const id of ["stellr_space", "uflight", "itelematics"] as const) expect(gatedPlatformUrl(cubetwin, id), id).toBeNull();
+    expect(gatedPlatformUrl(cubetwin, null)).toBeNull();
   });
 });

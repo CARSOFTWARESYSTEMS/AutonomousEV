@@ -4,8 +4,9 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import type { MouseEvent, ReactNode } from "react";
 import { PROTECTED_PLATFORMS } from "@/config/demoAccess";
 import { trackDemo } from "@/lib/auth/analytics";
-import { hasDemoAccess, requestUrlFor } from "@/lib/auth/demoAccess";
+import { gatedPlatformUrl, hasDemoAccess, requestUrlFor } from "@/lib/auth/demoAccess";
 import { clearContinueTo, markContinueTo, peekContinueTo, takeRequestFor } from "@/lib/auth/demoAccessState";
+import { authSiteForHost } from "@/lib/auth/sites";
 import { useAuth } from "./AuthProvider";
 import DemoAccessDialog, { type DemoDialogMode } from "./DemoAccessDialog";
 import { useDemoRequest, type DemoAccessTarget } from "./useDemoRequest";
@@ -15,13 +16,15 @@ type PlatformId = keyof typeof PROTECTED_PLATFORMS;
 /**
  * A button to a protected platform on another host (CubeTwin Platform). It
  * stays a real link — crawlers, previews and hosts without sign-in follow it
- * as before — but on a host with sign-in a click opens the platform only for
- * a visitor with demo access. Anyone else gets the dialog: Login first
+ * as before. On a sign-in site whose Partner the platform also signs in
+ * under (`bySite` in src/config/demoAccess.ts), it points at the platform's
+ * address for that site, and a click opens the platform only for a visitor
+ * with demo access. Anyone else there gets the dialog: Login first
  * (returning to `returnHash` on this page and carrying on), then the
  * WhatsApp request, or Continue once access is there.
  *
- * This decides only whether the button opens the platform. The platform
- * itself is public at its address until it checks sign-in on its own host.
+ * On any other site the button stays a plain link: this site's roles say
+ * nothing about another Partner's, so the platform's own sign-in decides.
  */
 export default function ProtectedPlatformLink({
   platform: platformId,
@@ -41,7 +44,10 @@ export default function ProtectedPlatformLink({
   const [open, setOpen] = useState(false);
   // A Login started from this button, back in this tab (read on the client's first render; the server has no storage).
   const [continuing, setContinuing] = useState(() => typeof window !== "undefined" && peekContinueTo(Date.now()) === platform.id);
-  const getUrl = useCallback(() => platform.url, [platform.url]);
+  // The site is known once the session has answered; until then (and in the server's HTML) the link is the default one.
+  const gatedUrl = gatedPlatformUrl(platform, site?.id);
+  const href = gatedUrl ?? platform.url;
+  const getUrl = useCallback(() => href, [href]);
   const target = useMemo<DemoAccessTarget>(() => ({ key: platform.id, name: platform.name, getUrl }), [platform.id, platform.name, getUrl]);
   const request = useDemoRequest(target);
   const access = status === "authenticated" && hasDemoAccess(roles);
@@ -59,14 +65,16 @@ export default function ProtectedPlatformLink({
 
   // A request this browser made has been approved: say so once.
   useEffect(() => {
-    if (!access || !site || !takeRequestFor(platform.id, Date.now())) return;
+    if (!gatedUrl || !access || !site || !takeRequestFor(platform.id, Date.now())) return;
     trackDemo("demo_access_granted", site, platform.name, "granted");
     announce(`Demo access approved. You can now open ${platform.name}.`);
-  }, [access, site, platform.id, platform.name, announce]);
+  }, [gatedUrl, access, site, platform.id, platform.name, announce]);
 
   const onClick = (event: MouseEvent<HTMLAnchorElement>) => {
-    // No sign-in on this host (local development, previews), or access already: the link opens as it always has.
-    if (status === "none" || access) return;
+    // No sign-in on this host (local development, previews), a site whose Partner the platform doesn't sign in
+    // under, or access already: the link opens as it always has. Read from the host, not the session: it may not
+    // have answered yet.
+    if (!gatedPlatformUrl(platform, authSiteForHost(window.location.hostname)?.id) || status === "none" || access) return;
     event.preventDefault();
     // Safari doesn't focus a clicked link; the dialog gives focus back to whatever had it.
     event.currentTarget.focus({ preventScroll: true });
@@ -80,7 +88,7 @@ export default function ProtectedPlatformLink({
   };
 
   const continueToPlatform = () => {
-    const url = requestUrlFor(platform.url);
+    const url = requestUrlFor(href);
     if (url) window.open(url, "_blank", "noopener,noreferrer");
     setOpen(false);
     setContinuing(false);
@@ -88,7 +96,7 @@ export default function ProtectedPlatformLink({
 
   return (
     <>
-      <a href={platform.url} className={className} target="_blank" rel="noopener noreferrer" onClick={onClick} {...attributes}>
+      <a href={href} className={className} target="_blank" rel="noopener noreferrer" onClick={onClick} {...attributes}>
         {children}
       </a>
       <DemoAccessDialog

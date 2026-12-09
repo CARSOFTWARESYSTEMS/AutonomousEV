@@ -427,6 +427,48 @@ describe("CubeTwin Platform button", () => {
     expect(openDialog()).toBeNull();
   });
 
+  it("on a Gamyaa host: points at CubeTwin's Gamyaa address, and asks for Gamyaa demo access", async () => {
+    const GAMYAA = "aerospace.gamyaa.in";
+    vi.stubGlobal("location", { ...window.location, ...SPACE, hostname: GAMYAA, href: `https://${GAMYAA}/space` });
+    serveSessions({ ...NO_MEMBERSHIP, domain: GAMYAA });
+    const open = allowNewTabs();
+    render(button());
+    expect(link()).toHaveAttribute("href", CUBETWIN_URL);
+    await settle();
+    expect(link()).toHaveAttribute("href", "https://cubetwin.gamyaa.in/");
+    expect(fireEvent.click(link())).toBe(false);
+    const d = dialog();
+    expect(d.getByText("https://cubetwin.gamyaa.in/")).toBeInTheDocument();
+    fireEvent.click(d.getByRole("button", { name: "Request Demo Access via WhatsApp" }));
+    expect(new URL((open.mock.calls[0] as unknown as [string])[0]).searchParams.get("text")).toBe(message("https://cubetwin.gamyaa.in/"));
+  });
+
+  it("on a Gamyaa host with Gamyaa access: opens CubeTwin's Gamyaa address", async () => {
+    const GAMYAA = "aerospace.gamyaa.in";
+    vi.stubGlobal("location", { ...window.location, ...SPACE, hostname: GAMYAA, href: `https://${GAMYAA}/space` });
+    serveSessions({ ...MEMBER, domain: GAMYAA });
+    render(button());
+    await settle();
+    expect(link()).toHaveAttribute("href", "https://cubetwin.gamyaa.in/");
+    expect(fireEvent.click(link())).toBe(true);
+    expect(openDialog()).toBeNull();
+  });
+
+  for (const host of ["aerospace.stellrspace.com", "cybersecurity.uflight.in"]) {
+    it(`on ${host}: a plain link, whatever the session, since CubeTwin decides there`, async () => {
+      vi.stubGlobal("location", { ...window.location, ...SPACE, hostname: host, href: `https://${host}/space` });
+      serveSessions({ ...NO_MEMBERSHIP, domain: host });
+      render(button());
+      // Before the session answers, too.
+      expect(fireEvent.click(link())).toBe(true);
+      await settle();
+      expect(link()).toHaveAttribute("href", CUBETWIN_URL);
+      expect(fireEvent.click(link())).toBe(true);
+      expect(openDialog()).toBeNull();
+      expect(demoEvents()).toEqual([]);
+    });
+  }
+
   it("a cancelled sign-in leaves the page as it was", async () => {
     vi.stubGlobal("location", { ...window.location, ...SPACE });
     sessionStorage.setItem(STORAGE_KEYS.loginPending, JSON.stringify({ trigger: "premium_route_required", at: Date.now() - 20_000 }));

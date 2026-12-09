@@ -54,8 +54,12 @@ route table. These are the Space and Aerospace premium pages: UFlight 3D,
 Satellite Engineering and its Interactive 3D page, Everyday Applications,
 Model Rocketry, CubeSat, Space Station, Human Spaceflight and both Rocket
 Engine Digital Twins. `/internships` and `/workshop` stay sign-in only. The
-**Explore CubeTwin Platform** button on `/space` works the same way
-(`PROTECTED_PLATFORMS` in `src/config/demoAccess.ts`).
+**Explore CubeTwin Platform** button on `/space` works the same way on the
+sites whose Partner CubeTwin signs in under: EV.ENGINEER hosts open
+`cubetwin.ev.engineer`, Gamyaa hosts `cubetwin.gamyaa.in`, so the button's answer
+is the platform's. On STELLR SPACE, UFlight and iTelematics hosts it is a plain
+link to `cubetwin.ev.engineer`, whose own sign-in decides (`bySite` in
+`PROTECTED_PLATFORMS`, `src/config/demoAccess.ts`).
 
 **Who has demo access.** A visitor has it when `/api/auth/session` reports any
 role for the site's Partner: an Active membership, or Platform Admin. A visitor
@@ -207,7 +211,9 @@ checklist (its `docs/auth/multi-domain-sso.md`) covers the first three; then:
       WhatsApp installed and without it.
 - [ ] **CubeTwin Platform:** on `/space`, signed out, **Explore CubeTwin
       Platform** asks for Login and comes back to the CubeTwin row. Without a
-      membership, it offers the request for `https://cubetwin.ev.engineer/`.
+      membership, it offers the request for `https://cubetwin.ev.engineer/`
+      (`https://cubetwin.gamyaa.in/` on Gamyaa hosts). On STELLR SPACE and
+      UFlight hosts the button simply opens `cubetwin.ev.engineer`.
       With one, it opens the platform.
 - [ ] **Phones:** repeat the exact-return and prompt checks on iOS Safari and
       Android Chrome (bottom-sheet prompt, Login returning to the page).

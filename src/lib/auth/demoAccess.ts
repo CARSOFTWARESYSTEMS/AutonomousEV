@@ -1,5 +1,6 @@
 import { DEMO_ACCESS_WHATSAPP, PROTECTED_PLATFORMS } from "@/config/demoAccess";
-import { AUTH_SITES, normalizeHostname, returnPathFor, type PageLocation } from "./sites";
+import type { ProtectedPlatform } from "@/config/demoAccess";
+import { AUTH_SITES, normalizeHostname, returnPathFor, type AuthSiteId, type PageLocation } from "./sites";
 
 // ── Demo access: who has it, and the WhatsApp request ──────────────────────
 //
@@ -22,11 +23,22 @@ export function hasDemoAccess(roles: readonly string[]): boolean {
 /** Hosts a request may name: every site host with sign-in, and every protected platform. */
 export function permittedRequestHosts(): ReadonlySet<string> {
   const hosts = new Set<string>(AUTH_SITES.flatMap((site) => site.hosts));
-  for (const platform of Object.values(PROTECTED_PLATFORMS)) {
-    const host = normalizeHostname(new URL(platform.url).hostname);
-    if (host) hosts.add(host);
+  for (const platform of Object.values(PROTECTED_PLATFORMS) as ProtectedPlatform[]) {
+    for (const url of [platform.url, ...Object.values(platform.bySite)]) {
+      const host = url ? normalizeHostname(new URL(url).hostname) : null;
+      if (host) hosts.add(host);
+    }
   }
   return hosts;
+}
+
+/**
+ * The platform's address on this sign-in site when the button there checks
+ * demo access first (the platform signs in under the same Partner), or null:
+ * no sign-in on this host, or a site whose Partner the platform doesn't use.
+ */
+export function gatedPlatformUrl(platform: ProtectedPlatform, siteId: AuthSiteId | null | undefined): string | null {
+  return (siteId && platform.bySite[siteId]) || null;
 }
 
 /** Ad-click and campaign parameters: they identify a click, not the page. */
