@@ -269,7 +269,9 @@ export const STATIC: Assembly = {
 // ── AIM-08 Neutral Buoyancy Simulator — 10 × 10 × 5 m ──
 const NBS_H = 5.4;
 const nbsPosts: V3[] = [];
-for (const s of [-5.15, 5.15]) for (let k = -5; k <= 5; k += 2.5) nbsPosts.push([s, NBS_H / 2, k], [k, NBS_H / 2, s]);
+// Post caps stand 2 cm proud of the wall top: level with it, the two tops z-fought (flickering squares).
+const NBS_POST_H = NBS_H + 0.02;
+for (const s of [-5.15, 5.15]) for (let k = -5; k <= 5; k += 2.5) nbsPosts.push([s, NBS_POST_H / 2, k], [k, NBS_POST_H / 2, s]);
 export const NBS: Assembly = {
   id: "neutral-buoyancy-simulator",
   system: "neutral-buoyancy-simulator",
@@ -280,7 +282,7 @@ export const NBS: Assembly = {
     group("NBS.TANK", "Modular tank", "Holds 500 m³ of water.", [
       part("NBS.WALLS", "Wall panels", "Modular steel panels with internal liner.", { shape: box(10.6, NBS_H, 0.3), instances: [[0, NBS_H / 2, -5.15], [0, NBS_H / 2, 5.15]], mat: "cladding", dims: "10 m × 10 m internal", fidelity: "EoI envelope", source: "eoi" }),
       part("NBS.WALLS2", "Wall panels (sides)", "Modular steel panels with internal liner.", { shape: box(0.3, NBS_H, 10.0), instances: [[-5.15, NBS_H / 2, 0], [5.15, NBS_H / 2, 0]], mat: "cladding" }),
-      part("NBS.POSTS", "Wall posts", "Carry hydrostatic load to the floor.", { shape: box(0.25, NBS_H, 0.25), instances: nbsPosts, mat: "mild-steel" }),
+      part("NBS.POSTS", "Wall posts", "Carry hydrostatic load to the floor.", { shape: box(0.25, NBS_POST_H, 0.25), instances: nbsPosts, mat: "mild-steel" }),
       part("NBS.WINDOWS", "Viewing windows", "Underwater observation from outside the tank.", { shape: box(1.6, 1.2, 0.08), instances: [[-2.5, 2.2, 5.32], [2.5, 2.2, 5.32]], mat: "glass", explode: [0, 0, 0.8] }),
       part("NBS.FLOOR", "Tank floor", "Bears ≈ 500 t of water on the CRF floor.", { shape: box(10.6, 0.2, 10.6), at: [0, 0.1, 0], mat: "cladding", interfaces: [{ kind: "Mechanical", direction: "out", to: "closed-roof-facility" }] }),
     ], { fidelity: "EoI envelope", source: "eoi" }),

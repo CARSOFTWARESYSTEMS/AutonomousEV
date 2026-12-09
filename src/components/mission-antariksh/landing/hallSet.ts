@@ -163,9 +163,10 @@ function services(): PartNode {
     part("SET.DUCTS.BANDS", "Duct joint bands", "Flanged joints every 6 m.", { shape: cyl(0.53, 0.06, undefined, 40), instances: [9, 26].flatMap((z) => steps(6, W - 6, 6).map((x) => [x, ductY, z] as V3)), rot: ALONG_X, mat: "galvanised" }),
     part("SET.DUCTS.DIFFUSERS", "Diffusers", "Drop nozzles.", { shape: cyl(0.16, 0.5, 0.22, 24), instances: [9, 26].flatMap((z) => steps(9, W - 9, 6).map((x) => [x, ductY - 0.7, z] as V3)), mat: "galvanised" }),
     part("SET.DUCTS.HANGERS", "Duct hangers", "Hang the ducts from the trusses.", { shape: box(0.03, H - ductY - 0.5, 0.03), instances: [9, 26].flatMap((z) => COL_X.slice(1, -1).map((x) => [x, (H + ductY + 0.5) / 2, z] as V3)), mat: "galvanised" }),
-    part("SET.TRAYS", "Cable trays", "Ladder trays along the back wall and left gable.", { shape: box(W - 2, 0.1, 0.45), instances: [[W / 2, 8.6, D - 0.2]], mat: "galvanised" }),
+    // The back-wall tray runs below the flag and banner (it crossed them at 8.6 m).
+    part("SET.TRAYS", "Cable trays", "Ladder trays along the back wall and left gable.", { shape: box(W - 2, 0.1, 0.45), instances: [[W / 2, 6.4, D - 0.2]], mat: "galvanised" }),
     part("SET.TRAYS.LEFT", "Cable trays (left gable)", "Ladder tray.", { shape: box(0.45, 0.1, D - 2), at: [0.2, 8.6, D / 2], mat: "galvanised" }),
-    part("SET.TRAYS.CABLES", "Cables in the trays", "Power and data.", { shape: box(W - 2.2, 0.05, 0.32), at: [W / 2, 8.66, D - 0.2], mat: "cable" }),
+    part("SET.TRAYS.CABLES", "Cables in the trays", "Power and data.", { shape: box(W - 2.2, 0.05, 0.32), at: [W / 2, 6.46, D - 0.2], mat: "cable" }),
   ]);
 }
 

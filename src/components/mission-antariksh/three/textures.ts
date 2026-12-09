@@ -349,14 +349,14 @@ function wallPanels(a: number): SurfaceSet {
     const t = (v * 2) % 1;
     return t < 0.012 || t > 0.988;
   };
-  const micro = (v: number) => (v * 10) % 1 < 0.05;
+  // Joints only: fine ribs every 0.2 m strobed on close walls (control room) as the camera moved.
   const colour = paint(S, (u, v) => {
     const m = (n(u * 8, v * 8) - 0.5) * 7;
-    const j = joint(v) ? -44 : micro(v) ? -4 : 0;
+    const j = joint(v) ? -44 : 0;
     return [clamp255(210 + m + j), clamp255(215 + m + j), clamp255(220 + m + j)];
   });
-  const bump = paint(S, (_, v) => clamp255(joint(v) ? 30 : micro(v) ? 170 : 185));
-  return { map: tex(colour, metres, a, true), normalMap: relief(bump, metres, a, 1.6) };
+  const bump = paint(S, (_, v) => clamp255(joint(v) ? 30 : 185));
+  return { map: tex(colour, metres, a, true), normalMap: relief(bump, metres, a, 1.1) };
 }
 
 /** Ablative heat-shield finish: charcoal honeycomb cells with a burnished sheen. */

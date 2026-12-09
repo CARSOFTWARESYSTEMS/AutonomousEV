@@ -12,7 +12,9 @@ function shell(id: string, w: number, d: number, h: number, door = 1.2): PartNod
   return [
     part(`${id}.FLOOR`, "Floor finish", "Room floor on the CRF slab.", { shape: box(w, 0.04, d), at: [0, 0.02, 0], mat: "epoxy-floor", dims: `${w} m × ${d} m`, fidelity: "EoI envelope", source: "eoi" }),
     part(`${id}.WALLB`, "Partition wall (back)", "Modular, reversible partition (CRF-10).", { shape: box(w, h, 0.1), at: [0, h / 2, d / 2], mat: "cladding" }),
-    part(`${id}.WALLS`, "Partition walls (sides)", "Modular, reversible partitions (CRF-10).", { shape: box(0.1, h, d), instances: [[-w / 2, h / 2, 0], [w / 2, h / 2, 0]], mat: "cladding" }),
+    // Side partitions sit 2 cm inside the room line: neighbouring rooms share that line, and two
+    // partitions centred on it overlapped exactly and z-fought (flickering panel joints in the MCC).
+    part(`${id}.WALLS`, "Partition walls (sides)", "Modular, reversible partitions (CRF-10).", { shape: box(0.1, h, d), instances: [[-w / 2 + 0.02, h / 2, 0], [w / 2 - 0.02, h / 2, 0]], mat: "cladding" }),
     part(`${id}.WALLF`, "Partition wall (front)", "Front partition either side of the door.", { shape: box(side, h, 0.1), instances: [[-(door + side) / 2, h / 2, -d / 2], [(door + side) / 2, h / 2, -d / 2]], mat: "cladding" }),
     part(`${id}.DOOR`, "Door", "Room access and egress (8a(m)).", { shape: box(door - 0.1, 2.2, 0.06), at: [0, 1.1, -d / 2], mat: "plastic-grey", states: ["closed", "open"] }),
   ];

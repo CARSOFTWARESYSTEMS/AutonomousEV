@@ -2,9 +2,10 @@
 // DOM controls (play, pause, previous, next, scene selection). Methods only, so React state is
 // touched only when a scene, the play state or the transition changes.
 //
-// Transitions: within the facility the camera flies from the last shot into the next one (no
-// fade, no blank frame). Only a change of world (facility ↔ orbital context) dims the stage for
-// 0.4 s, long enough to hide the swap of lighting and environment, never a black flash.
+// Transitions: within the facility the director cuts between shots under a brief in-canvas dim
+// (DimOverlay in AntarikshCanvas; the interior shots sit in different bays and rooms, and flights
+// between them crossed walls). A change of world (facility ↔ orbital context) dims the stage here
+// for 0.4 s, long enough to hide the swap of lighting and environment, never a black flash.
 import { SCENES } from "./cinematic";
 
 type Listener = (scene: number) => void;

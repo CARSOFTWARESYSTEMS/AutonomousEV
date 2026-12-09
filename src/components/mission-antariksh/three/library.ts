@@ -29,7 +29,7 @@ import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeom
 import type { MaterialId, Shape } from "@/data/mission-antariksh/assemblies/types";
 import { surfaceFor, type SurfaceSet } from "./textures";
 
-export type Finish = { /** Draw with another finish's surface textures. */ surfaceOf?: MaterialId; color: string; metalness: number; roughness: number; emissive?: string; emissiveIntensity?: number; opacity?: number; transmission?: number; clearcoat?: number; side?: "double"; envMapIntensity?: number };
+export type Finish = { /** Draw with another finish's surface textures. */ surfaceOf?: MaterialId; color: string; metalness: number; roughness: number; emissive?: string; emissiveIntensity?: number; opacity?: number; transmission?: number; clearcoat?: number; side?: "double" | "front"; envMapIntensity?: number };
 
 /** Finishes chosen to read as real materials under the hangar and orbital lighting. */
 export const FINISHES: Record<MaterialId, Finish> = {

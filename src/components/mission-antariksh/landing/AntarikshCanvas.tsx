@@ -45,7 +45,12 @@ export const framingScale = (aspect: number) => (aspect >= 1.25 ? 1 : Math.pow(1
 const BASE_FOV = 36;
 const MAX_FOV = 78;
 /** The hall's fit-out: partitions and tanks in the same light insulated panels as the walls. */
-const HALL_FINISHES: FinishOverrides = { cladding: { surfaceOf: "wall-panel", color: "#d9dde2", metalness: 0.06, roughness: 0.64 } };
+const HALL_FINISHES: FinishOverrides = {
+  cladding: { surfaceOf: "wall-panel", color: "#d9dde2", metalness: 0.06, roughness: 0.64 },
+  // The water volume fills the tank exactly: its back faces lay on the tank's inner walls and floor
+  // and z-fought with them (blocks flickering under the water). The tour only looks in from above.
+  water: { side: "front" },
+};
 /** Facility parts the hero's closed hall replaces (cutaway walls, exterior apron). */
 const HALL_SKIP = new Set(SET_HIDES);
 
@@ -238,6 +243,9 @@ function Director({ clock, bank, approach, blackout, reducedMotion, controls, us
     if (clock.scene !== st.scene || resumed) {
       const cut = st.scene === -1 || st.env !== s.env || reducedMotion;
       const dip = !cut && !resumed && !userCamera && s.env === "facility";
+      // A new world fades in frame by frame: the swap can stall the main thread longer than the
+      // stage's CSS fade lasts (1 s seen under load), and the hall then popped in at full brightness.
+      if (st.scene !== -1 && st.env !== s.env) st.dim = Math.max(st.dim, 0.8);
       st.scene = clock.scene;
       st.env = s.env;
       st.blend = cut || dip ? 1 : 0;
