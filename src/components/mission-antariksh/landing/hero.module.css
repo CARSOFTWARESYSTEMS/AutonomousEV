@@ -86,6 +86,14 @@
   transition: opacity 1.2s ease;
 }
 
+/* Portrait stages (phones) get a portrait render of the same opening frame, so the
+   crossfade into the live view does not jump. */
+@media (max-aspect-ratio: 1/1) {
+  .poster {
+    background-image: url("/space/human-spaceflight/antariksh-poster-portrait.jpg");
+  }
+}
+
 .stage[data-ready] .poster {
   opacity: 0;
 }
@@ -147,6 +155,28 @@
   height: 4px;
   border-radius: 50%;
   background: var(--ma-accent);
+}
+
+/* Full screen only: the GAMYAA mark and wordmark above the title. */
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 22px;
+}
+
+.brandMark {
+  display: block;
+  flex: none;
+  width: auto;
+  height: 44px;
+}
+
+.brandWord {
+  display: block;
+  flex: none;
+  width: auto;
+  height: 17px;
 }
 
 .title {
@@ -1583,6 +1613,160 @@
   .tool {
     width: 40px;
     height: 40px;
+  }
+}
+
+/* ── Phone full screen: landscape and the animation first. Only the brand and title, the playback
+   dock (previous, play, next, timeline, scene list) and the exit control stay; the copy, panel,
+   labels and other tools step aside, and the scene itself takes no taps (the tour plays on). ── */
+@media (max-width: 640px), (max-height: 500px) {
+  .hero[data-present] {
+    --ma-edge: 16px;
+    --ma-safe-l: env(safe-area-inset-left, 0px);
+    --ma-safe-r: env(safe-area-inset-right, 0px);
+    --ma-safe-b: env(safe-area-inset-bottom, 0px);
+    /* The stage's height (the turned stage below takes the screen's width). */
+    --ma-h: 100dvh;
+  }
+
+  .hero[data-present] .scrim {
+    background:
+      linear-gradient(to bottom, rgba(8, 8, 8, 0.78), rgba(8, 8, 8, 0.3) 24%, transparent 38%),
+      linear-gradient(to top, rgba(8, 8, 8, 0.6), transparent 26%);
+  }
+
+  .hero[data-present] .copy {
+    top: calc(var(--ma-top) + 12px);
+    left: calc(var(--ma-edge) + var(--ma-safe-l));
+    width: auto;
+    max-width: calc(100% - 2 * var(--ma-edge) - var(--ma-safe-l) - var(--ma-safe-r) - 64px);
+  }
+
+  .hero[data-present] .brand {
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+
+  .hero[data-present] .brandMark {
+    height: 26px;
+  }
+
+  .hero[data-present] .brandWord {
+    height: 11px;
+  }
+
+  .hero[data-present] .eyebrow,
+  .hero[data-present] .tagline,
+  .hero[data-present] .ctas,
+  .hero[data-present] .groups,
+  .hero[data-present] .panel,
+  .hero[data-present] .callout,
+  .hero[data-present] .micro {
+    display: none;
+  }
+
+  .hero[data-present] .title {
+    width: auto;
+    max-width: none;
+    font-size: 17px;
+    line-height: 1.25;
+    letter-spacing: -0.015em;
+  }
+
+  .hero[data-present] .titleLine {
+    display: inline;
+    white-space: nowrap;
+  }
+
+  /* The rail keeps only the exit control, top right. */
+  .hero[data-present] .tools {
+    top: calc(var(--ma-top) + 10px);
+    right: calc(var(--ma-edge) + var(--ma-safe-r));
+    bottom: auto;
+    left: auto;
+    transform: none;
+    flex-direction: row;
+    padding: 4px;
+  }
+
+  .hero[data-present] .tools > :not(.toolScreen) {
+    display: none;
+  }
+
+  /* One row along the bottom. */
+  .hero[data-present] .dock {
+    flex-wrap: nowrap;
+    gap: 8px;
+    width: min(760px, calc(100% - 2 * var(--ma-edge) - var(--ma-safe-l) - var(--ma-safe-r)));
+    bottom: calc(10px + var(--ma-safe-b));
+    padding: 4px 6px 4px 4px;
+    border-radius: 999px;
+  }
+
+  .hero[data-present] .timeline {
+    order: 0;
+    flex: 1 1 auto;
+    min-width: 80px;
+    padding: 0;
+  }
+
+  .hero[data-present] .seg {
+    height: 28px;
+  }
+
+  .hero[data-present] .now {
+    flex: 0 1 auto;
+    max-width: 190px;
+  }
+
+  .hero[data-present] .menu {
+    position: absolute;
+    right: -2px;
+    bottom: calc(100% + 10px);
+    left: auto;
+    width: 300px;
+    /* Clear of the exit control at the top. */
+    max-height: calc(var(--ma-h) - 150px);
+  }
+
+  /* The 3D library sets pointer-events inline on its wrapper, hence !important. */
+  .hero[data-present] .stage > :has(canvas) {
+    pointer-events: none !important;
+  }
+
+  /* A solid exit control: the hall behind it is bright. */
+  .hero[data-present] .tools {
+    background: var(--ma-glass-strong);
+  }
+}
+
+/* An upright phone: the full-screen stage turns a quarter clockwise, so it reads in landscape with
+   the phone on its side, even with the phone's rotation lock on. (Where the browser locks the screen
+   to landscape, or the phone turns the page itself, the screen is no longer upright and this lets go.)
+   The stage's left edge is then the phone's top (the notch) and its right edge the phone's bottom. */
+@media (max-width: 640px) and (orientation: portrait) and (pointer: coarse) {
+  .hero[data-present] {
+    --ma-top: 0px;
+    --ma-safe-l: env(safe-area-inset-top, 0px);
+    --ma-safe-r: env(safe-area-inset-bottom, 0px);
+    --ma-safe-b: 0px;
+    --ma-h: 100vw;
+    inset: auto;
+    top: 0;
+    left: 0;
+    width: 100vh;
+    width: 100dvh;
+    height: 100vw;
+    transform-origin: 0 0;
+    transform: translateX(100vw) rotate(90deg);
+  }
+
+  .hero[data-present] .stage {
+    height: 100%;
+  }
+
+  .hero[data-present] .poster {
+    background-image: url("/space/human-spaceflight/antariksh-poster.jpg");
   }
 }
 

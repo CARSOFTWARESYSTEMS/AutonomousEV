@@ -45,6 +45,10 @@ export function setOpacity(o: { opacity: number; transparent: boolean; needsUpda
   o.opacity = value;
 }
 
+export function setUniform(m: { uniforms: Record<string, { value: unknown }> }, name: string, value: unknown) {
+  m.uniforms[name].value = value;
+}
+
 export function setEnvironmentIntensity(scene: { environmentIntensity: number }, value: number) {
   scene.environmentIntensity = value;
 }

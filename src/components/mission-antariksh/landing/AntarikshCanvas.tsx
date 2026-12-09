@@ -6,7 +6,8 @@
 // - Both worlds stay mounted once needed: the facility always, the orbital context from scene 5
 //   on (one scene ahead, so its Earth imagery is decoded before it is shown). A world change only
 //   toggles visibility, environment, fog and the depth range; nothing is rebuilt.
-// - Within the facility the camera flies from the last pose into the next shot (no fade).
+// - Within the facility the tour cuts between shots under a brief dim (DimOverlay, 82 % at most);
+//   a change of world moves the camera only once React shows the new world.
 // - Depth range per world (facility 0.1–900 m, orbit 0.5–12 000 m) keeps depth precision.
 // - The anchored label is positioned from the frame loop by writing its transform; React never
 //   re-renders per frame. Pixel ratio adapts with hysteresis and settles (no oscillation).
@@ -17,13 +18,13 @@
 import { memo, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei/core/OrbitControls";
-import { Box3, Color, Euler, Fog, Plane, SRGBColorSpace, Sphere, Vector3, type PerspectiveCamera, type Scene, type Texture, type WebGLRenderTarget } from "three";
+import { Box3, Color, Euler, Fog, Plane, PlaneGeometry, SRGBColorSpace, ShaderMaterial, Sphere, Vector3, type Mesh, type PerspectiveCamera, type Scene, type Texture, type WebGLRenderTarget } from "three";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import { DriverBank, FACILITY_OFFSET, Facility, HangarLighting, LibraryProvider, makeStudioEnvironment } from "../three/scene";
 import { OrbitalScene, STATION_ROT } from "../three/OrbitalScene";
 import type { FinishOverrides } from "../three/library";
 import { DEFAULT_VIEW, ExplodeContext, ExplodeOffsetsContext, LibraryContext, type ViewState } from "../three/AssemblyView";
-import { Cell, setBackground, setEnvironmentIntensity, setFov, setInfoAutoReset, setLocalClipping, setTouchAction } from "../three/mutate";
+import { Cell, setBackground, setEnvironmentIntensity, setFov, setInfoAutoReset, setLocalClipping, setTouchAction, setUniform, setVisible } from "../three/mutate";
 import { Apron, Effects, ToneMapper, makeHangarEnvironment } from "../three/stage";
 import { TwinProbe } from "../three/probe";
 import { HALL_BOUNDS, SCENES, driversAt, type V3 } from "./cinematic";
@@ -193,39 +194,73 @@ interface DirectorProps {
   reducedMotion: boolean;
   controls: React.RefObject<OrbitControlsImpl | null>;
   userCamera: boolean;
+  /** The world React has mounted and shows (it follows the clock by one render). */
+  world: "orbit" | "facility";
+  /** Dim level 0–1 for cuts inside the hall, read by DimOverlay. */
+  dim: Cell;
 }
 
-function Director({ clock, bank, approach, blackout, reducedMotion, controls, userCamera }: DirectorProps) {
+/** Scene changes inside the hall cut under a brief dim. The interior shots sit in different bays and
+ *  rooms: the 1.6 s flight between them crossed walls, modules and the crane bridge and swept up to
+ *  half the frame per frame. Playing, the dim rises over the last DIM_OUT s of the shot; a jump
+ *  holds the last pose while it rises. Then it falls as the new shot plays. */
+const DIM_OUT = 0.35;
+const DIM_IN = 0.5;
+/** As deep as the stage's world-change fade (82 %), never a black flash. */
+const DIM_MAX = 0.82;
+
+function Director({ clock, bank, approach, blackout, reducedMotion, controls, userCamera, world, dim }: DirectorProps) {
   const camera = useThree((s) => s.camera);
   const size = useThree((s) => s.size);
   const invalidate = useThree((s) => s.invalidate);
   const tmp = useMemo(() => ({ p: new Vector3(), q: new Vector3(), a: new Vector3(), b: new Vector3(), fromP: new Vector3(), fromQ: new Vector3() }), []);
-  const state = useRef({ scene: -1, env: "", blend: 1, user: false, fromFov: BASE_FOV });
+  const state = useRef({ scene: -1, env: "", blend: 1, user: false, fromFov: BASE_FOV, hold: false, dim: 0 });
   useFrame((_, dt) => {
     if (!reducedMotion) clock.advance(dt);
     const s = SCENES[clock.scene];
     const st = state.current;
+    const step = Math.min(dt, 0.05);
     const drivers = driversAt(s.id, reducedMotion ? s.duration * 0.6 : clock.t, s.duration);
     for (const [id, values] of Object.entries(drivers)) {
       if (id === "orbit") approach.set(values.approach);
       else bank.set(id, values);
     }
     blackout.set(drivers.facility?.blackout ?? 0);
+    // A change of world moves the camera only once React shows the new world (visibility, fog,
+    // depth range); before, one frame drew the hall from the orbit camera (a wall flashed by).
+    if (s.env !== world) {
+      invalidate();
+      return;
+    }
     const c = controls.current;
     // A new scene, or the tour taking the camera back: fly from wherever the camera is now.
     const resumed = st.user && !userCamera;
     if (clock.scene !== st.scene || resumed) {
       const cut = st.scene === -1 || st.env !== s.env || reducedMotion;
+      const dip = !cut && !resumed && !userCamera && s.env === "facility";
       st.scene = clock.scene;
       st.env = s.env;
-      st.blend = cut ? 1 : 0;
+      st.blend = cut || dip ? 1 : 0;
+      st.hold = dip && st.dim < 1;
       tmp.fromP.copy(camera.position);
       st.fromFov = (camera as PerspectiveCamera).fov;
       if (c) tmp.fromQ.copy(c.target);
       else camera.getWorldDirection(tmp.fromQ).multiplyScalar(20).add(camera.position);
     }
     st.user = userCamera;
-    if (userCamera) return;
+    const next = SCENES[(clock.scene + 1) % SCENES.length];
+    const tail = s.duration - clock.t;
+    if (st.hold) {
+      st.dim = Math.min(1, st.dim + step / DIM_OUT);
+      if (st.dim >= 1) st.hold = false;
+    } else if (clock.playing && clock.autoAdvance && !userCamera && !reducedMotion && s.env === "facility" && next.env === "facility" && tail < DIM_OUT) {
+      st.dim = Math.max(st.dim, 1 - tail / DIM_OUT);
+    } else {
+      st.dim = Math.max(0, st.dim - step / DIM_IN);
+    }
+    dim.set(st.dim);
+    if (st.dim > 0) invalidate();
+    if (userCamera || st.hold) return;
     const u = reducedMotion ? 0.35 : ease(Math.min(1, clock.t / s.duration));
     // The hero tours the closed hall from inside: facility scenes fly their interior shot.
     const shot = s.interior ?? s;
@@ -264,6 +299,38 @@ function Director({ clock, bank, approach, blackout, reducedMotion, controls, us
     c?.target.copy(tmp.q);
   });
   return null;
+}
+
+const noRaycast = () => null;
+
+/** The cut dim: one full-frame quad drawn last, present only while the dim is above zero. */
+function DimOverlay({ level }: { level: Cell }) {
+  const mesh = useRef<Mesh>(null);
+  const [geometry] = useState(() => new PlaneGeometry(2, 2));
+  const [material] = useState(
+    () =>
+      new ShaderMaterial({
+        uniforms: { uAlpha: { value: 0 } },
+        vertexShader: "void main() { gl_Position = vec4(position.xy, 0.0, 1.0); }",
+        fragmentShader: "uniform float uAlpha; void main() { gl_FragColor = vec4(vec3(0.0015), uAlpha); }",
+        transparent: true,
+        depthTest: false,
+        depthWrite: false,
+      }),
+  );
+  useEffect(
+    () => () => {
+      geometry.dispose();
+      material.dispose();
+    },
+    [geometry, material],
+  );
+  useFrame(() => {
+    const a = DIM_MAX * smooth(level.current);
+    setUniform(material, "uAlpha", a);
+    if (mesh.current) setVisible(mesh.current, a > 0.002);
+  });
+  return <mesh ref={mesh} geometry={geometry} material={material} frustumCulled={false} renderOrder={10000} raycast={noRaycast} visible={false} />;
 }
 
 /**
@@ -604,6 +671,7 @@ function AntarikshCanvas({ clock, quality, reducedMotion, active, userCamera, in
   const [bank] = useState(() => new DriverBank());
   const [approach] = useState(() => new Cell(40));
   const [blackout] = useState(() => new Cell(0));
+  const [dim] = useState(() => new Cell(0));
   const [scene, setScene] = useState(clock.scene);
   const [playing, setPlaying] = useState(clock.playing);
   const [economy, setEconomy] = useState(false);
@@ -651,6 +719,9 @@ function AntarikshCanvas({ clock, quality, reducedMotion, active, userCamera, in
       frameloop={active ? (playing ? "always" : "demand") : "never"}
       shadows={high ? "percentage" : false}
       dpr={[1, maxDpr]}
+      // Layout size, not the on-screen box: on an upright phone the full-screen stage is turned a
+      // quarter (landscape), and the turned box would swap the canvas's width and height.
+      resize={{ offsetSize: true }}
       gl={{ antialias: !high, alpha: false, powerPreference: "high-performance", stencil: false }}
       camera={{ fov: 36, near: 0.1, far: 900, position: [26, 9, 34] }}
       onCreated={({ gl }) => {
@@ -681,7 +752,8 @@ function AntarikshCanvas({ clock, quality, reducedMotion, active, userCamera, in
           </group>
         )}
       </LibraryProvider>
-      <Director clock={clock} bank={bank} approach={approach} blackout={blackout} reducedMotion={reducedMotion} controls={controls} userCamera={userCamera} />
+      <Director clock={clock} bank={bank} approach={approach} blackout={blackout} reducedMotion={reducedMotion} controls={controls} userCamera={userCamera} world={env} dim={dim} />
+      <DimOverlay level={dim} />
       <Framing panel={panel} />
       <ExplodeEaser ex={ex} target={inspect?.explode ? 1 : 0} />
       <PartFramer id={selected} nonce={inspect?.frame ?? 0} spread={inspect?.explode ? EXPLODE_SPREAD : 0} controls={controls} />

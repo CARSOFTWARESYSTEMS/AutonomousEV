@@ -11,7 +11,10 @@
 //
 // Full screen: the whole section, calls to action included, is the full-screen element; where the
 // Fullscreen API is missing (iPhone Safari) the section fills the window instead (CSS fallback with
-// an exit control, Escape and browser Back). Both calls to action leave full screen first.
+// an exit control, Escape and browser Back). Both calls to action leave full screen first. Full
+// screen carries the GAMYAA mark and wordmark above the title. On phones it is the animation alone:
+// landscape (the screen is locked where the browser allows, else the stage turns a quarter while
+// the phone is upright), the brand and title, the playback dock with the scene list, and an exit.
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
@@ -24,6 +27,7 @@ import { locatePart } from "@/data/mission-antariksh/assemblies";
 import { inspectPart } from "@/lib/mission-antariksh/hardware/inspect";
 import { SOURCE_TONE } from "../lab/badges";
 import { EOI } from "@/data/mission-antariksh/source";
+import { GAMYAA_SPACE } from "@/data/space-host-brands";
 import { SCENES, readoutsAt, type Readout, type SceneGroup } from "./cinematic";
 import { CinematicClock } from "./clock";
 import type { HeroInspect, HeroPick } from "./AntarikshCanvas";
@@ -99,6 +103,25 @@ type FsDocument = Document & {
   webkitExitFullscreen?: () => void;
 };
 const fullscreenElement = () => (typeof document === "undefined" ? null : (document.fullscreenElement ?? (document as FsDocument).webkitFullscreenElement ?? null));
+
+/** Phones (touch, small screen): full screen is the landscape, animation-only presentation. */
+const PHONE_QUERY = "(pointer: coarse) and (max-width: 640px), (pointer: coarse) and (max-height: 500px)";
+type LockableOrientation = ScreenOrientation & { lock?: (o: "landscape") => Promise<void>; unlock?: () => void };
+const orientation = () => (typeof screen === "undefined" ? undefined : (screen.orientation as LockableOrientation | undefined));
+/** In native full screen on a phone, turns the screen to landscape (Android; iPhone refuses, and the CSS turns the stage instead). */
+function lockLandscape() {
+  if (!window.matchMedia?.(PHONE_QUERY).matches) return;
+  orientation()
+    ?.lock?.("landscape")
+    .catch(() => {});
+}
+function unlockOrientation() {
+  try {
+    orientation()?.unlock?.();
+  } catch {
+    // Not locked, or no Screen Orientation API.
+  }
+}
 
 /** Resolves once the browser has left native full screen (immediately when it is not in it). */
 function leaveNativeFullscreen(): Promise<void> {
@@ -339,7 +362,10 @@ export default function AntarikshHero() {
     setSpacer(el && box ? el.offsetHeight + parseFloat(box.marginTop) + parseFloat(box.marginBottom) : 0);
     setPresent(true);
     try {
-      if (el?.requestFullscreen) el.requestFullscreen({ navigationUI: "hide" }).catch(() => {});
+      if (el?.requestFullscreen)
+        el.requestFullscreen({ navigationUI: "hide" })
+          .then(lockLandscape)
+          .catch(() => {});
       else el?.webkitRequestFullscreen?.();
     } catch {
       // No Fullscreen API: the section still fills the window (CSS fallback).
@@ -359,6 +385,7 @@ export default function AntarikshHero() {
   /** Leaves presentation and native full screen; resolves when the page is back at its normal size. */
   const exitPresent = useCallback(async () => {
     setPresent(false);
+    unlockOrientation();
     await leaveNativeFullscreen();
   }, []);
   // While presenting: Esc, the system gesture and browser Back all leave; the page does not scroll behind.
@@ -513,6 +540,16 @@ export default function AntarikshHero() {
           <div className={styles.scrim} aria-hidden="true" />
 
           <div className={styles.copy}>
+            {/* Full screen carries the GAMYAA brand above the title (rendered only then, so the page
+                itself never downloads the artwork). */}
+            {present && (
+              <p className={styles.brand} data-label-avoid="text">
+                {/* eslint-disable-next-line @next/next/no-img-element -- small vector brand artwork at its own ratio */}
+                <img src={GAMYAA_SPACE.mark} alt="" width={39} height={32} decoding="async" className={styles.brandMark} />
+                {/* eslint-disable-next-line @next/next/no-img-element -- small vector brand artwork at its own ratio */}
+                <img src={GAMYAA_SPACE.wordmark} alt={GAMYAA_SPACE.name} width={145} height={15} decoding="async" className={styles.brandWord} />
+              </p>
+            )}
             <p className={styles.eyebrow} data-label-avoid="text">
               <span>{EOI.mission}</span>
               <span className={styles.eyebrowSep} aria-hidden="true" />
@@ -563,7 +600,7 @@ export default function AntarikshHero() {
                 {voice ? <Volume2 size={17} aria-hidden /> : <VolumeX size={17} aria-hidden />}
               </button>
             )}
-            <button type="button" className={styles.tool} onClick={present ? () => void exitPresent() : enterPresent} aria-label={present ? "Exit full screen" : "Full screen"} title={present ? "Exit full screen (Esc)" : "Full screen"}>
+            <button type="button" className={`${styles.tool} ${styles.toolScreen}`} onClick={present ? () => void exitPresent() : enterPresent} aria-label={present ? "Exit full screen" : "Full screen"} title={present ? "Exit full screen (Esc)" : "Full screen"}>
               {present ? <Minimize2 size={17} aria-hidden /> : <Maximize2 size={17} aria-hidden />}
             </button>
             <button type="button" className={styles.tool} onClick={() => void share()} aria-label="Share this section (opens full screen)" title="Share (opens full screen)">
