@@ -21,6 +21,7 @@ import { Box3, Color, Euler, Fog, Plane, SRGBColorSpace, Sphere, Vector3, type P
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import { DriverBank, FACILITY_OFFSET, Facility, HangarLighting, LibraryProvider, makeStudioEnvironment } from "../three/scene";
 import { OrbitalScene, STATION_ROT } from "../three/OrbitalScene";
+import type { FinishOverrides } from "../three/library";
 import { DEFAULT_VIEW, ExplodeContext, ExplodeOffsetsContext, LibraryContext, type ViewState } from "../three/AssemblyView";
 import { Cell, setBackground, setEnvironmentIntensity, setFov, setInfoAutoReset, setLocalClipping, setTouchAction } from "../three/mutate";
 import { Apron, Effects, ToneMapper, makeHangarEnvironment } from "../three/stage";
@@ -42,6 +43,8 @@ export const framingScale = (aspect: number) => (aspect >= 1.25 ? 1 : Math.pow(1
 /** The camera's lens (vertical field of view, degrees) where nothing constrains it. */
 const BASE_FOV = 36;
 const MAX_FOV = 78;
+/** The hall's fit-out: partitions and tanks in the same light insulated panels as the walls. */
+const HALL_FINISHES: FinishOverrides = { cladding: { surfaceOf: "wall-panel", color: "#d9dde2", metalness: 0.06, roughness: 0.64 } };
 /** Facility parts the hero's closed hall replaces (cutaway walls, exterior apron). */
 const HALL_SKIP = new Set(SET_HIDES);
 
@@ -236,13 +239,14 @@ function Director({ clock, bank, approach, blackout, reducedMotion, controls, us
     const k = framingScale(size.width / Math.max(1, size.height));
     if (k !== 1) tmp.p.sub(tmp.q).multiplyScalar(k).add(tmp.q);
     // Indoors the pull-back stops at the walls (or the room's); a wider lens keeps the framing.
-    let fov = BASE_FOV;
+    const lens = s.interior?.fov ?? BASE_FOV;
+    let fov = lens;
     if (s.env === "facility") {
       const box = s.interior?.bounds ?? HALL_BOUNDS;
       const f = insideFraction(tmp.q, tmp.p, [box.min[0] + FACILITY_OFFSET[0], box.min[1], box.min[2] + FACILITY_OFFSET[2]], [box.max[0] + FACILITY_OFFSET[0], box.max[1], box.max[2] + FACILITY_OFFSET[2]]);
       if (f < 1) {
         tmp.p.sub(tmp.q).multiplyScalar(f).add(tmp.q);
-        fov = Math.min(MAX_FOV, (2 * Math.atan(Math.tan((BASE_FOV * Math.PI) / 360) / f) * 180) / Math.PI);
+        fov = Math.min(MAX_FOV, (2 * Math.atan(Math.tan((lens * Math.PI) / 360) / f) * 180) / Math.PI);
       }
     }
     if (st.blend < 1) {
@@ -659,7 +663,7 @@ function AntarikshCanvas({ clock, quality, reducedMotion, active, userCamera, in
     >
       <ToneMapper post={high} exposure={high ? 1 : 1.05} />
       <WorldEnvironment env={env} />
-      <LibraryProvider shadows={high}>
+      <LibraryProvider shadows={high} finishes={HALL_FINISHES}>
         <group visible={env === "facility"}>
           <HangarLighting blackout={blackout} shadows={high} environment={false} active={env === "facility"} />
           <Apron />

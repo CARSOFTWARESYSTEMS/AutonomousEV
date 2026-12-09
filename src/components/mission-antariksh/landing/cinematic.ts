@@ -87,7 +87,7 @@ export interface SceneDef {
    * The hero's shot inside the closed hall (facility scenes). `bounds` (facility frame) keeps the
    * camera inside when narrow frames pull it back; the lens widens instead. Defaults to the hall.
    */
-  interior?: { from: Shot; to: Shot; bounds?: { min: V3; max: V3 } };
+  interior?: { from: Shot; to: Shot; bounds?: { min: V3; max: V3 }; /** Lens (vertical degrees); 36 by default. */ fov?: number };
   duration: number;
   narration: string;
 }
@@ -108,8 +108,9 @@ export const SCENES: SceneDef[] = [
     env: "facility",
     from: { pos: w(-22, 56, -52), target: w(36, 0, 24) },
     to: { pos: w(84, 36, -30), target: w(38, 1, 22) },
-    // A crane rise from the front-left corner across the whole hall.
-    interior: { from: { pos: w(3.2, 4.6, 2.2), target: w(34, 3.6, 27) }, to: { pos: w(13, 12.6, 1.4), target: w(40, 2.2, 29) } },
+    // A high corner of the hall over the docking bay, drifting left across the whole floor to the
+    // flag and banner on the back wall.
+    interior: { from: { pos: w(70.4, 12.4, 1.4), target: w(32, 2.6, 26) }, to: { pos: w(61, 13.6, 1.2), target: w(27, 2.2, 25) }, fov: 44 },
     duration: 12,
     narration: "Mission ANTARIKSH rehearses human spaceflight on the ground, inside one closed roof facility of at least three thousand six hundred square metres, with fifteen metres of clear height.",
   },
@@ -142,7 +143,7 @@ export const SCENES: SceneDef[] = [
     from: { pos: w(0, 12.5, -9), target: w(15, 3.0, 12) },
     to: { pos: w(32, 10.5, -7.5), target: w(20, 3.2, 13) },
     // A dolly along the front corridor, above the platform rail.
-    interior: { from: { pos: w(4.5, 7.6, 1.5), target: w(14, 3.0, 12) }, to: { pos: w(31, 6.6, 1.7), target: w(21, 3.2, 13) } },
+    interior: { from: { pos: w(4.5, 8.6, 1.0), target: w(14, 3.0, 12) }, to: { pos: w(31, 7.6, 1.2), target: w(21, 3.2, 13) }, fov: 46 },
     duration: 11,
     narration: "Full-scale replicas of the station's airlock, laboratory, node, utility and crew support modules sit on a reconfigurable mild-steel truss.",
   },
@@ -237,7 +238,7 @@ export const SCENES: SceneDef[] = [
     from: { pos: w(46.5, 10, 33.5), target: w(46.5, 0.8, 43) },
     to: { pos: w(40.5, 9, 36.5), target: w(47, 0.8, 43.5) },
     // Inside the room, from behind the back row of consoles towards the video wall.
-    interior: { from: { pos: w(44.0, 2.35, 40.0), target: w(46.5, 1.6, 45.8) }, to: { pos: w(49.0, 2.05, 40.1), target: w(46.8, 1.55, 45.8) }, bounds: { min: [43.2, 0.4, 39.7], max: [49.8, 3.5, 45.7] } },
+    interior: { from: { pos: w(43.6, 3.25, 39.9), target: w(47.2, 1.2, 45.4) }, to: { pos: w(49.4, 3.15, 40.0), target: w(45.8, 1.2, 45.4) }, bounds: { min: [43.2, 0.4, 39.7], max: [49.8, 3.5, 45.7] }, fov: 58 },
     duration: 9,
     narration: "The mission control centre brings it together: one mission clock, telemetry with its source on every value, events, faults and replay.",
   },
@@ -254,7 +255,7 @@ export const SCENES: SceneDef[] = [
     from: { pos: w(98, 44, -28), target: w(36, 0, 25) },
     to: { pos: w(28, 66, -50), target: w(36, 0, 24) },
     // A high crane move along the back of the hall, over the support rooms, looking back across it.
-    interior: { from: { pos: w(69.5, 13.2, 47.2), target: w(32, 2.0, 14) }, to: { pos: w(50, 14.2, 47.8), target: w(28, 2.0, 16) } },
+    interior: { from: { pos: w(70.4, 11.8, 44.2), target: w(32, 2.0, 14) }, to: { pos: w(52, 12.4, 44.8), target: w(28, 2.0, 16) }, fov: 42, bounds: { min: [0.8, 0.5, 0.6], max: [71.2, 12.6, 46.2] } },
     duration: 11,
     narration: "One integrated facility, every system in place, and the in-house software that ties it together, built and tested against the engineering models.",
   },

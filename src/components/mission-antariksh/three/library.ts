@@ -29,7 +29,7 @@ import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeom
 import type { MaterialId, Shape } from "@/data/mission-antariksh/assemblies/types";
 import { surfaceFor, type SurfaceSet } from "./textures";
 
-export type Finish = { color: string; metalness: number; roughness: number; emissive?: string; emissiveIntensity?: number; opacity?: number; transmission?: number; clearcoat?: number; side?: "double"; envMapIntensity?: number };
+export type Finish = { /** Draw with another finish's surface textures. */ surfaceOf?: MaterialId; color: string; metalness: number; roughness: number; emissive?: string; emissiveIntensity?: number; opacity?: number; transmission?: number; clearcoat?: number; side?: "double"; envMapIntensity?: number };
 
 /** Finishes chosen to read as real materials under the hangar and orbital lighting. */
 export const FINISHES: Record<MaterialId, Finish> = {
@@ -143,7 +143,8 @@ export class Library {
     const key = `${id}:${variant}${doubleSided ? ":ds" : ""}`;
     const hit = this.materials.get(key);
     if (hit) return hit;
-    const m = makeMaterial({ ...FINISHES[id], ...this.finishes[id] }, this.surface(id)) as MeshStandardMaterial;
+    const f = { ...FINISHES[id], ...this.finishes[id] };
+    const m = makeMaterial(f, this.surface(f.surfaceOf ?? id)) as MeshStandardMaterial;
     if (doubleSided) m.side = DoubleSide;
     if (variant === "highlight") {
       // A true orange part (as on an engineering callout), not a pink wash over white paint: the

@@ -108,15 +108,14 @@ function envelope(): PartNode {
   ]);
 }
 
-/** Columns under the crane runway beams (the facility model shows the beams only). */
-function craneColumns(): PartNode {
+/** Hangers carrying the crane runway beams from the roof trusses (the facility model shows the beams only). */
+function runwayHangers(): PartNode {
   const zs = [LAYOUT.aimZone.z - 0.5, LAYOUT.aimZone.z + LAYOUT.aimZone.d + 0.5];
-  const xs = [4, 14, 24, 34, 44];
-  const h = 12.2;
-  return group("SET.RUNWAY", "Crane runway columns", "Carry the runway beams to the floor (representative).", [
-    part("SET.RUNWAY.COLUMNS", "Runway columns", "Built-up steel columns.", { shape: box(0.4, h, 0.4), instances: zs.flatMap((z) => xs.map((x) => [x, h / 2, z] as V3)), mat: "safety-yellow" }),
-    part("SET.RUNWAY.BASES", "Column bases", "Base plates on the slab.", { shape: box(0.7, 0.04, 0.7), instances: zs.flatMap((z) => xs.map((x) => [x, 0.02, z] as V3)), mat: "mild-steel" }),
-    part("SET.RUNWAY.KNEES", "Knee braces", "Brace the beam to each column.", { shape: box(0.12, 1.6, 0.12), instances: zs.flatMap((z) => xs.flatMap((x) => [-1, 1].map((s) => [x + s * 0.55, h - 0.55, z] as V3))), rot: [0, 0, 0.6], mat: "safety-yellow" }),
+  const xs = COL_X.filter((x) => x >= 6 && x <= 42);
+  const y0 = 12.8;
+  return group("SET.RUNWAY", "Crane runway hangers", "Underslung runway: the beams hang from the roof trusses (representative).", [
+    part("SET.RUNWAY.HANGERS", "Runway hangers", "Steel hangers from each truss to the runway beam.", { shape: box(0.22, H - y0, 0.22), instances: zs.flatMap((z) => xs.map((x) => [x, (H + y0) / 2, z] as V3)), mat: "mild-steel" }),
+    part("SET.RUNWAY.CLEATS", "Hanger cleats", "Bolted cleats on the beam.", { shape: box(0.5, 0.12, 0.5), instances: zs.flatMap((z) => xs.map((x) => [x, y0 + 0.06, z] as V3)), mat: "mild-steel" }),
   ]);
 }
 
@@ -211,7 +210,7 @@ function roomCeilings(): PartNode {
   ]);
 }
 
-export const HANGAR_SET: PartNode = group("SET", "Hangar set (hero)", "Representative set dressing for the hero tour.", [envelope(), craneColumns(), gallery(), modulePlatform(), services(), barriers(), workshop(), roomCeilings()]);
+export const HANGAR_SET: PartNode = group("SET", "Hangar set (hero)", "Representative set dressing for the hero tour.", [envelope(), runwayHangers(), gallery(), modulePlatform(), services(), barriers(), workshop(), roomCeilings()]);
 
 /** Subtrees that only receive shadows: the envelope, high services and room ceilings would only darken the hall. */
 export const SET_NO_SHADOW = ["SET.ENVELOPE", "SET.SERVICES", "SET.CEILINGS"];

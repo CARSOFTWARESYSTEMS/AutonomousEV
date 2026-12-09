@@ -27,8 +27,9 @@ type Sign = { key: string; at: [number, number, number]; rotY: number; size: [nu
 
 /** Signage positions (facility frame): flag and banner on the back wall, LED walls on the front wall and right gable. */
 const SIGNS: Sign[] = [
-  { key: "flag", at: [12, 9.25, D + 0.44], rotY: Math.PI, size: [4.5, 3], kind: "print" },
-  { key: "banner", at: [36, 9.2, D + 0.44], rotY: Math.PI, size: [24, 3], kind: "print" },
+  // Fixed to the inner flanges of the wall columns (which stand inside the wall line).
+  { key: "flag", at: [12, 9.25, D - 0.1], rotY: Math.PI, size: [4.5, 3], kind: "print" },
+  { key: "banner", at: [36, 9.2, D - 0.1], rotY: Math.PI, size: [24, 3], kind: "print" },
   { key: "orbit", at: [24, 8.4, 0.25], rotY: 0, size: [9.6, 5.4], kind: "led", frame: true },
   { key: "plan", at: [W - 0.25, 8.4, 20], rotY: -Math.PI / 2, size: [9.6, 5.4], kind: "led", frame: true },
 ];
