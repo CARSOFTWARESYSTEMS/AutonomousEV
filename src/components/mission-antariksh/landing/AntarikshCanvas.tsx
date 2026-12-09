@@ -17,15 +17,16 @@
 import { memo, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei/core/OrbitControls";
-import { Color, Euler, Fog, Plane, SRGBColorSpace, Vector3, type PerspectiveCamera, type Scene, type Texture, type WebGLRenderTarget } from "three";
+import { Box3, Color, Euler, Fog, Plane, SRGBColorSpace, Sphere, Vector3, type PerspectiveCamera, type Scene, type Texture, type WebGLRenderTarget } from "three";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import { DriverBank, FACILITY_OFFSET, Facility, HangarLighting, LibraryProvider, makeStudioEnvironment } from "../three/scene";
 import { OrbitalScene, STATION_ROT } from "../three/OrbitalScene";
-import { DEFAULT_VIEW, LibraryContext, type ViewState } from "../three/AssemblyView";
+import { DEFAULT_VIEW, ExplodeContext, ExplodeOffsetsContext, LibraryContext, type ViewState } from "../three/AssemblyView";
 import { Cell, setBackground, setEnvironmentIntensity, setInfoAutoReset, setLocalClipping, setTouchAction } from "../three/mutate";
 import { Apron, Effects, ToneMapper, makeHangarEnvironment } from "../three/stage";
 import { TwinProbe } from "../three/probe";
 import { ROOF_CUTAWAY, SCENES, driversAt, type V3 } from "./cinematic";
+import { EXPLODE_SPREAD } from "@/lib/mission-antariksh/hardware/inspect";
 import type { CinematicClock } from "./clock";
 
 /** In-shot camera drift. Smoothstep peaks at 1.5× the average speed (a cubic ease peaked at 3×, and
@@ -40,6 +41,112 @@ export const framingScale = (aspect: number) => (aspect >= 1.25 ? 1 : Math.pow(1
 export interface HeroPick {
   id: string;
   point: V3;
+}
+
+/** The inspector's view of the picked part (H5): isolate, x-ray, explode and camera framing. */
+export interface HeroInspect {
+  isolate: boolean;
+  xray: boolean;
+  explode: boolean;
+  /** Ancestors of the picked part (ghosted while it is isolated). */
+  path: readonly string[];
+  /** Explode offsets of the nearest multi-part assembly (empty when it has none). */
+  offsets: ReadonlyMap<string, V3>;
+  /** Bumped to fly the camera to the picked part. */
+  frame: number;
+}
+
+const NO_OFFSETS: ReadonlyMap<string, V3> = new Map();
+
+/** The hero's explode factor; `step` eases it toward a target and says whether it is still moving. */
+class HeroExplode {
+  current = { k: 0 };
+  step(target: number, dt: number) {
+    const k = this.current.k;
+    if (Math.abs(k - target) < 1e-3) {
+      this.current.k = target;
+      return false;
+    }
+    this.current.k = k + (target - k) * Math.min(1, Math.min(dt, 0.05) * 7);
+    return true;
+  }
+}
+
+/** Eases the explode factor; renders on demand while it moves. */
+function ExplodeEaser({ ex, target }: { ex: HeroExplode; target: number }) {
+  const invalidate = useThree((s) => s.invalidate);
+  useEffect(() => invalidate(), [target, invalidate]);
+  useFrame((_, dt) => {
+    if (ex.step(target, dt)) invalidate();
+  });
+  return null;
+}
+
+/** Debug hook (development, or `?twin-debug`): pick a part by ID, as a click would. */
+function DebugPick({ onPick }: { onPick: (p: HeroPick | null) => void }) {
+  const scene = useThree((s) => s.scene);
+  const report = useRef(onPick);
+  useEffect(() => {
+    report.current = onPick;
+  }, [onPick]);
+  useEffect(() => {
+    if (process.env.NODE_ENV === "production" && !window.location.search.includes("twin-debug")) return;
+    const w = window as Window & { __antarikshPick?: (id: string | null) => boolean };
+    w.__antarikshPick = (id) => {
+      if (!id) {
+        report.current(null);
+        return true;
+      }
+      const o = scene.getObjectByName(id);
+      if (!o) return false;
+      const c = new Box3().setFromObject(o).getCenter(new Vector3());
+      report.current({ id, point: [c.x, c.y, c.z] });
+      return true;
+    };
+    return () => {
+      delete w.__antarikshPick;
+    };
+  }, [scene]);
+  return null;
+}
+
+/** Flies the camera to frame the picked part when `nonce` changes (the visitor has the camera). */
+function PartFramer({ id, nonce, spread, controls }: { id: string | null; nonce: number; spread: number; controls: React.RefObject<OrbitControlsImpl | null> }) {
+  const camera = useThree((s) => s.camera);
+  const scene = useThree((s) => s.scene);
+  const invalidate = useThree((s) => s.invalidate);
+  const fly = useRef<{ t: number; fromP: Vector3; fromQ: Vector3; toP: Vector3; toQ: Vector3 } | null>(null);
+  useEffect(() => {
+    if (!id || !nonce) return;
+    const obj = scene.getObjectByName(id);
+    const c = controls.current;
+    if (!obj || !c) return;
+    const sphere = new Box3().setFromObject(obj).getBoundingSphere(new Sphere());
+    if (!Number.isFinite(sphere.radius) || sphere.radius <= 0) return;
+    const dir = camera.position.clone().sub(c.target);
+    if (dir.lengthSq() < 1e-6) dir.set(1, 0.6, 1);
+    const cam = camera as PerspectiveCamera;
+    const v = ((cam.fov ?? 36) * Math.PI) / 360;
+    // Fit the narrower of the two fields of view (portrait phones are width-limited).
+    const half = Math.min(v, Math.atan(Math.tan(v) * (cam.aspect || 1)));
+    // An exploded assembly grows by its spread on every side: frame the grown sphere.
+    const dist = Math.max(0.6, (sphere.radius * (1 + 2 * spread) * 1.25) / Math.sin(half));
+    fly.current = { t: 0, fromP: camera.position.clone(), fromQ: c.target.clone(), toQ: sphere.center.clone(), toP: sphere.center.clone().add(dir.normalize().multiplyScalar(dist)) };
+    invalidate();
+  }, [id, nonce, spread, scene, camera, controls, invalidate]);
+  useFrame((_, dt) => {
+    const f = fly.current;
+    const c = controls.current;
+    if (!f || !c) return;
+    f.t = Math.min(1, f.t + Math.min(dt, 0.05) / 0.9);
+    const u = smooth(f.t);
+    camera.position.lerpVectors(f.fromP, f.toP, u);
+    c.target.lerpVectors(f.fromQ, f.toQ, u);
+    c.update();
+    if (f.t >= 1) fly.current = null;
+    invalidate();
+  });
+  return null;
 }
 
 const stationRot = new Euler(...STATION_ROT);
@@ -442,13 +549,15 @@ export interface AntarikshCanvasProps {
   labels: boolean;
   /** The selected part, if any (it replaces the scene's own highlight and label). */
   pick: HeroPick | null;
+  /** How the picked part is shown (isolated, x-rayed, exploded). */
+  inspect: HeroInspect | null;
   label: React.RefObject<HTMLElement | null>;
   onReady: () => void;
   onUserCamera: () => void;
   onPick: (pick: HeroPick | null) => void;
 }
 
-function AntarikshCanvas({ clock, quality, reducedMotion, active, userCamera, interactive, panel, labels, pick, label, onReady, onUserCamera, onPick }: AntarikshCanvasProps) {
+function AntarikshCanvas({ clock, quality, reducedMotion, active, userCamera, interactive, panel, labels, pick, inspect, label, onReady, onUserCamera, onPick }: AntarikshCanvasProps) {
   const [bank] = useState(() => new DriverBank());
   const [approach] = useState(() => new Cell(40));
   const [blackout] = useState(() => new Cell(0));
@@ -472,10 +581,24 @@ function AntarikshCanvas({ clock, quality, reducedMotion, active, userCamera, in
   // Only a part the visitor picks turns orange. The scene's subject is marked by its callout and
   // anchor dot, never by tinting the whole assembly, so its detail stays readable.
   const selected = pick?.id ?? null;
+  const isolate = !!(selected && inspect?.isolate);
+  const xray = !!(def.xray || inspect?.xray);
+  const path = inspect?.path;
   const view: ViewState = useMemo(
-    () => ({ ...DEFAULT_VIEW, selected, ...(def.xray ? { xray: true, showInternal: true } : {}), ...(def.section ? { showInternal: true } : {}), ...(def.cutaway ? { skip: new Set(ROOF_CUTAWAY) } : {}) }),
-    [def.xray, def.section, def.cutaway, selected],
+    () => ({
+      ...DEFAULT_VIEW,
+      selected,
+      detail: def.detail ?? 1,
+      ...(xray ? { xray: true, showInternal: true } : {}),
+      ...(def.section ? { showInternal: true } : {}),
+      ...(def.cutaway ? { skip: new Set(ROOF_CUTAWAY) } : {}),
+      ...(isolate ? { isolate: selected, isolatePath: new Set(path) } : {}),
+    }),
+    [xray, def.section, def.cutaway, def.detail, selected, isolate, path],
   );
+  const [ex] = useState(() => new HeroExplode());
+  // The scene's subjects in shot draw their construction; everything else at `detail`.
+  const subjects = useMemo(() => new Set(def.inShot ?? def.systems), [def.inShot, def.systems]);
   // Touch devices keep shadows and tone mapping but skip ambient occlusion and MSAA (battery, heat).
   const touch = useMemo(() => typeof window !== "undefined" && window.matchMedia("(pointer: coarse)").matches, []);
   const maxDpr = high ? (touch ? 2 : 1.75) : 1;
@@ -501,7 +624,11 @@ function AntarikshCanvas({ clock, quality, reducedMotion, active, userCamera, in
         <group visible={env === "facility"}>
           <HangarLighting blackout={blackout} shadows={high} environment={false} active={env === "facility"} />
           <Apron />
-          <Facility bank={bank} state={view} onPick={onFacilityPick} />
+          <ExplodeContext.Provider value={ex}>
+            <ExplodeOffsetsContext.Provider value={inspect?.offsets ?? NO_OFFSETS}>
+              <Facility bank={bank} state={view} onPick={onFacilityPick} subjects={subjects} />
+            </ExplodeOffsetsContext.Provider>
+          </ExplodeContext.Provider>
           {env === "facility" && <SectionBox box={def.section} />}
         </group>
         {orbitMounted && (
@@ -512,6 +639,9 @@ function AntarikshCanvas({ clock, quality, reducedMotion, active, userCamera, in
       </LibraryProvider>
       <Director clock={clock} bank={bank} approach={approach} blackout={blackout} reducedMotion={reducedMotion} controls={controls} userCamera={userCamera} />
       <Framing panel={panel} />
+      <ExplodeEaser ex={ex} target={inspect?.explode ? 1 : 0} />
+      <PartFramer id={selected} nonce={inspect?.frame ?? 0} spread={inspect?.explode ? EXPLODE_SPREAD : 0} controls={controls} />
+      <DebugPick onPick={onPick} />
       <PageFriendlyControls controls={controls} interactive={interactive} onUserCamera={onUserCamera} />
       <LabelProjector anchor={anchor} label={label} enabled={labels} reserveRight={panel ? 420 : 0} />
       {high && <Effects ao={!touch && !economy} msaa={touch ? 0 : 4} aoRadius={env === "orbit" ? 3 : 1.6} intensity={env === "orbit" ? 1.2 : 2.2} />}

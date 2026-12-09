@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { PUMP_DEFAULTS, fillHours, operatingPoint, pumpCurve, systemCurve } from "./pumpSystem";
+import { GAUGE_SWEEP, PUMP_DEFAULTS, fillHours, gaugeAngle, gaugeFraction, operatingPoint, pumpCurve, systemCurve } from "./pumpSystem";
 
 describe("M-PUMP-OP", () => {
   it("operating point lies on both curves", () => {
@@ -29,5 +29,19 @@ describe("M-PUMP-OP", () => {
   it("rejects invalid inputs", () => {
     expect(() => operatingPoint({ ...PUMP_DEFAULTS, eta: 0 })).toThrow(RangeError);
     expect(() => fillHours(0)).toThrow(RangeError);
+  });
+
+  it("reads the duty head near mid-scale on the discharge gauge", () => {
+    const f = gaugeFraction(operatingPoint().h);
+    expect(f).toBeGreaterThan(0.2);
+    expect(f).toBeLessThan(0.8);
+    // Shut-off head stays on the dial; zero and negative heads read zero; the dial is fixed by
+    // the rated shut-off head, so slowing the pump lowers the reading.
+    expect(gaugeFraction(PUMP_DEFAULTS.H0)).toBeCloseTo(2 / 3, 6);
+    expect(gaugeFraction(-1)).toBe(0);
+    expect(gaugeFraction(1e6)).toBe(1);
+    const slow = { ...PUMP_DEFAULTS, speed: 0.8 };
+    expect(gaugeAngle(operatingPoint(slow).h, slow)).toBeLessThan(gaugeAngle(operatingPoint().h));
+    expect(gaugeAngle(PUMP_DEFAULTS.H0 * 1.5)).toBeCloseTo(GAUGE_SWEEP, 9);
   });
 });

@@ -6,7 +6,7 @@ import { ARRAY_DEFAULTS, panelAngles, simulate as solarRun } from "@/lib/mission
 import { CAPTURE, meanMotion, simulateApproach, vbarPilot } from "@/lib/mission-antariksh/models/relativeMotion";
 import { advance, advanceDock, airlockPermissive, command, dock, dockPermissive, hatch, onContact, type Hatch } from "@/lib/mission-antariksh/models/hatchMechanism";
 import { SUITED_SUBJECT, anchoringLoad, ballastToNeutral, hydrostatic, netBuoyancy, poolVolume, riseOrSink, terminalVelocity, withBallast } from "@/lib/mission-antariksh/models/buoyancy";
-import { PUMP_DEFAULTS, fillHours, operatingPoint, pumpCurve, systemCurve } from "@/lib/mission-antariksh/models/pumpSystem";
+import { PUMP_DEFAULTS, fillHours, gaugeAngle, operatingPoint, pumpCurve, systemCurve } from "@/lib/mission-antariksh/models/pumpSystem";
 import { BEAM, LIMITS, analyse } from "@/lib/mission-antariksh/models/trussBeam";
 import { CHAIR, simulate as chairRun, stopTimeAnalytic } from "@/lib/mission-antariksh/models/yawChair";
 import { SEAT, peakFrequency, respond, transmissibility } from "@/lib/mission-antariksh/models/seatVibration";
@@ -354,7 +354,7 @@ const PUMP_SIM: SimDef = {
         { name: "System curve H(Q)", unit: "m", points: qs.map((q) => ({ t: q, v: systemCurve(q, params) })) },
       ],
       events: [{ t: op.q, text: op.deadhead ? "Dead-head: shut-off head below static head" : `Operating point Q* = ${f(op.q, 1)} m³/h`, tone: op.deadhead ? "bad" : "ok" }],
-      driversAt: () => ({}),
+      driversAt: () => ({ gauge: gaugeAngle(op.h, params) }),
       readouts: () => [
         { label: "Flow Q*", value: `${f(op.q, 1)} m³/h`, model: "M-PUMP-OP" },
         { label: "Head H*", value: `${f(op.h, 2)} m`, model: "M-PUMP-OP" },

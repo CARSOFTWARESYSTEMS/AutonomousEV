@@ -16,15 +16,17 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, ChevronDown, ChevronUp, Crosshair, Hand, Info, ListOrdered, Maximize2, Minimize2, Pause, Play, SkipBack, SkipForward, Tag, Volume2, VolumeX, X } from "lucide-react";
+import { ArrowRight, ChevronDown, ChevronUp, Crosshair, Expand, Focus, Hand, Info, Layers, ListOrdered, Maximize2, Minimize2, Pause, Play, SkipBack, SkipForward, Tag, Volume2, VolumeX, X } from "lucide-react";
 import { useReducedMotion, useStageQuality } from "@/app/space/components/showcase/useStage";
 import { getWebGLSupport } from "@/components/satellite-explorer/lib/capabilities";
 import { system as systemEntry } from "@/data/mission-antariksh/systems";
 import { locatePart } from "@/data/mission-antariksh/assemblies";
+import { inspectPart } from "@/lib/mission-antariksh/hardware/inspect";
+import { SOURCE_TONE } from "../lab/badges";
 import { EOI } from "@/data/mission-antariksh/source";
 import { SCENES, readoutsAt, type Readout, type SceneGroup } from "./cinematic";
 import { CinematicClock } from "./clock";
-import type { HeroPick } from "./AntarikshCanvas";
+import type { HeroInspect, HeroPick } from "./AntarikshCanvas";
 import tokens from "../design/tokens.module.css";
 import styles from "./hero.module.css";
 
@@ -222,6 +224,8 @@ export default function AntarikshHero() {
   const [touchInteract, setTouchInteract] = useState(false);
   const [userCamera, setUserCamera] = useState(false);
   const [pick, setPick] = useState<HeroPick | null>(null);
+  // Inspector toggles for the picked part; keyed by its ID so a new pick starts clean.
+  const [tools, setTools] = useState({ id: "", isolate: false, xray: false, explode: false, frame: 0 });
   const noWebGL = useNoWebGL();
   const voiceSupported = useVoiceSupported();
   /** Every gesture reaches the camera (page scroll and wheel stay with the page otherwise). */
@@ -401,6 +405,19 @@ export default function AntarikshHero() {
 
   const picked = useMemo(() => (pick ? locatePart(pick.id) : null), [pick]);
   const pickedSystem = picked ? systemEntry(picked.system) : undefined;
+  const inspection = useMemo(() => (pick ? inspectPart(pick.id) : null), [pick]);
+  const t = pick && tools.id === pick.id ? tools : { id: pick?.id ?? "", isolate: false, xray: false, explode: false, frame: 0 };
+  const inspect: HeroInspect | null = useMemo(
+    () => (inspection ? { isolate: t.isolate, xray: t.xray, explode: t.explode && !!inspection.explode, path: inspection.path, offsets: inspection.explode?.offsets ?? new Map(), frame: t.frame } : null),
+    [inspection, t.isolate, t.xray, t.explode, t.frame],
+  );
+  const toggleTool = (key: "isolate" | "xray" | "explode") => {
+    const on = !t[key];
+    // Isolating or exploding hands the camera to the visitor and frames the part.
+    const frame = on && key !== "xray" ? t.frame + 1 : t.frame;
+    if (frame !== t.frame) onUserCamera();
+    setTools({ ...t, [key]: on, frame });
+  };
   const groupOf = (g: SceneGroup) => SCENES.findIndex((s) => s.group === g);
 
   return (
@@ -409,7 +426,7 @@ export default function AntarikshHero() {
         <div className={styles.stage} data-ready={ready || undefined} data-interact={interactive || undefined}>
           <div className={styles.poster} aria-hidden="true" />
           {quality && near && (
-            <AntarikshCanvas clock={clock} quality={quality} reducedMotion={reducedMotion} active={visible} userCamera={userCamera} interactive={interactive} panel={panelOpen && wide} labels={labels} pick={pick} label={labelRef} onReady={onReady} onUserCamera={onUserCamera} onPick={onPick} />
+            <AntarikshCanvas clock={clock} quality={quality} reducedMotion={reducedMotion} active={visible} userCamera={userCamera} interactive={interactive} panel={panelOpen && wide} labels={labels} pick={pick} inspect={inspect} label={labelRef} onReady={onReady} onUserCamera={onUserCamera} onPick={onPick} />
           )}
           <div className={styles.fade} data-on={fading || undefined} aria-hidden="true" />
           <div className={styles.scrim} aria-hidden="true" />
@@ -490,9 +507,9 @@ export default function AntarikshHero() {
 
           <aside id="antariksh-details" className={styles.panel} data-open={panelOpen || undefined} aria-label="Engineering details" hidden={!panelOpen}>
             {pick && picked && (
-              <section className={styles.card} aria-labelledby="antariksh-selected">
+              <section className={`${styles.card} ${styles.inspectCard}`} aria-labelledby="antariksh-selected">
                 <div className={styles.cardHead}>
-                  <span className={styles.kicker}>Selected hardware</span>
+                  <span className={styles.kicker}>Selected hardware{inspection?.kind ? ` · ${inspection.kind}` : ""}</span>
                   <button type="button" className={styles.close} onClick={() => setPick(null)} aria-label="Clear the selection">
                     <X size={15} aria-hidden />
                   </button>
@@ -501,6 +518,19 @@ export default function AntarikshHero() {
                   {picked.part.name}
                 </h3>
                 <p className={styles.caption}>{picked.part.fn}</p>
+                {inspection && (
+                  <div className={styles.inspectTools} role="group" aria-label="Inspect the selected part">
+                    <button type="button" className={styles.inspectBtn} aria-pressed={t.isolate} onClick={() => toggleTool("isolate")}>
+                      <Focus size={14} aria-hidden /> Isolate
+                    </button>
+                    <button type="button" className={styles.inspectBtn} aria-pressed={t.xray} onClick={() => toggleTool("xray")}>
+                      <Layers size={14} aria-hidden /> X-ray
+                    </button>
+                    <button type="button" className={styles.inspectBtn} aria-pressed={t.explode && !!inspection.explode} disabled={!inspection.explode} onClick={() => toggleTool("explode")} title={inspection.explode ? undefined : "This part has no sub-assembly to pull apart"}>
+                      <Expand size={14} aria-hidden /> Explode
+                    </button>
+                  </div>
+                )}
                 <dl className={styles.facts}>
                   <div>
                     <dt>System</dt>
@@ -512,11 +542,84 @@ export default function AntarikshHero() {
                       <dd>{picked.part.dims}</dd>
                     </div>
                   )}
+                  {inspection && (
+                    <div>
+                      <dt>Basis</dt>
+                      <dd>
+                        <span className={styles.srcTag} data-tone={SOURCE_TONE[inspection.source]}>
+                          {inspection.sourceLabel}
+                        </span>
+                      </dd>
+                    </div>
+                  )}
                   <div>
                     <dt>Geometry</dt>
                     <dd>{picked.part.fidelity ?? "Representative"}</dd>
                   </div>
+                  {inspection?.model && (
+                    <div>
+                      <dt>Model</dt>
+                      <dd className={styles.mono}>{inspection.model}</dd>
+                    </div>
+                  )}
+                  {inspection?.material && (
+                    <div>
+                      <dt>Material</dt>
+                      <dd>{inspection.material}</dd>
+                    </div>
+                  )}
                 </dl>
+                {inspection && inspection.specs.length > 0 && (
+                  <>
+                    <h4 className={styles.inspectHead}>Specifications</h4>
+                    <dl className={styles.facts}>
+                      {inspection.specs.map((x) => (
+                        <div key={x.label}>
+                          <dt>{x.label}</dt>
+                          <dd>
+                            {x.value}{" "}
+                            <span className={styles.srcTag} data-tone={SOURCE_TONE[x.source]}>
+                              {x.sourceLabel}
+                            </span>
+                          </dd>
+                        </div>
+                      ))}
+                    </dl>
+                  </>
+                )}
+                {inspection && inspection.routes.length + inspection.systems.length > 0 && (
+                  <>
+                    <h4 className={styles.inspectHead}>Connections</h4>
+                    <ul className={styles.connList}>
+                      {inspection.routes.slice(0, 4).map((r) => (
+                        <li key={`${r.via}-${r.other}`}>
+                          <span className={styles.connKind}>{r.kind}</span>
+                          <span>
+                            {r.other} <span className={styles.connVia}>· {r.via}</span>
+                          </span>
+                        </li>
+                      ))}
+                      {inspection.systems.slice(0, 3).map((x) => (
+                        <li key={`${x.kind}-${x.name}`}>
+                          <span className={styles.connKind}>{x.kind}</span>
+                          <span>{x.name}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </>
+                )}
+                {inspection && inspection.refs.length > 0 && (
+                  <>
+                    <h4 className={styles.inspectHead}>Reference basis</h4>
+                    <ul className={styles.connList}>
+                      {inspection.refs.slice(0, 3).map((r) => (
+                        <li key={r.id} title={r.informs}>
+                          <span>{r.title}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </>
+                )}
                 <Link className={styles.cardLink} href={`${LAB_HREF}?select=${encodeURIComponent(pick.id)}#workspace`} onClick={(e) => toLab(e, `${LAB_HREF}?select=${encodeURIComponent(pick.id)}#workspace`)}>
                   Inspect in the Research Lab <ArrowRight size={14} aria-hidden />
                 </Link>

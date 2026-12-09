@@ -3,7 +3,7 @@
 // face of the front-left corner; x along the 72 m front wall, z inward, y up.
 import { BAS_AXIS_Y, BAS_AXIS_Z, LAYOUT } from "@/lib/mission-antariksh/models/crfLayout";
 import type { Assembly, PartNode, V3 } from "./types";
-import { ALONG_Z, box, cyl, group, hex, part, rbox } from "./build";
+import { ALONG_Z, box, cyl, group, hex, part, rbox, torus } from "./build";
 
 const L = LAYOUT;
 const W = L.width;
@@ -96,7 +96,13 @@ export const FACILITY: Assembly = {
     ]),
     group("CRF.HANDLING", "Material handling", "CRF-09: forklift movement, heavy lifting and crane interfaces.", [
       part("CRF.CRANE.RUNWAY", "Crane runway beams", "Crane interface along the AIM zone.", { shape: box(40, 0.6, 0.4), instances: [[24, 12.5, L.aimZone.z - 0.5], [24, 12.5, L.aimZone.z + L.aimZone.d + 0.5]], mat: "safety-yellow" }),
-      part("CRF.CRANE.BRIDGE", "Overhead crane bridge", "Heavy lifting of modules and tank panels.", { shape: box(1.0, 0.8, L.aimZone.d + 1.2), at: [26, 13.2, L.aimZone.z + L.aimZone.d / 2], mat: "safety-yellow", joint: { kind: "prismatic", axis: [1, 0, 0], driver: "crane" } }),
+      part("CRF.CRANE.BRIDGE", "Overhead crane bridge", "Heavy lifting of modules and tank panels.", { shape: box(1.0, 0.8, L.aimZone.d + 1.2), at: [26, 13.2, L.aimZone.z + L.aimZone.d / 2], mat: "safety-yellow", joint: { kind: "prismatic", axis: [1, 0, 0], driver: "crane" }, children: [
+        part("CRF.CRANE.CRAB", "Crab (hoist trolley)", "Carries the hoist across the bridge.", { shape: rbox(1.5, 0.55, 1.7, 0.04), at: [0, 0.68, 0], mat: "safety-yellow", kind: "mechanism" }),
+        part("CRF.CRANE.HOIST", "Hoist drum and motor", "Wire-rope hoist on the crab (representative).", { shape: cyl(0.26, 0.9, undefined, 32), at: [0, 0.68, 0], rot: [Math.PI / 2, 0, 0], mat: "dark-anodised", kind: "motor", detail: 2 }),
+        part("CRF.CRANE.ROPES", "Hoist ropes", "Reeved between the drum and the hook block.", { shape: cyl(0.012, 4.2, undefined, 8), instances: [[-0.12, -2.5, 0], [0.12, -2.5, 0]], mat: "stainless", kind: "cable" }),
+        part("CRF.CRANE.BLOCK", "Hook block", "Sheaves and hook (parked high).", { shape: rbox(0.5, 0.5, 0.3, 0.04), at: [0, -4.85, 0], mat: "safety-yellow", kind: "mechanism" }),
+        part("CRF.CRANE.HOOK", "Hook", "Forged hook with safety latch.", { shape: torus(0.13, 0.035, Math.PI * 1.5), at: [0, -5.28, 0], rot: [0, 0, Math.PI * 0.75], mat: "dark-anodised", kind: "mechanism" }),
+      ] }),
       group("CRF.FORKLIFT", "Forklift (representative)", "Equipment movement along the corridor.", [
         part("CRF.FORKLIFT.BODY", "Truck body", "Counterbalance truck.", { shape: rbox(2.2, 1.1, 1.2, 0.08), at: [0, 1.0, 0], mat: "safety-yellow" }),
         part("CRF.FORKLIFT.MAST", "Mast and forks", "Lifting mast.", { shape: box(0.15, 2.6, 1.0), at: [1.2, 1.3, 0], mat: "dark-anodised" }),

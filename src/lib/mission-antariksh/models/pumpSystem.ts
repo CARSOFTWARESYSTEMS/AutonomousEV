@@ -34,6 +34,19 @@ export function operatingPoint(p: PumpParams = PUMP_DEFAULTS) {
   return { q, h, power, turnoverHours: poolVolume() / q, deadhead: false };
 }
 
+/** Pointer sweep of the representative Bourdon discharge gauge (270°). */
+export const GAUGE_SWEEP = 1.5 * Math.PI;
+
+/**
+ * Discharge-gauge reading for head h (m) as a fraction of full scale. The dial is sized at
+ * 1.5 × the rated shut-off head (representative), so the duty point reads near mid-scale and a
+ * dead-headed pump stays on the scale.
+ */
+export const gaugeFraction = (h: number, p: PumpParams = PUMP_DEFAULTS) => Math.max(0, Math.min(1, h / (1.5 * p.H0)));
+
+/** Gauge pointer angle (rad from the zero mark) for head h. */
+export const gaugeAngle = (h: number, p: PumpParams = PUMP_DEFAULTS) => GAUGE_SWEEP * gaugeFraction(h, p);
+
 export const pumpCurve = (q: number, p: PumpParams = PUMP_DEFAULTS) => p.H0 * p.speed * p.speed - p.k * q * q;
 export const systemCurve = (q: number, p: PumpParams = PUMP_DEFAULTS) => p.Hstatic + p.r * (1 + p.clog) * q * q;
 

@@ -2,7 +2,8 @@
 // representative engineering assembly; articulated parts carry joints driven by the simulations.
 // Origin at the floor centre of each system.
 import type { Assembly, PartNode, V3 } from "./types";
-import { ALONG_X, ALONG_Z, box, cyl, group, lathe, part, rbox, ring, sphere, torus } from "./build";
+import { ALONG_X, ALONG_Z, annulus, box, cyl, group, lathe, part, rbox, ring, sphere, torus } from "./build";
+import { boltCircle, cable, d2, dinRail, eStop, enclosure, encoder, fasteners, gearUnit, limitSwitch, loadCell, profileRail, railCarriage, ropeDrum, ballNut, ballScrew, servoMotor, sheave } from "./hardware";
 import { ARM_ASSEMBLY } from "./arm";
 import { DOCK_ADAPTOR } from "./dock";
 
@@ -88,17 +89,25 @@ export const TORSO: Assembly = {
     part("UTC.BACK", "Seat back", "Back support.", { shape: box(0.6, 0.9, 0.1), at: [0, 1.0, -0.33], mat: "cushion" }),
     part("UTC.MANNEQUIN", "Virtual test mannequin (torso)", "Stands in for a person; chest stiffness 8,000 N/m (representative).", { shape: box(0.4, 0.55, 0.22), at: [0, 1.05, -0.17], mat: "plastic-grey", model: "M-TORSO" }),
     group("UTC.ACT", "Actuator assembly", "Linear actuator that drives the chest pad.", [
-      part("UTC.ACT.BODY", "Actuator body", "Electromechanical linear actuator (representative).", { shape: cyl(0.05, 0.35), at: [0, 0, 0.2], rot: ALONG_Z, mat: "dark-anodised", failures: ["Jam (simulated)"], model: "M-TORSO" }),
-      part("UTC.ACT.ROD", "Actuator rod and chest pad", "Applies the cue to the mannequin.", { shape: box(0.32, 0.26, 0.04), at: [0, 0, 0], mat: "cushion", joint: { kind: "prismatic", axis: [0, 0, -1], driver: "stroke" } }),
-      part("UTC.ACT.LOADCELL", "Load cell", "Measures applied force for the software and hardware limiters.", { shape: cyl(0.04, 0.04), at: [0, 0, 0.03], rot: ALONG_Z, mat: "brushed-steel", sensors: ["Force"], interfaces: [{ kind: "Data", direction: "out", to: "telemetry-modules" }] }),
+      group("UTC.ACT.BODY", "Actuator body", "Electromechanical linear actuator: screw tube, parallel servo and belt housing (representative).", [
+        part("UTC.ACT.BODY.TUBE", "Actuator tube", "Houses the screw and extending rod.", { shape: cyl(0.04, 0.3, undefined, 32), at: [0, 0, 0.22], rot: ALONG_Z, mat: "dark-anodised", kind: "actuator" }),
+        part("UTC.ACT.BODY.BELT", "Belt housing", "Toothed belt from the servo to the screw.", { shape: rbox(0.1, 0.19, 0.05, 0.012), at: [0, -0.04, 0.395], mat: "aluminium", kind: "transmission" }),
+        servoMotor("UTC.ACT.BODY.MOTOR", "Actuator servo", 0.065, 0.15, { at: [0, -0.08, 0.37], rot: [0, -Math.PI / 2, 0], fn: "Drives the screw through the belt; current limited." }),
+      ], { kind: "actuator", failures: ["Jam (simulated)"], model: "M-TORSO" }),
+      part("UTC.ACT.ROD", "Actuator rod and chest pad", "Applies the cue to the mannequin.", { shape: box(0.32, 0.26, 0.04), at: [0, 0, 0], mat: "cushion", joint: { kind: "prismatic", axis: [0, 0, -1], driver: "stroke" }, children: [
+        part("UTC.ACT.ROD.SHAFT", "Extending rod", "Moves with the pad.", { shape: cyl(0.016, 0.06, undefined, 20), at: [0, 0, 0.07], rot: ALONG_Z, mat: "stainless", kind: "mechanism" }),
+        part("UTC.ACT.LOADCELL", "Load cell", "Measures applied force for the software and hardware limiters.", { shape: cyl(0.04, 0.04), at: [0, 0, 0.03], rot: ALONG_Z, mat: "brushed-steel", sensors: ["Force"], kind: "sensor", interfaces: [{ kind: "Data", direction: "out", to: "telemetry-modules" }] }),
+      ] }),
       part("UTC.ACT.ARM", "Support arm", "Holds the actuator from the seat structure.", { shape: box(0.05, 0.5, 0.05), at: [0.28, -0.2, 0.25], mat: "mild-steel" }),
     ], { at: [0, 1.1, 0.25], explode: [0, 0, 0.6] }),
     part("UTC.CTRL", "Controller", "Executes cue profiles and the software limit.", { shape: box(0.3, 0.2, 0.15), at: [0.45, 0.25, 0], mat: "plastic-dark", interfaces: [{ kind: "Data", direction: "in", to: "mission-control-software" }] }),
     part("UTC.ESTOP", "Hardware force limiter / e-stop", "Independent of software; removes drive power.", { shape: cyl(0.04, 0.04), at: [0.45, 0.38, 0.08], mat: "safety-red" }),
+    cable("UTC.CABLE", "Actuator drive cable", [[0.3, 0.3, 0.05], [0.28, 0.3, 0.45], [0.28, 1.0, 0.6], [0.035, 1.03, 0.6]], "power", "UTC.CTRL", "UTC.ACT.BODY.MOTOR", 0.008),
   ], {}),
 };
 
 // ── SsET 03 Vibro-Acoustic Simulation System ──
+const SHAKER_XZ: [number, number][] = [[-0.55, -0.55], [0.55, -0.55], [-0.55, 0.55], [0.55, 0.55]];
 export const VIBRO: Assembly = {
   id: "vibro-acoustic-simulation-system",
   system: "vibro-acoustic-simulation-system",
@@ -108,9 +117,17 @@ export const VIBRO: Assembly = {
   notes: ["Single-axis seat motion model (M-VIB-SDOF); acoustic field planned."],
   root: group("VAS", "Vibro-Acoustic Simulation System", "Seat vibration and cabin acoustic cues synchronised with the mission sequence.", [
     part("VAS.PLATFORM", "Base platform", "Reacts shaker forces to the floor.", { shape: box(1.6, 0.15, 1.6), at: [0, 0.075, 0], mat: "mild-steel" }),
-    part("VAS.SHAKERS", "Shaker actuators (×4)", "Generate seat motion (representative).", { shape: cyl(0.1, 0.25), instances: [[-0.55, 0.28, -0.55], [0.55, 0.28, -0.55], [-0.55, 0.28, 0.55], [0.55, 0.28, 0.55]], mat: "dark-anodised", failures: ["Actuator fault (simulated)"], model: "M-VIB-SDOF" }),
+    group("VAS.SHAKERS", "Shaker actuators (×4)", "Electrodynamic shakers that generate seat motion (representative).", [
+      part("VAS.SHAKERS.BODY", "Shaker bodies", "Magnet and coil housings.", { shape: cyl(0.11, 0.2, undefined, 32), instances: SHAKER_XZ.map(([x, z]) => [x, 0.25, z] as V3), mat: "dark-anodised", kind: "actuator" }),
+      part("VAS.SHAKERS.FINS", "Cooling fins", "Shed coil heat.", { shape: cyl(0.118, 0.008, undefined, 32), instances: SHAKER_XZ.flatMap(([x, z]) => [0.19, 0.23, 0.27, 0.31].map((y) => [x, y, z] as V3)), mat: "dark-anodised", feature: true, detail: 3, kind: "actuator" }),
+      part("VAS.SHAKERS.FLEX", "Suspension flexures", "Centre the armature and carry static seat load.", { shape: annulus(0.1, 0.06, 0.006, 32), instances: SHAKER_XZ.map(([x, z]) => [x, 0.353, z] as V3), mat: "rubber", kind: "mechanism", detail: 2 }),
+      part("VAS.SHAKERS.CONN", "Drive connectors", "Amplifier drive input.", { shape: cyl(0.018, 0.04, undefined, 16), instances: SHAKER_XZ.map(([x, z]) => [x + Math.sign(x) * 0.12, 0.22, z] as V3), rot: [0, 0, Math.PI / 2], mat: "brushed-steel", feature: true, detail: 3, kind: "fitting" }),
+      { ...fasteners("VAS.SHAKERS.BOLTS", SHAKER_XZ.flatMap(([x, z]) => [[x - 0.13, 0.15, z] as V3, [x + 0.13, 0.15, z] as V3, [x, 0.15, z - 0.13] as V3, [x, 0.15, z + 0.13] as V3]), "M12", "y"), name: "Shaker hold-down bolts", fn: "Fix each shaker to the base platform." },
+    ], { kind: "actuator", failures: ["Actuator fault (simulated)"], model: "M-VIB-SDOF" }),
+    cable("VAS.CABLES", "Shaker drive cable", [[0.95, 0.06, -0.8], [0.84, 0.02, -0.8], [0.82, 0.02, -0.8], [0.82, 0.16, -0.8], [0.66, 0.2, -0.62]], "power", "VAS.AMP", "VAS.SHAKERS", 0.012),
     group("VAS.SEAT", "Moving seat assembly", "Seat + mannequin mass on the shakers.", [
       part("VAS.SEAT.PLATE", "Top plate", "Carries the seat.", { shape: box(1.3, 0.05, 1.3), at: [0, 0, 0], mat: "aluminium" }),
+      part("VAS.SEAT.ARMATURES", "Armatures", "Moving coils that carry the seat; one per shaker.", { shape: cyl(0.06, 0.07, undefined, 24), instances: SHAKER_XZ.map(([x, z]) => [x, -0.045, z] as V3), mat: "aluminium", kind: "actuator" }),
       part("VAS.SEAT.PAN", "Seat", "Crew seat (reference).", { shape: box(0.6, 0.1, 0.65), at: [0, 0.3, 0], mat: "cushion" }),
       part("VAS.SEAT.BACK", "Seat back", "Back support.", { shape: box(0.6, 0.85, 0.1), at: [0, 0.75, -0.3], mat: "cushion" }),
       part("VAS.ACCEL", "Accelerometers (×2)", "Measure seat and base acceleration.", { shape: box(0.04, 0.03, 0.04), instances: [[0.5, 0.04, 0.5], [-0.5, 0.04, -0.5]], mat: "safety-yellow", sensors: ["Acceleration"], interfaces: [{ kind: "Data", direction: "out", to: "specialized-sensor-arrays" }] }),
@@ -158,14 +175,46 @@ export const DOCK_PLATFORM: Assembly = {
   notes: ["Degrees of freedom not specified (RFP-SSET-05); this stage is representative."],
   root: group("MDP", "Mechanical Docking Platform", "Brings a payload module through approach, alignment, contact, capture and undocking.", [
     part("MDP.BASE", "Base frame", "Foundation of the stage.", { shape: box(10, 0.2, 2.2), at: [0, 0.1, 0], mat: "mild-steel" }),
-    part("MDP.RAILS", "Linear rails (approach axis)", "Guide the carriage along the approach axis.", { shape: box(10, 0.06, 0.08), instances: [[0, 0.23, -0.8], [0, 0.23, 0.8]], mat: "brushed-steel" }),
+    group("MDP.RAILS", "Linear guides (approach axis)", "Two profile rails carry the approach carriage over the full stage length.", [
+      profileRail("MDP.RAILS.N", 9.6, 0.055, { at: [-4.8, 0.2, 0.8] }),
+      profileRail("MDP.RAILS.S", 9.6, 0.055, { at: [-4.8, 0.2, -0.8] }),
+    ], { kind: "bearing", source: "estimate" }),
+    d2(group("MDP.RACK", "Gear rack (approach axis)", "Fixed rack the carriage pinion drives along; suits long travel better than a screw.", [
+      part("MDP.RACK.BAR", "Rack bar", "Hardened rack segments bolted to the base.", { shape: box(9.6, 0.04, 0.03), at: [0, 0.22, 1.05], mat: "brushed-steel", kind: "transmission" }),
+      part("MDP.RACK.TEETH", "Rack teeth", "Straight-cut teeth (representative pitch).", { shape: box(0.006, 0.008, 0.03), instances: Array.from({ length: 600 }, (_, i) => [-4.8 + 0.008 + i * 0.016, 0.244, 1.05] as V3), mat: "brushed-steel", kind: "transmission", feature: true, detail: 3 }),
+    ], { kind: "transmission", source: "representative" })),
+    d2(group("MDP.LIMITS", "Over-travel limit switches", "Stop the approach axis before the hard stops; wired to the safety controller.", [
+      limitSwitch("MDP.LIMITS.A", "Limit switch, retract end", { at: [-4.6, 0.2, 1.25] }),
+      limitSwitch("MDP.LIMITS.B", "Limit switch, contact end", { at: [4.6, 0.2, 1.25], rot: [0, Math.PI, 0] }),
+    ], { kind: "safety" })),
     group("MDP.CARRIAGE", "Approach carriage (X)", "Moves along the approach axis.", [
       part("MDP.CARRIAGE.PLATE", "Carriage", "Rides on the rails.", { shape: box(1.6, 0.15, 2.0), at: [0, 0.35, 0], mat: "dark-anodised", sensors: ["Linear encoder"] }),
-      part("MDP.DRIVE", "Axis drive motors", "Servo drives (representative).", { shape: cyl(0.1, 0.3), instances: [[-0.7, 0.55, 0.85]], rot: ALONG_X, mat: "dark-anodised" }),
+      d2(group("MDP.CARRIAGE.BLOCKS", "Guide carriages", "Four ball-recirculating blocks under the carriage.", [-0.55, 0.55].flatMap((x) => [0.8, -0.8].map((z) => railCarriage(`MDP.CARRIAGE.BLOCKS.${x < 0 ? "R" : "F"}${z > 0 ? "N" : "S"}`, 0.055, [x, 0.247, z]))), { kind: "bearing" })),
+      d2(group("MDP.DRIVE", "Approach-axis drive", "Servo, right-angle gear unit and pinion riding on the carriage; the pinion runs on the fixed rack.", [
+        part("MDP.DRIVE.BRACKET", "Drive bracket", "Cantilevers the gear unit off the carriage edge.", { shape: box(0.18, 0.02, 0.26), at: [-0.5, 0.35, 1.12], mat: "mild-steel", kind: "structure" }),
+        gearUnit("MDP.DRIVE.GEAR", "Approach-axis gear unit", 0.12, { at: [-0.5, 0.28, 1.15], rot: [0, Math.PI / 2, 0] }),
+        servoMotor("MDP.DRIVE.MOTOR", "Approach-axis servo", 0.1, 0.22, { at: [-0.5, 0.28, 1.226], rot: [0, Math.PI / 2, 0] }),
+        part("MDP.DRIVE.PINION", "Pinion", "Meshes with the rack.", { shape: cyl(0.036, 0.03, undefined, 24), at: [-0.5, 0.28, 1.05], rot: ALONG_Z, mat: "brushed-steel", kind: "transmission" }),
+      ], { kind: "motor", source: "representative" })),
+      d2(group("MDP.LATERAL.GUIDES", "Lateral guides and screw", "Rails, ball screw and servo on the carriage that move the lateral slide.", [
+        profileRail("MDP.LATERAL.RAIL.L", 1.3, 0.025, { at: [-0.45, 0.425, 0.65], rot: [0, Math.PI / 2, 0] }),
+        profileRail("MDP.LATERAL.RAIL.R", 1.3, 0.025, { at: [0.45, 0.425, 0.65], rot: [0, Math.PI / 2, 0] }),
+        ballScrew("MDP.LATERAL.SCREW", 1.2, 0.02, { at: [0, 0.45, 0.6], rot: [0, Math.PI / 2, 0] }),
+        servoMotor("MDP.LATERAL.MOTOR", "Lateral-axis servo", 0.07, 0.17, { at: [0, 0.45, 0.66], rot: [0, Math.PI / 2, 0] }),
+      ], { kind: "transmission" })),
       group("MDP.LATERAL", "Lateral stage (Z)", "Lateral alignment.", [
-        part("MDP.LATERAL.PLATE", "Lateral slide", "Cross slide.", { shape: box(1.2, 0.12, 1.2), at: [0, 0.5, 0], mat: "aluminium" }),
+        part("MDP.LATERAL.PLATE", "Lateral slide", "Cross slide.", { shape: box(1.2, 0.12, 1.2), at: [0, 0.53, 0], mat: "aluminium", kind: "structure" }),
+        d2(part("MDP.LATERAL.BLOCKS", "Lateral guide carriages", "Ride on the lateral rails.", { shape: rbox(0.065, 0.019, 0.053, 0.002), instances: [-0.45, 0.45].flatMap((x) => [-0.4, 0.4].map((z) => [x, 0.4485, z] as V3)), mat: "stainless", kind: "bearing", detail: 2 })),
+        d2(ballNut("MDP.LATERAL.NUT", 0.02, [0, 0.45, 0])),
+        group("MDP.LIFT.SLEEVE", "Lift guide sleeve and drive", "Outer sleeve guiding the lift column, with its servo.", [
+          part("MDP.LIFT.SLEEVE.BODY", "Guide sleeve", "Square tube with guide pads.", { shape: box(0.5, 0.42, 0.5), at: [0, 0.8, 0], mat: "machine-paint", kind: "structure" }),
+          part("MDP.LIFT.SLEEVE.BRACKET", "Motor bracket", "Holds the lift servo.", { shape: box(0.12, 0.02, 0.12), at: [-0.31, 0.86, 0], mat: "mild-steel", kind: "structure", detail: 2 }),
+          d2(servoMotor("MDP.LIFT.MOTOR", "Lift-axis servo", 0.08, 0.18, { at: [-0.31, 0.85, 0], rot: [0, 0, Math.PI / 2], fn: "Drives the lift jack screw inside the sleeve." })),
+          fasteners("MDP.LIFT.SLEEVE.BOLTS", [-0.2, 0.2].flatMap((x) => [-0.2, 0.2].map((z) => [x, 0.59, z] as V3)), "M12", "y"),
+        ], { kind: "structure" }),
         group("MDP.LIFT", "Lift stage (Y)", "Vertical alignment.", [
-          part("MDP.LIFT.COLUMN", "Lift column", "Vertical axis.", { shape: box(0.4, 0.8, 0.4), at: [0, 0.95, 0], mat: "dark-anodised" }),
+          part("MDP.LIFT.COLUMN", "Lift column", "Telescoping inner column of the vertical axis.", { shape: box(0.4, 0.8, 0.4), at: [0, 0.95, 0], mat: "dark-anodised", kind: "structure" }),
+          d2(servoMotor("MDP.YAW.MOTOR", "Yaw-axis servo", 0.07, 0.15, { at: [0.2, 1.28, 0], rot: [0, Math.PI, 0], fn: "Drives the yaw table through a worm stage in the column head." })),
           group("MDP.YAW", "Yaw table", "Rotational alignment.", [
             part("MDP.YAW.TABLE", "Yaw table", "Rotary table.", { shape: cyl(0.45, 0.1), at: [0, 0, 0], mat: "aluminium" }),
             part("MDP.FT", "Force/torque sensor", "Measures contact loads; feeds the force limit.", { shape: cyl(0.12, 0.08), at: [0, 0.09, 0], mat: "brushed-steel", sensors: ["6-axis force/torque"], interfaces: [{ kind: "Data", direction: "out", to: "telemetry-modules" }] }),
@@ -175,7 +224,12 @@ export const DOCK_PLATFORM: Assembly = {
         ], { joint: { kind: "prismatic", axis: [0, 1, 0], driver: "py" } }),
       ], { joint: { kind: "prismatic", axis: [0, 0, 1], driver: "pz" } }),
     ], { at: [-2, 0, 0], joint: { kind: "prismatic", axis: [1, 0, 0], driver: "px" }, model: "M-CW-REL" }),
-    part("MDP.CABINET", "Control cabinet", "Motion controller and independent safety PLC.", { shape: box(0.8, 1.8, 0.5), at: [-4.4, 0.9, 1.6], mat: "cladding", interfaces: [{ kind: "Data", direction: "in", to: "docking-simulation-kit" }] }),
+    { ...enclosure("MDP.CABINET", "Control cabinet", "Motion controller and independent safety controller.", 0.8, 1.8, 0.5, { at: [-4.4, 0, 1.6], rot: [0, Math.PI, 0], plinth: 0.1, louvres: true, glands: 4, window: true, inside: [
+      dinRail("MDP.CABINET.RAIL1", [{ kind: "mcb", label: "Main isolator" }, { kind: "mcb", label: "Axis supply breakers" }, { kind: "psu", label: "Control power supply (DC)" }, { kind: "controller", label: "Motion controller" }, { kind: "controller", label: "Safety controller" }, { kind: "io", label: "Safety I/O" }], { at: [-0.34, 1.4, -0.22] }),
+      dinRail("MDP.CABINET.RAIL2", [{ kind: "drive", label: "Approach-axis drive" }, { kind: "drive", label: "Lateral-axis drive" }, { kind: "drive", label: "Lift-axis drive" }, { kind: "drive", label: "Yaw-axis drive" }, { kind: "switch", label: "Network switch" }, { kind: "terminals", label: "Field terminals" }], { at: [-0.34, 0.85, -0.22] }),
+    ] }), interfaces: [{ kind: "Data", direction: "in", to: "docking-simulation-kit" }] },
+    d2(eStop("MDP.ESTOP", "Stage emergency stop", { at: [-4.4, 1.2, 1.346], rot: [0, Math.PI, 0] })),
+    cable("MDP.CHAIN", "Drag-chain cable bundle", [[-4.1, 0.12, 1.35], [-3.6, 0.03, 1.35], [-2.6, 0.03, 1.35], [-2.5, 0.3, 1.35], [-2.5, 0.3, 1.2]], "power", "MDP.CABINET", "MDP.DRIVE", 0.03),
     part("MDP.CURTAIN", "Light-curtain posts", "Stop motion if anyone enters the stage.", { shape: box(0.08, 1.8, 0.08), instances: [[-5, 0.9, -1.3], [5, 0.9, -1.3], [-5, 0.9, 1.3], [5, 0.9, 1.3]], mat: "safety-yellow" }),
   ]),
 };
@@ -189,13 +243,24 @@ export const OFFLOAD: Assembly = {
   drivers: { trolley: 0 },
   notes: ["Representative rig inside the BAS Lab Module (RFP-SSET-01); virtual mannequin only."],
   root: group("IGO", "Internal Gravity Offload System", "Body-weight offloading and movement tracking for microgravity translation, equipment handling and hatch operations.", [
-    part("IGO.RAIL", "Ceiling rail", "Runs along the lab module (BLM interface).", { shape: box(6, 0.14, 0.12), at: [0, 2.6, 0], mat: "brushed-steel", interfaces: [{ kind: "Mechanical", direction: "in", to: "bas-lab-module" }] }),
+    group("IGO.RAIL", "Ceiling rail", "I-section runway along the lab module (BLM interface); the trolley runs on its bottom flange.", [
+      part("IGO.RAIL.WEB", "Rail web", "Carries the trolley load to the mounting brackets.", { shape: box(6, 0.116, 0.008), at: [0, 2.6, 0], mat: "brushed-steel", kind: "structure" }),
+      part("IGO.RAIL.FLANGES", "Rail flanges", "Running surfaces for the trolley wheels.", { shape: box(6, 0.012, 0.12), instances: [[0, 2.536, 0], [0, 2.664, 0]], mat: "brushed-steel", kind: "structure" }),
+      part("IGO.RAIL.BRACKETS", "Mounting brackets", "Fix the rail to the module structure.", { shape: box(0.1, 0.04, 0.16), instances: [-2.6, -1.3, 0, 1.3, 2.6].map((x) => [x, 2.69, 0] as V3), mat: "mild-steel", kind: "structure", detail: 2 }),
+      part("IGO.RAIL.STOPS", "End buffers", "Stop the trolley at the rail ends.", { shape: cyl(0.03, 0.05, undefined, 16), instances: [[-2.98, 2.58, 0.04], [-2.98, 2.58, -0.04], [2.98, 2.58, 0.04], [2.98, 2.58, -0.04]], rot: ALONG_X, mat: "rubber", kind: "safety", detail: 2 }),
+    ], { kind: "structure", interfaces: [{ kind: "Mechanical", direction: "in", to: "bas-lab-module" }] }),
     group("IGO.TROLLEY", "Tracking trolley", "Follows the subject along the rail.", [
       part("IGO.TROLLEY.BODY", "Trolley body", "Carries the winch.", { shape: box(0.4, 0.2, 0.3), at: [0, 2.42, 0], mat: "dark-anodised" }),
-      part("IGO.WHEELS", "Rail wheels", "Low-friction rolling.", { shape: cyl(0.05, 0.04), instances: [[-0.15, 2.55, 0.08], [0.15, 2.55, 0.08], [-0.15, 2.55, -0.08], [0.15, 2.55, -0.08]], rot: ALONG_Z, mat: "plastic-dark" }),
-      part("IGO.WINCH", "Constant-tension winch", "Holds the commanded offload tension.", { shape: cyl(0.08, 0.25), at: [0, 2.28, 0], rot: ALONG_Z, mat: "aluminium", model: "M-OFFLOAD" }),
-      part("IGO.LOADCELL", "Load cell", "Tension feedback.", { shape: cyl(0.03, 0.05), at: [0, 2.16, 0], mat: "brushed-steel", sensors: ["Cable tension"] }),
-      part("IGO.CABLE", "Cable", "Carries the offload force.", { shape: cyl(0.006, 0.6), at: [0, 1.85, 0], mat: "brushed-steel" }),
+      part("IGO.WHEELS", "Rail wheels", "Low-friction rolling on the bottom flange.", { shape: cyl(0.045, 0.03, undefined, 24), instances: [[-0.15, 2.587, 0.04], [0.15, 2.587, 0.04], [-0.15, 2.587, -0.04], [0.15, 2.587, -0.04]], rot: ALONG_Z, mat: "plastic-dark", kind: "bearing" }),
+      d2(part("IGO.TROLLEY.SIDES", "Side plates", "Carry the wheel axles and hang the trolley body below the rail.", { shape: box(0.38, 0.2, 0.01), instances: [[0, 2.5, 0.075], [0, 2.5, -0.075]], mat: "dark-anodised", kind: "structure" })),
+      d2(servoMotor("IGO.TROLLEY.DRIVE", "Tracking drive", 0.07, 0.15, { at: [-0.2, 2.42, 0], fn: "Drives the trolley to follow the subject so the cable stays vertical." })),
+      d2(group("IGO.WINCH", "Constant-tension winch", "Holds the commanded offload tension: drum, gear unit and servo.", [
+        ropeDrum("IGO.WINCH.DRUM", 0.14, 0.2, { at: [0, 2.24, 0] }),
+        gearUnit("IGO.WINCH.GEAR", "Winch gear unit", 0.08, { at: [0.17, 2.24, 0], rot: [0, Math.PI, 0] }),
+        servoMotor("IGO.WINCH.MOTOR", "Winch servo", 0.08, 0.15, { at: [0.218, 2.24, 0], rot: [0, Math.PI, 0], fn: "Torque-controlled servo that sets the cable tension." }),
+      ], { kind: "mechanism", model: "M-OFFLOAD" })),
+      { ...d2(loadCell("IGO.LOADCELL", "Load cell", 0.06, { at: [0, 2.12, 0], model: "M-OFFLOAD" })), sensors: ["Cable tension"] },
+      part("IGO.CABLE", "Cable", "Carries the offload force.", { shape: cyl(0.006, 0.5), at: [0, 1.81, 0], mat: "brushed-steel", kind: "cable" }),
       part("IGO.SPREADER", "Spreader bar", "Distributes load to the harness.", { shape: box(0.5, 0.03, 0.03), at: [0, 1.55, 0], mat: "aluminium" }),
       part("IGO.HARNESS", "Harness on mannequin", "Body harness with quick release.", { shape: box(0.4, 0.6, 0.25), at: [0, 1.2, 0], mat: "fabric-orange" }),
       part("IGO.MANNEQUIN", "Virtual test mannequin", "120 kg with suit (representative).", { shape: cyl(0.15, 1.5, 0.18), at: [0, 0.75, 0], mat: "plastic-grey" }),
@@ -254,11 +319,17 @@ export const SMS_CHAIR: Assembly = {
   notes: ["Virtual test mannequin only; no human exposure protocol."],
   root: group("SMS", "Space Motion Sickness Induction Chair", "Controlled yaw rotation for vestibular adaptation and sensorimotor studies.", [
     part("SMS.BASE", "Base and drive housing", "Houses motor, brake and slew bearing.", { shape: cyl(0.6, 0.35, 0.55, 48), at: [0, 0.175, 0], mat: "dark-anodised" }),
-    part("SMS.MOTOR", "Drive motor", "Torque-limited drive (representative).", { shape: cyl(0.14, 0.3), at: [0.32, 0.18, 0], mat: "aluminium", internal: true, model: "M-SMS-YAW" }),
+    { ...servoMotor("SMS.MOTOR", "Drive motor", 0.13, 0.2, { at: [0.38, 0.27, 0], rot: [0, 0, Math.PI / 2], fn: "Torque-limited servo driving the slew ring through a pinion (representative)." }), internal: true, model: "M-SMS-YAW" },
+    part("SMS.PINION", "Drive pinion", "Meshes with the slew-ring gear.", { shape: cyl(0.04, 0.04, undefined, 24), at: [0.38, 0.31, 0], mat: "brushed-steel", kind: "transmission", internal: true }),
+    part("SMS.GEARRING", "Slew-ring gear", "External gear on the slewing bearing's rotating ring.", { shape: annulus(0.34, 0.26, 0.04), at: [0, 0.31, 0], mat: "brushed-steel", kind: "transmission", internal: true }),
+    part("SMS.SLIPRING", "Slip ring", "Carries power and monitoring signals to the rotating chair.", { shape: cyl(0.05, 0.1, undefined, 24), at: [0, 0.2, 0], mat: "brass", kind: "electronics", internal: true }),
+    part("SMS.FLANGE", "Base flange", "Anchors the drive housing to the floor.", { shape: annulus(0.7, 0.55, 0.025), at: [0, 0.0125, 0], mat: "dark-anodised", kind: "structure" }),
+    { ...boltCircle("SMS.ANCHORS", 0.64, 8, "M16", "y", 0.025), name: "Anchor bolts", fn: "Fix the base flange to the floor." },
     part("SMS.BRAKE", "Brake", "Independent emergency brake.", { shape: torus(0.35, 0.03), at: [0, 0.3, 0], rot: [Math.PI / 2, 0, 0], mat: "safety-red", internal: true }),
-    part("SMS.ENCODER", "Encoder", "Angle and rate feedback.", { shape: cyl(0.06, 0.05), at: [0, 0.37, 0], mat: "plastic-dark", sensors: ["Angle", "Rate"], internal: true }),
+    { ...encoder("SMS.ENCODER", "Encoder", 0.058, { at: [0, 0.36, 0], rot: [0, 0, Math.PI / 2] }), sensors: ["Angle", "Rate"], internal: true },
     group("SMS.ROTOR", "Rotating chair", "Turns about the vertical axis.", [
       part("SMS.SLEW", "Slew ring", "Rotating bearing face.", { shape: cyl(0.45, 0.06), at: [0, 0.38, 0], mat: "brushed-steel" }),
+      { ...boltCircle("SMS.SLEWBOLTS", 0.4, 12, "M12", "y", 0.41), name: "Slew-ring bolts", fn: "Clamp the chair to the rotating ring." },
       part("SMS.SHELL", "Chair shell", "Seat structure.", { shape: box(0.6, 0.1, 0.6), at: [0, 0.7, 0], mat: "cushion" }),
       part("SMS.BACK", "Back and headrest", "Supports the head on the axis.", { shape: box(0.6, 1.0, 0.1), at: [0, 1.2, -0.28], mat: "cushion" }),
       part("SMS.RESTRAINT", "Restraint harness", "Occupant restraint; interlocked with the drive.", { shape: box(0.05, 0.6, 0.02), instances: [[-0.15, 1.1, -0.22], [0.15, 1.1, -0.22]], mat: "fabric-orange" }),
@@ -287,8 +358,17 @@ export const EVA_MOBILITY: Assembly = {
     group("EVA.BRIDGE", "Bridge and hoist", "Positions the suspended subject.", [
       part("EVA.BRIDGE.BEAM", "Bridge beam", "Spans the runways.", { shape: box(6.9, 0.35, 0.3), at: [0, 7.9, 0], mat: "safety-yellow" }),
       group("EVA.HOIST", "Hoist and gimbal", "Constant-tension hoist with a three-axis gimbal.", [
-        part("EVA.HOIST.UNIT", "Hoist unit", "Constant-tension drive.", { shape: box(0.5, 0.4, 0.4), at: [0, 7.5, 0], mat: "dark-anodised", model: "M-OFFLOAD" }),
-        part("EVA.HOIST.CABLE", "Cable", "Offload cable.", { shape: cyl(0.01, 4.2), at: [0, 5.2, 0], mat: "brushed-steel" }),
+        group("EVA.HOIST.UNIT", "Hoist unit", "Constant-tension drive: trolley frame, rope drum, gear unit and servo.", [
+          part("EVA.HOIST.UNIT.FRAME", "Trolley frame", "Runs on the bridge beam; carries the hoist.", { shape: rbox(0.6, 0.06, 0.46, 0.01), at: [0, 7.69, 0], mat: "safety-yellow", kind: "structure" }),
+          d2(part("EVA.HOIST.UNIT.SIDES", "Side plates", "Carry the drum bearings.", { shape: box(0.02, 0.24, 0.3), instances: [[-0.18, 7.55, 0], [0.18, 7.55, 0]], mat: "safety-yellow", kind: "structure" })),
+          d2(part("EVA.HOIST.UNIT.WHEELS", "Trolley wheels", "Roll along the bridge beam.", { shape: cyl(0.05, 0.04, undefined, 24), instances: [[-0.22, 7.76, 0.2], [0.22, 7.76, 0.2], [-0.22, 7.76, -0.2], [0.22, 7.76, -0.2]], rot: ALONG_Z, mat: "plastic-dark", kind: "bearing" })),
+          ropeDrum("EVA.HOIST.UNIT.DRUM", 0.2, 0.3, { at: [0, 7.5, 0] }),
+          d2(gearUnit("EVA.HOIST.UNIT.GEAR", "Hoist gear unit", 0.12, { at: [0.27, 7.5, 0], rot: [0, Math.PI, 0] })),
+          d2(servoMotor("EVA.HOIST.UNIT.MOTOR", "Hoist servo", 0.11, 0.22, { at: [0.342, 7.5, 0], rot: [0, Math.PI, 0], fn: "Torque-controlled servo that holds the offload tension." })),
+          d2(sheave("EVA.HOIST.UNIT.SHEAVE", "Lead sheave", 0.12, { at: [0, 7.38, 0] })),
+        ], { kind: "mechanism", model: "M-OFFLOAD" }),
+        d2(loadCell("EVA.HOIST.LOADCELL", "Hoist load cell", 0.08, { at: [0, 7.26, 0], model: "M-OFFLOAD" })),
+        part("EVA.HOIST.CABLE", "Cable", "Offload cable.", { shape: cyl(0.01, 4.0), at: [0, 5.17, 0], mat: "brushed-steel", kind: "cable" }),
         part("EVA.GIMBAL", "Gimbal", "Lets the subject rotate freely.", { shape: torus(0.45, 0.04), at: [0, 3.1, 0], rot: [Math.PI / 2, 0, 0], mat: "aluminium" }),
         part("EVA.SUBJECT", "Suited mannequin", "Virtual test mannequin in an EVA simulation suit.", { shape: cyl(0.2, 1.7, 0.24), at: [0, 2.15, 0], mat: "fabric-white" }),
         part("EVA.HELMET", "Helmet", "Suit helmet (reference).", { shape: sphere(0.17), at: [0, 3.15, 0], mat: "glass" }),
@@ -316,7 +396,14 @@ const panel = (id: string, name: string): PartNode[] => [
 ];
 const wing = (id: string, side: 1 | -1): PartNode =>
   group(id, side === 1 ? "Wing +X" : "Wing −X", "Three-panel wing, deployed by the root-hinge drive.", [
-    part(`${id}.ROOT`, "Root hinge with motor, gearbox and lock pin", "Drives the wing; locks at 90°.", { shape: cyl(0.06, 1.0), mat: "dark-anodised", sensors: ["Hinge angle", "Lock engaged"], failures: ["Hinge jam → stall"], model: "M-SOLAR-DEPLOY", interfaces: [{ kind: "Mechanical", direction: "in", to: "gaganyaan-service-module" }] }),
+    group(`${id}.ROOT`, "Root hinge with motor, gearbox and lock pin", "Drives the wing; locks at 90°.", [
+      part(`${id}.ROOT.PIN`, "Hinge pin", "Carries the wing on the SM brackets.", { shape: cyl(0.06, 1.0), mat: "dark-anodised", kind: "bearing" }),
+      part(`${id}.ROOT.BRACKETS`, "Hinge brackets", "Fix the hinge line to the SM structure.", { shape: box(0.11, 0.05, 0.1), instances: [[-0.055, 0.45, 0], [-0.055, 0, 0], [-0.055, -0.45, 0]], mat: "aluminium", kind: "structure" }),
+      d2(gearUnit(`${id}.ROOT.GEAR`, "Hinge gearbox", 0.1, { at: [0, 0.57, 0], rot: [0, 0, -Math.PI / 2] })),
+      d2(servoMotor(`${id}.ROOT.MOTOR`, "Hinge drive motor", 0.07, 0.13, { at: [0, 0.632, 0], rot: [0, 0, -Math.PI / 2], fn: "Drives the root hinge through the gearbox; stall is detected from its current." })),
+      part(`${id}.ROOT.LOCK`, "Lock pin", "Spring-loaded pin that engages at 90°.", { shape: cyl(0.012, 0.07, undefined, 16), at: [-0.04, -0.5, 0.06], rot: ALONG_X, mat: "safety-red", kind: "mechanism", detail: 2 }),
+      d2(limitSwitch(`${id}.ROOT.LIMIT`, "Lock-engaged limit switch", { at: [-0.1, -0.4, 0.06], rot: [0, 0, Math.PI / 2] })),
+    ], { kind: "mechanism", sensors: ["Hinge angle", "Lock engaged"], failures: ["Hinge jam → stall"], model: "M-SOLAR-DEPLOY", interfaces: [{ kind: "Mechanical", direction: "in", to: "gaganyaan-service-module" }] }),
     group(`${id}.P1`, "Panel 1", "Inboard panel.", [
       ...panel(`${id}.P1`, "Panel 1"),
       group(`${id}.P2`, "Panel 2", "Middle panel (folds on a slaved hinge).", [
@@ -368,6 +455,8 @@ export const CAMERA: Assembly = {
           part("CAM.HOUSING", "Camera housing", "Encloses sensor and electronics.", { shape: box(0.12, 0.1, 0.18), at: [0, 0, 0.05], mat: "white-paint" }),
           part("CAM.LENS", "Lens barrel", "Optics (representative 4 mm).", { shape: cyl(0.035, 0.07), at: [0, 0, 0.17], rot: ALONG_Z, mat: "plastic-dark" }),
           part("CAM.GLASS", "Front glass", "Protective window.", { shape: cyl(0.03, 0.005), at: [0, 0, 0.205], rot: ALONG_Z, mat: "glass" }),
+          part("CAM.SHIELD", "Sun shield", "Shades the front window.", { shape: rbox(0.14, 0.008, 0.24, 0.003), at: [0, 0.056, 0.08], mat: "white-paint", kind: "panel", detail: 2 }),
+          part("CAM.RINGS", "Lens rings", "Focus and zoom rings.", { shape: cyl(0.037, 0.012, undefined, 28), instances: [[0, 0, 0.15], [0, 0, 0.185]], rot: ALONG_Z, mat: "rubber", kind: "fitting", feature: true, detail: 3 }),
           part("CAM.SENSOR", "Image sensor board", "1/1.8\" sensor (representative).", { shape: box(0.05, 0.05, 0.005), at: [0, 0, 0.12], mat: "pcb", internal: true, model: "M-CAMERA" }),
           part("CAM.PROC", "Processing board", "Encodes video.", { shape: box(0.09, 0.07, 0.005), at: [0, 0, 0.0], mat: "pcb", internal: true }),
           part("CAM.CONN", "PoE connector", "Power and data.", { shape: cyl(0.012, 0.03), at: [0, 0, -0.05], rot: ALONG_Z, mat: "copper", interfaces: [{ kind: "Data", direction: "out", to: "mission-control-centre" }, { kind: "Electrical", direction: "in", to: "facility-utilities" }] }),

@@ -7,6 +7,8 @@
 //   fasteners, PN16 flanges, 35 mm DIN rail, 19-inch racks) are classed "estimate".
 // - Fine features (bolt heads, fins, louvres, nameplates, connector detail) are `feature` and
 //   `detail: 3`; subsystem construction is `detail: 2`; bodies are always drawn.
+// - Secondary hardware (small drives, supports, instrument heads) is wrapped in `d2` so wide
+//   shots of the whole hangar skip it; a scene's subjects and any selection still draw it (H6).
 // - Repeats are instanced: a bolt circle is one draw call.
 // - Units metres; y up. Each builder documents its own origin and axis.
 import { ALONG_X, ALONG_Z, annulus, basisEuler, box, cyl, extrude, group, hex, lathe, part, pipe as tubeShape, rbox, ring, row, sphere, torus } from "./build";
@@ -15,6 +17,9 @@ import type { DetailLevel, MaterialId, PartKind, PartNode, PartSpec, RouteKind, 
 type Base = Partial<Omit<PartNode, "id" | "name" | "fn" | "children">>;
 
 const feature = (o: Base = {}): Base => ({ feature: true, detail: 3, ...o });
+
+/** Draws `n` from scene detail 2 up: secondary hardware that a wide shot of the hangar can skip. */
+export const d2 = <T extends PartNode>(n: T): T => ({ ...n, detail: 2 });
 
 // ── Vector helpers ──
 
@@ -183,14 +188,14 @@ export function motor(id: string, name: string, D: number, L: number, o: { at?: 
     part(`${id}.DE`, "Drive-end shield", "Houses the drive-end bearing.", { shape: lathe([[0, -0.04 * L], [D * 0.46, -0.04 * L], [D * 0.49, 0], [D * 0.3, 0.06 * L], [shaftR * 1.6, 0.07 * L], [0, 0.07 * L]], 40), at: [L * 0.39, 0, 0], rot: [0, 0, -Math.PI / 2], mat, kind: "bearing", detail: 2 }),
     part(`${id}.COWL`, "Fan cowl", "Guides cooling air from the shaft-mounted fan over the fins.", { shape: cyl(D * 0.5, L * 0.2, D * 0.47, 40), at: [-L * 0.49, 0, 0], rot: [0, 0, Math.PI / 2], mat, kind: "panel" }),
     part(`${id}.GRILLE`, "Air-inlet grille", "Admits cooling air.", { shape: annulus(D * 0.42, D * 0.12, 0.004, 40), instances: [[-L * 0.595, 0, 0]], rot: ALONG_X, mat: "dark-anodised", ...feature({ kind: "panel" }) }),
-    part(`${id}.FEET`, "Mounting feet", "Bolt the motor to its base.", { shape: box(L * 0.62, D * 0.12, D * 0.24), instances: [[0, ym + D * 0.06, -D * 0.38], [0, ym + D * 0.06, D * 0.38]], mat, kind: "structure" }),
+    d2(part(`${id}.FEET`, "Mounting feet", "Bolt the motor to its base.", { shape: box(L * 0.62, D * 0.12, D * 0.24), instances: [[0, ym + D * 0.06, -D * 0.38], [0, ym + D * 0.06, D * 0.38]], mat, kind: "structure" })),
     part(`${id}.WEBS`, "Foot webs", "Join the feet to the frame.", { shape: box(L * 0.5, D * 0.24, D * 0.1), instances: [[0, ym + D * 0.22, -D * 0.32], [0, ym + D * 0.22, D * 0.32]], mat, kind: "structure", detail: 2 }),
     fasteners(`${id}.HOLD`, [[-L * 0.26, ym + D * 0.12, -D * 0.45], [L * 0.26, ym + D * 0.12, -D * 0.45], [-L * 0.26, ym + D * 0.12, D * 0.45], [L * 0.26, ym + D * 0.12, D * 0.45]], D > 0.25 ? "M16" : "M10"),
-    part(`${id}.TBOX`, "Terminal box", "Supply cable termination.", { shape: rbox(D * 0.42, D * 0.2, D * 0.42, D * 0.03), at: [L * 0.05, D / 2 + D * 0.09, 0], mat, kind: "enclosure" }),
+    d2(part(`${id}.TBOX`, "Terminal box", "Supply cable termination.", { shape: rbox(D * 0.42, D * 0.2, D * 0.42, D * 0.03), at: [L * 0.05, D / 2 + D * 0.09, 0], mat, kind: "enclosure" })),
     part(`${id}.TGLAND`, "Cable gland", "Seals and grips the supply cable at the terminal box.", { shape: hex(D * 0.1, D * 0.06), at: [L * 0.05, D / 2 + D * 0.08, D * 0.24], rot: ALONG_Z, mat: "brass", ...feature({ kind: "fitting" }) }),
     part(`${id}.PLATE`, "Rating plate", "Identification plate (no rating is displayed: none is specified).", { shape: box(D * 0.3, D * 0.12, 0.002), at: [L * 0.05, D / 2 + D * 0.09, -D * 0.21 - 0.0012], mat: "brushed-steel", ...feature({ kind: "panel" }) }),
     part(`${id}.EYE`, "Lifting eye", "For handling.", { shape: torus(D * 0.05, D * 0.012), at: [-L * 0.2, D / 2 + D * 0.06, 0], mat: "stainless", ...feature({ kind: "fastener" }) }),
-    part(`${id}.SHAFT`, "Shaft extension", "Transmits torque to the coupling.", { shape: cyl(shaftR, L * 0.16, undefined, 24), at: [L * 0.53, 0, 0], rot: ALONG_X, mat: "stainless", kind: "mechanism", joint: o.joint }),
+    d2(part(`${id}.SHAFT`, "Shaft extension", "Transmits torque to the coupling.", { shape: cyl(shaftR, L * 0.16, undefined, 24), at: [L * 0.53, 0, 0], rot: ALONG_X, mat: "stainless", kind: "mechanism", joint: o.joint })),
   ], { at: o.at, rot: o.rot, kind: "motor", model: o.model });
 }
 
@@ -245,7 +250,7 @@ export function valve(id: string, name: string, dn: DN, type: ValveType, o: { at
   const f = PN16[dn];
   const face = type === "butterfly" ? f.t * 2.4 : f.D * 1.15;
   const kids: PartNode[] = [
-    part(`${id}.FLANGES`, "End flanges", "PN16 connection to the pipe.", { shape: cyl(f.D / 2, f.t, undefined, 40), instances: [[-face / 2 + f.t / 2, 0, 0], [face / 2 - f.t / 2, 0, 0]], rot: ALONG_X, mat: "cast-iron", kind: "fitting" }),
+    d2(part(`${id}.FLANGES`, "End flanges", "PN16 connection to the pipe.", { shape: cyl(f.D / 2, f.t, undefined, 40), instances: [[-face / 2 + f.t / 2, 0, 0], [face / 2 - f.t / 2, 0, 0]], rot: ALONG_X, mat: "cast-iron", kind: "fitting" })),
     // Studs through both flanges: nuts on the inner faces at each end.
     boltCircle(`${id}.NUTS1`, f.K / 2, f.n, f.bolt, "x", -face / 2 + f.t),
     boltCircle(`${id}.NUTS2`, f.K / 2, f.n, f.bolt, "x", face / 2 - f.t, true),
@@ -275,7 +280,7 @@ export function valve(id: string, name: string, dn: DN, type: ValveType, o: { at
     );
     kids.push(
       type === "gate"
-        ? part(`${id}.WHEEL`, "Handwheel", "Manual operator.", { shape: torus(f.D * 0.32, 0.008), at: [0, f.od * 0.6 + handH * 0.9, 0], rot: [Math.PI / 2, 0, 0], mat: "safety-red", kind: "mechanism", joint: o.joint })
+        ? d2(part(`${id}.WHEEL`, "Handwheel", "Manual operator.", { shape: torus(f.D * 0.32, 0.008), at: [0, f.od * 0.6 + handH * 0.9, 0], rot: [Math.PI / 2, 0, 0], mat: "safety-red", kind: "mechanism", joint: o.joint }))
         : part(`${id}.LEVER`, "Lever", "Quarter-turn handle.", { shape: rbox(f.D * 0.9, 0.012, 0.03, 0.005), at: [f.D * 0.3, f.od * 0.6 + handH * 0.9, 0], mat: "safety-red", kind: "mechanism", joint: o.joint }),
     );
   }
@@ -460,7 +465,7 @@ export function enclosure(id: string, name: string, fn: string, w: number, h: nu
   ];
   if (o.window) kids.push(part(`${id}.WINDOW`, "Viewing window", "Shows indicators without opening the door.", { shape: box(w * 0.5, h * 0.2, 0.004), at: [0, y0 + h * 0.72, d / 2 + 0.023], mat: "glass", kind: "panel", detail: 2 }));
   if (o.louvres) kids.push(part(`${id}.LOUVRES`, "Ventilation louvres", "Filtered air inlet.", { shape: box(w * 0.4, 0.006, 0.008), instances: row([0, y0 + 0.08, d / 2 + 0.024], [0, y0 + 0.2, d / 2 + 0.024], 6), mat: "dark-anodised", ...feature({ kind: "panel" }) }));
-  if (plinth > 0) kids.push(part(`${id}.PLINTH`, "Plinth", "Raises the cabinet above the floor.", { shape: box(w, plinth, d * 0.9), at: [0, plinth / 2, 0], mat: "dark-anodised", kind: "structure" }));
+  if (plinth > 0) kids.push(d2(part(`${id}.PLINTH`, "Plinth", "Raises the cabinet above the floor.", { shape: box(w, plinth, d * 0.9), at: [0, plinth / 2, 0], mat: "dark-anodised", kind: "structure" })));
   if (o.glands) kids.push(part(`${id}.GLANDS`, "Cable glands", "Seal the cable entries.", { shape: hex(0.03, 0.02), instances: row([-w * 0.3, y0 - 0.014, 0], [w * 0.3, y0 - 0.014, 0], o.glands), mat: "plastic-dark", ...feature({ kind: "fitting" }) }));
   if (o.inside?.length) kids.push(group(`${id}.INSIDE`, "Internal equipment", "Mounting plate and equipment behind the door.", [
     part(`${id}.MPLATE`, "Mounting plate", "Galvanised equipment plate.", { shape: box(w - 0.06, h - 0.08, 0.003), at: [0, y0 + h / 2, -d / 2 + 0.03], mat: "galvanised", kind: "structure" }),
@@ -490,7 +495,7 @@ export function pcb(id: string, name: string, layout: PcbLayout, w: number, d: n
     part(`${id}.IND`, "Power inductor", "Switching regulator inductor.", { shape: box(0.006, 0.004, 0.006), at: [x(0.24), top + 0.002, z(0.35)], mat: "plastic-dark", ...feature({ kind: "electronics" }) }),
     part(`${id}.BULK`, "Bulk capacitors", "Input and output smoothing.", { shape: cyl(0.0032, 0.0055, undefined, 16), instances: [[x(0.24), top + 0.0028, z(0.62)], [x(0.24), top + 0.0028, z(0.8)]], mat: "aluminium", ...feature({ kind: "electronics" }) }),
     // Controller (centre).
-    part(`${id}.MCU`, "Microcontroller", "Runs the firmware; samples, timestamps and frames the data.", { shape: box(0.012, 0.0014, 0.012), at: [x(0.47), top + 0.0007, z(0.5)], mat: "plastic-dark", kind: "electronics" }),
+    d2(part(`${id}.MCU`, "Microcontroller", "Runs the firmware; samples, timestamps and frames the data.", { shape: box(0.012, 0.0014, 0.012), at: [x(0.47), top + 0.0007, z(0.5)], mat: "plastic-dark", kind: "electronics" })),
     part(`${id}.XTAL`, "Crystal", "Clock reference.", { shape: rbox(0.005, 0.0012, 0.0032, 0.0005), at: [x(0.47), top + 0.0006, z(0.24)], mat: "stainless", ...feature({ kind: "electronics" }) }),
     part(`${id}.DECOUPLE`, "Decoupling capacitors", "Local supply filtering at the controller pins.", { shape: box(0.0016, 0.0008, 0.0008), instances: [[x(0.38), top + 0.0004, z(0.4)], [x(0.38), top + 0.0004, z(0.6)], [x(0.56), top + 0.0004, z(0.4)], [x(0.56), top + 0.0004, z(0.6)], [x(0.47), top + 0.0004, z(0.72)]], mat: "brass", ...feature({ kind: "electronics" }) }),
     part(`${id}.MEM`, "Memory", "Non-volatile storage.", { shape: box(0.005, 0.0012, 0.004), at: [x(0.47), top + 0.0006, z(0.82)], mat: "plastic-dark", kind: "electronics", detail: 2 }),
@@ -507,7 +512,7 @@ export function pcb(id: string, name: string, layout: PcbLayout, w: number, d: n
     );
   }
   kids.push(
-    part(`${id}.HEADERS`, "Field connectors", "Signal and network connectors on the board edge.", { shape: box(0.012, 0.012, 0.014), instances: [[x(0.92), top + 0.006, z(0.3)], [x(0.92), top + 0.006, z(0.7)]], mat: "plastic-dark", kind: "fitting" }),
+    d2(part(`${id}.HEADERS`, "Field connectors", "Signal and network connectors on the board edge.", { shape: box(0.012, 0.012, 0.014), instances: [[x(0.92), top + 0.006, z(0.3)], [x(0.92), top + 0.006, z(0.7)]], mat: "plastic-dark", kind: "fitting" })),
     part(`${id}.PINS`, "Connector pins", "Contacts.", { shape: box(0.0006, 0.004, 0.0006), instances: [...row([x(0.9), top + 0.012, z(0.25)], [x(0.9), top + 0.012, z(0.35)], 4), ...row([x(0.9), top + 0.012, z(0.65)], [x(0.9), top + 0.012, z(0.75)], 4)], mat: "brass", ...feature({ kind: "electronics" }) }),
     part(`${id}.STATUS`, "Status LEDs", "Power, run and link indication.", { shape: box(0.0016, 0.0007, 0.0008), instances: row([x(0.84), top + 0.0004, z(0.08)], [x(0.84), top + 0.0004, z(0.2)], 3), mat: "led", ...feature({ kind: "light" }) }),
   );
@@ -544,7 +549,7 @@ export function equipmentRack(id: string, name: string, units: { u: number; kind
   units.forEach((e, i) => {
     const h = e.u * U - 0.002;
     const mat: MaterialId = e.kind === "ups" ? "plastic-dark" : e.kind === "patch" ? "brushed-steel" : e.kind === "blank" ? "dark-anodised" : "plastic-dark";
-    kids.push(part(`${id}.U${i + 1}`, e.label, e.kind === "server" ? "Compute server." : e.kind === "switch" ? "Network switch." : e.kind === "patch" ? "Patch panel terminating structured cabling." : e.kind === "ups" ? "Uninterruptible power supply." : e.kind === "daq" ? "Data-acquisition chassis." : "Blanking panel.", { shape: box(0.482, h, 0.012), at: [0, y + h / 2, D / 2 + 0.012], mat, kind: e.kind === "blank" ? "panel" : "electronics", dims: `${e.u} U (19-inch series)`, source: "estimate" }));
+    kids.push(d2(part(`${id}.U${i + 1}`, e.label, e.kind === "server" ? "Compute server." : e.kind === "switch" ? "Network switch." : e.kind === "patch" ? "Patch panel terminating structured cabling." : e.kind === "ups" ? "Uninterruptible power supply." : e.kind === "daq" ? "Data-acquisition chassis." : "Blanking panel.", { shape: box(0.482, h, 0.012), at: [0, y + h / 2, D / 2 + 0.012], mat, kind: e.kind === "blank" ? "panel" : "electronics", dims: `${e.u} U (19-inch series)`, source: "estimate" })));
     if (e.kind === "server" || e.kind === "ups" || e.kind === "daq") leds.push([0.2, y + h / 2, D / 2 + 0.019]);
     if (e.kind === "switch" || e.kind === "patch") for (let k = 0; k < 12; k++) ports.push([-0.18 + k * 0.03, y + h / 2, D / 2 + 0.0185]);
     y += e.u * U;

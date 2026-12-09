@@ -702,6 +702,132 @@
   color: var(--ma-ink);
 }
 
+/* ── Hardware inspector (selected part) ── */
+.inspectCard {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--ma-line-3) transparent;
+}
+
+.inspectTools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.inspectBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 11px;
+  border: 1px solid var(--ma-line-2);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ma-ink-2);
+  font: 500 12.5px/1 inherit;
+  cursor: pointer;
+  transition: color 160ms ease, border-color 160ms ease, background-color 160ms ease;
+}
+
+.inspectBtn:hover:not(:disabled) {
+  color: var(--ma-ink);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.inspectBtn[aria-pressed="true"] {
+  color: var(--ma-ink);
+  border-color: var(--ma-accent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--ma-accent) 35%, transparent);
+}
+
+.inspectBtn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.inspectBtn:focus-visible {
+  outline: 2px solid var(--ma-accent);
+  outline-offset: 2px;
+}
+
+.inspectHead {
+  margin: 14px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--ma-line);
+  font: 500 10.5px/1.3 var(--ma-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ma-ink-3);
+}
+
+.inspectHead + .facts {
+  margin-top: 8px;
+}
+
+.srcTag {
+  display: inline-block;
+  padding: 2px 6px;
+  border: 1px solid var(--ma-line-3);
+  border-radius: 4px;
+  font: 500 10px/1.3 var(--ma-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ma-ink-2);
+  white-space: nowrap;
+  vertical-align: 1px;
+}
+
+.srcTag[data-tone="eoi"],
+.srcTag[data-tone="tested"] {
+  color: var(--ma-accent-2);
+  border-color: color-mix(in srgb, var(--ma-accent-2) 45%, transparent);
+}
+
+.srcTag[data-tone="assumption"],
+.srcTag[data-tone="rfp"] {
+  color: var(--ma-warning);
+  border-color: color-mix(in srgb, var(--ma-warning) 45%, transparent);
+}
+
+.mono {
+  font-family: var(--ma-mono);
+  font-size: 12px;
+}
+
+.connList {
+  display: grid;
+  gap: 6px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--ma-ink-2);
+}
+
+.connList li {
+  display: flex;
+  gap: 8px;
+}
+
+.connKind {
+  flex: 0 0 auto;
+  min-width: 70px;
+  font: 500 10.5px/1.6 var(--ma-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ma-accent-2);
+}
+
+.connVia {
+  color: var(--ma-ink-3);
+}
+
 .cardLink {
   display: inline-flex;
   align-items: center;
@@ -1355,6 +1481,16 @@
     z-index: 5;
     padding: 0;
     border-radius: 24px;
+  }
+
+  /* With a part selected the sheet carries only the inspector, kept low so the part stays in view
+     above it (the scene card returns when the selection is cleared). */
+  .panel:has(.inspectCard) .sceneCard {
+    display: none;
+  }
+
+  .panel .inspectCard {
+    max-height: 42vh;
   }
 
 

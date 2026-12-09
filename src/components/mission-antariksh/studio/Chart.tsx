@@ -38,8 +38,11 @@ export default function Chart({ series, xLabel = "Time (s)", playhead, height = 
   const pad = (y1 - y0) * 0.08;
   y0 -= pad;
   y1 += pad;
-  const sx = (x: number) => m.l + ((x - x0) / (x1 - x0 || 1)) * (W - m.l - m.r);
-  const sy = (y: number) => H - m.b - ((y - y0) / (y1 - y0)) * (H - m.t - m.b);
+  // Coordinates are rounded to 0.01 px: the server and the browser can differ in the last digit
+  // of the same float, and an unrounded attribute then fails hydration.
+  const r2 = (v: number) => Math.round(v * 100) / 100;
+  const sx = (x: number) => r2(m.l + ((x - x0) / (x1 - x0 || 1)) * (W - m.l - m.r));
+  const sy = (y: number) => r2(H - m.b - ((y - y0) / (y1 - y0)) * (H - m.t - m.b));
   const step = Math.max(1, Math.floor(pts.length / 400));
   const d = pts.filter((_, i) => i % step === 0 || i === pts.length - 1).map((p, i) => `${i ? "L" : "M"}${sx(p.t).toFixed(1)},${sy(p.v).toFixed(1)}`).join("");
   const color = COLORS[0];

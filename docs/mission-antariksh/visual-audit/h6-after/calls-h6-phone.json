@@ -1,0 +1,67 @@
+{
+ "base": "http://localhost:3100",
+ "view": "phone",
+ "at": "2026-12-09T00:32:36.208Z",
+ "rows": [
+  {
+   "scene": 1,
+   "mean": 1115,
+   "max": 1190,
+   "min": 1030
+  },
+  {
+   "scene": 2,
+   "mean": 819,
+   "max": 887,
+   "min": 809
+  },
+  {
+   "scene": 3,
+   "mean": 769,
+   "max": 815,
+   "min": 722
+  },
+  {
+   "scene": 4,
+   "mean": 894,
+   "max": 947,
+   "min": 872
+  },
+  {
+   "scene": 5,
+   "mean": 849,
+   "max": 947,
+   "min": 824
+  },
+  {
+   "scene": 6,
+   "mean": 177,
+   "max": 245,
+   "min": 156
+  },
+  {
+   "scene": 7,
+   "mean": 838,
+   "max": 891,
+   "min": 812
+  },
+  {
+   "scene": 8,
+   "mean": 763,
+   "max": 849,
+   "min": 733
+  },
+  {
+   "scene": 9,
+   "mean": 686,
+   "max": 691,
+   "min": 682
+  },
+  {
+   "scene": 10,
+   "mean": 1185,
+   "max": 1201,
+   "min": 1163
+  }
+ ]
+}

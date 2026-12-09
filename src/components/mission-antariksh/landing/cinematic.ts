@@ -9,7 +9,7 @@ import { simulate as offloadRun, OFFLOAD } from "@/lib/mission-antariksh/models/
 import { meanMotion, simulateApproach, vbarPilot } from "@/lib/mission-antariksh/models/relativeMotion";
 import { inverse, trajectory, type Joints } from "@/lib/mission-antariksh/models/armKinematics";
 import { step as airStep, type Disk } from "@/lib/mission-antariksh/models/airBearing";
-import { operatingPoint } from "@/lib/mission-antariksh/models/pumpSystem";
+import { PUMP_DEFAULTS, gaugeAngle, operatingPoint } from "@/lib/mission-antariksh/models/pumpSystem";
 import { SUITED_SUBJECT, ballastToNeutral, hydrostatic } from "@/lib/mission-antariksh/models/buoyancy";
 import { eclipseFraction, period } from "@/lib/mission-antariksh/models/orbitView";
 import { checkLayout, AIM_ENVELOPES } from "@/lib/mission-antariksh/models/crfLayout";
@@ -69,6 +69,19 @@ export interface SceneDef {
   cutaway?: boolean;
   /** A section box (facility frame, metres) whose contents are cut away, revealing interiors. */
   section?: { min: V3; max: V3 };
+  /**
+   * Highest hardware detail level drawn for assemblies that are not the scene's subjects
+   * (decision HD5). Defaults to 1 (bodies and main construction) in every scene, which the H6
+   * draw-call measurements required; set 2 only where a neighbour sits close to the camera.
+   * Subjects (`inShot`) draw their construction (detail 2); the picked part's assembly draws in
+   * full, fasteners included.
+   */
+  detail?: 1 | 2;
+  /**
+   * Subjects in shot; defaults to `systems`. Set it when a listed system is part of the scene's
+   * story but out of shot (its hardware would only feed the shadow pass).
+   */
+  inShot?: string[];
   from: Shot;
   to: Shot;
   duration: number;
@@ -195,6 +208,8 @@ export const SCENES: SceneDef[] = [
     caption: "A 10 × 10 × 5 m pool around the 3:4-scale static BAS module, served by the pump room.",
     honesty: "Neutral buoyancy is not microgravity: water drag and the body's weight inside the suit remain.",
     systems: ["neutral-buoyancy-simulator", "bas-static-module-nbl", "pump-room", "iva-eva-simulation-suits", "camera-system"],
+    // The pump room serves the pool but stays out of shot for the whole camera move.
+    inShot: ["neutral-buoyancy-simulator", "bas-static-module-nbl", "iva-eva-simulation-suits", "camera-system"],
     env: "facility",
     from: { pos: w(27, 13.5, 35), target: w(36, 2.2, 23) },
     to: { pos: w(46, 11.5, 33.5), target: w(36, 2.0, 23) },
@@ -354,6 +369,10 @@ export function driversAt(sceneId: string, t: number, duration: number) {
     const offEnd = T.offload[T.offload.length - 1].t;
     out["internal-gravity-offload-system"] = { trolley: at(T.offload, u * offEnd).xt - 1.75 };
   }
+  // SI-07: the discharge gauges read the M-PUMP-OP duty head. In the facility blackout (CRF-06)
+  // the pumps trip and the gauges fall back to the static head.
+  const tripped = sceneId === "facility" && u > 0.55 && u < 0.88;
+  out["pump-room"] = { gauge: gaugeAngle(tripped ? PUMP_DEFAULTS.Hstatic : operatingPoint().h) };
   return out;
 }
 

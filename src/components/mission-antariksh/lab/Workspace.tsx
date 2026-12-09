@@ -12,6 +12,7 @@ import "katex/dist/katex.min.css";
 import { ChevronRight, Crosshair, Layers, Maximize2, Minimize2, Moon, PanelLeftClose, PanelLeftOpen, RotateCcw, Search, X } from "lucide-react";
 import { countParts, locatePart, type PartNode } from "@/data/mission-antariksh/assemblies";
 import { shapeDims } from "@/data/mission-antariksh/assemblies/dims";
+import { inspectPart } from "@/lib/mission-antariksh/hardware/inspect";
 import { SYSTEMS, projectHref, studioHref, system as findSystem } from "@/data/mission-antariksh/systems";
 import { REQUIREMENTS } from "@/data/mission-antariksh/requirements";
 import { MODELS } from "@/data/mission-antariksh/models";
@@ -626,6 +627,7 @@ function Inspector({ node, onSelect, onClose }: { node: TreeNode; onSelect: (key
   const s = findSystem(node.system ?? hit.system);
   const dims = p.dims ?? shapeDims(p);
   const source = p.source ?? "representative";
+  const ins = inspectPart(p.id);
   return (
     <>
       {head(
@@ -652,6 +654,12 @@ function Inspector({ node, onSelect, onClose }: { node: TreeNode; onSelect: (key
                 {(dims || p.material || p.mat || (p.instances?.length ?? 0) > 1) && (
                   <Section title="Hardware">
                     <dl className={styles.facts}>
+                      {ins?.kind && (
+                        <div>
+                          <dt>Kind</dt>
+                          <dd>{ins.kind}</dd>
+                        </div>
+                      )}
                       {dims && (
                         <div>
                           <dt>Size</dt>
@@ -698,9 +706,34 @@ function Inspector({ node, onSelect, onClose }: { node: TreeNode; onSelect: (key
             ),
           },
           engineering: {
-            n: [(p.interfaces?.length ?? 0) > 0, !!(p.joint || (p.states?.length ?? 0) > 0), !!model, (p.sensors?.length ?? 0) > 0, (p.failures?.length ?? 0) > 0, !!p.maintenance].filter(Boolean).length,
+            n: [(ins?.specs.length ?? 0) > 0, (ins?.routes.length ?? 0) > 0, (p.interfaces?.length ?? 0) > 0, !!(p.joint || (p.states?.length ?? 0) > 0), !!model, (p.sensors?.length ?? 0) > 0, (p.failures?.length ?? 0) > 0, !!p.maintenance].filter(Boolean).length,
             body: (
               <>
+                {ins && ins.specs.length > 0 && (
+                  <Section title="Specifications">
+                    <dl className={styles.facts}>
+                      {ins.specs.map((x) => (
+                        <div key={x.label}>
+                          <dt>{x.label}</dt>
+                          <dd>
+                            {x.value} <Badge tone={SOURCE_TONE[x.source]}>{x.sourceLabel}</Badge>
+                          </dd>
+                        </div>
+                      ))}
+                    </dl>
+                  </Section>
+                )}
+                {ins && ins.routes.length > 0 && (
+                  <Section title="Drawn connections">
+                    <ul className={styles.list}>
+                      {ins.routes.map((r) => (
+                        <li key={`${r.via}-${r.other}`}>
+                          <span className={styles.mono}>{r.kind}</span> to {r.other} ({r.via})
+                        </li>
+                      ))}
+                    </ul>
+                  </Section>
+                )}
                 {(p.interfaces?.length ?? 0) > 0 && (
                   <Section title="Interfaces">
                     <InterfaceList items={p.interfaces!} onSelect={select} />
@@ -755,7 +788,7 @@ function Inspector({ node, onSelect, onClose }: { node: TreeNode; onSelect: (key
             ),
           },
           verification: {
-            n: 1 + Number(!!model),
+            n: 1 + Number(!!model) + Number((ins?.refs.length ?? 0) > 0),
             body: (
               <>
                 {model && (
@@ -777,6 +810,17 @@ function Inspector({ node, onSelect, onClose }: { node: TreeNode; onSelect: (key
                     </p>
                   )}
                 </Section>
+                {ins && ins.refs.length > 0 && (
+                  <Section title="Reference basis" note={<Badge tone="visual">Procedural geometry</Badge>}>
+                    <ul className={styles.list}>
+                      {ins.refs.map((r) => (
+                        <li key={r.id}>
+                          {r.title}: <span className={styles.muted}>{r.informs}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </Section>
+                )}
               </>
             ),
           },

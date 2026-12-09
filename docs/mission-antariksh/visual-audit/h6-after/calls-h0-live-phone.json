@@ -1,0 +1,67 @@
+{
+ "base": "https://aerospace.ev.engineer",
+ "view": "phone",
+ "at": "2026-12-09T00:34:15.307Z",
+ "rows": [
+  {
+   "scene": 1,
+   "mean": 1061,
+   "max": 1134,
+   "min": 977
+  },
+  {
+   "scene": 2,
+   "mean": 742,
+   "max": 795,
+   "min": 731
+  },
+  {
+   "scene": 3,
+   "mean": 724,
+   "max": 761,
+   "min": 689
+  },
+  {
+   "scene": 4,
+   "mean": 781,
+   "max": 801,
+   "min": 766
+  },
+  {
+   "scene": 5,
+   "mean": 746,
+   "max": 836,
+   "min": 675
+  },
+  {
+   "scene": 6,
+   "mean": 164,
+   "max": 200,
+   "min": 151
+  },
+  {
+   "scene": 7,
+   "mean": 778,
+   "max": 831,
+   "min": 753
+  },
+  {
+   "scene": 8,
+   "mean": 733,
+   "max": 820,
+   "min": 703
+  },
+  {
+   "scene": 9,
+   "mean": 622,
+   "max": 627,
+   "min": 618
+  },
+  {
+   "scene": 10,
+   "mean": 1130,
+   "max": 1145,
+   "min": 1109
+  }
+ ]
+}

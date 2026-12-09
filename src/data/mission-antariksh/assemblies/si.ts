@@ -2,7 +2,10 @@
 // fit-out is representative. Origin at the floor centre; ceilings omitted for visibility. The
 // room's x is its first EoI dimension, z the second; the door is on the −z wall.
 import type { Assembly, PartNode, V3 } from "./types";
-import { box, cyl, group, part, row, sphere } from "./build";
+import { gaugeAngle, operatingPoint } from "@/lib/mission-antariksh/models/pumpSystem";
+import { equipmentRack } from "./hardware";
+import { pumpRoomContent } from "./pumproom";
+import { box, cyl, group, part, row } from "./build";
 
 function shell(id: string, w: number, d: number, h: number, door = 1.2): PartNode[] {
   const side = (w - door) / 2;
@@ -29,10 +32,32 @@ export const MCC = room("MCC", "mission-control-centre", "Mission Control Centre
   group("MCC.CONSOLES", "Operator stations (×6)", "Two rows of three consoles facing the video wall (representative).", [
     part("MCC.DESK", "Console desks", "Operator work surface and equipment bay.", { shape: box(1.9, 0.75, 0.8), instances: consoleXs.flatMap((x) => [[x, 0.375, -0.6] as V3, [x, 0.375, -2.1] as V3]), mat: "plastic-dark" }),
     part("MCC.MONITORS", "Console monitors", "Subsystem displays fed by the mission control software.", { shape: box(0.55, 0.34, 0.03), instances: consoleXs.flatMap((x) => [-0.6, 0, 0.6].flatMap((dx) => [[x + dx, 1.0, -0.35] as V3, [x + dx, 1.0, -1.85] as V3])), mat: "screen", interfaces: [{ kind: "Data", direction: "in", to: "mission-control-software" }] }),
+    part("MCC.MONITOR_STANDS", "Monitor stands", "Neck and foot under each display.", { shape: box(0.05, 0.1, 0.03), instances: consoleXs.flatMap((x) => [-0.6, 0, 0.6].flatMap((dx) => [[x + dx, 0.8, -0.38] as V3, [x + dx, 0.8, -1.88] as V3])), mat: "dark-anodised", kind: "structure", detail: 2 }),
+    part("MCC.MONITOR_FEET", "Monitor feet", "Stand bases on the desk.", { shape: box(0.22, 0.012, 0.16), instances: consoleXs.flatMap((x) => [-0.6, 0, 0.6].flatMap((dx) => [[x + dx, 0.756, -0.4] as V3, [x + dx, 0.756, -1.9] as V3])), mat: "dark-anodised", kind: "structure", detail: 2 }),
     part("MCC.CHAIRS", "Operator chairs", "Seating.", { shape: box(0.5, 0.9, 0.5), instances: consoleXs.flatMap((x) => [[x, 0.45, -1.2] as V3, [x, 0.45, -2.7] as V3]), mat: "plastic-grey" }),
   ]),
   part("MCC.WALL", "Video wall", "Camera feeds, mission timeline and integrated status.", { shape: box(6.0, 2.0, 0.08), at: [0, 1.9, 3.1], mat: "screen", interfaces: [{ kind: "Data", direction: "in", to: "camera-system" }] }),
-  part("MCC.RACKS", "Equipment racks", "Servers, network switches and recorders.", { shape: box(0.6, 2.0, 1.0), instances: [[-3.1, 1.0, 1.6], [-3.1, 1.0, 0.4]], mat: "plastic-dark", failures: ["Network switch failure (planned scenario)"], interfaces: [{ kind: "Data", direction: "both", to: "telemetry-modules" }] }),
+  group("MCC.RACKS", "Equipment racks", "Servers, network switches and recorders in two 19-inch racks against the west wall.", [
+    equipmentRack("MCC.RACKS.A", "Compute rack", [
+      { u: 2, kind: "patch", label: "Patch panel (consoles)" },
+      { u: 1, kind: "switch", label: "Core network switch" },
+      { u: 1, kind: "switch", label: "Access network switch" },
+      { u: 2, kind: "server", label: "Mission software server" },
+      { u: 2, kind: "server", label: "Telemetry server" },
+      { u: 2, kind: "server", label: "Recorder" },
+      { u: 1, kind: "blank", label: "Blanking panel" },
+      { u: 3, kind: "ups", label: "UPS" },
+    ], { at: [-2.95, 0, 1.3], rot: [0, Math.PI / 2, 0] }),
+    equipmentRack("MCC.RACKS.B", "Telemetry and video rack", [
+      { u: 2, kind: "patch", label: "Patch panel (modules)" },
+      { u: 1, kind: "switch", label: "Telemetry network switch" },
+      { u: 4, kind: "daq", label: "Telemetry front end" },
+      { u: 2, kind: "server", label: "Video server" },
+      { u: 2, kind: "server", label: "Video recorder" },
+      { u: 1, kind: "blank", label: "Blanking panel" },
+      { u: 3, kind: "ups", label: "UPS" },
+    ], { at: [-2.95, 0, 0.7], rot: [0, Math.PI / 2, 0] }),
+  ], { kind: "enclosure", failures: ["Network switch failure (planned scenario)"], interfaces: [{ kind: "Data", direction: "both", to: "telemetry-modules" }] }),
   part("MCC.TRAY", "Cable tray", "Routes cables from every module.", { shape: box(6.6, 0.08, 0.3), at: [0, 3.4, 0], mat: "brushed-steel" }),
   part("MCC.INTERCOM", "Intercom panel", "Voice loop with crew and modules (planned).", { shape: box(0.3, 0.4, 0.06), at: [3.4, 1.4, -2.5], mat: "plastic-grey" }),
 ], ["7 m × 6.5 m, stated 45 m² (product 45.5 m², RFP-SI-01).", "Console arrangement is representative."]);
@@ -84,27 +109,9 @@ export const MACHINE = room("MECH", "mechanical-machine-room", "Mechanical / Mac
   part("MECH.RACKS", "Storage racking", "Spares and equipment storage.", { shape: box(3.0, 2.4, 0.6), instances: [[1.8, 1.2, -4.4], [-1.6, 1.2, -4.4]], mat: "mild-steel" }),
 ], ["10 m × 10 m, 100 m² (SI-06). Generator rating not specified."]);
 
-const pumpSet = (id: string, z: number, label: string): PartNode =>
-  group(id, label, "Circulates NBS water through the filter (duty/standby).", [
-    part(`${id}.MOTOR`, "Electric motor", "Drives the pump.", { shape: cyl(0.22, 0.6), at: [-0.55, 0.45, 0], rot: [0, 0, Math.PI / 2], mat: "dark-anodised", interfaces: [{ kind: "Electrical", direction: "in", to: "facility-utilities" }] }),
-    part(`${id}.COUPLING`, "Coupling and guard", "Transmits torque to the pump shaft.", { shape: cyl(0.1, 0.18), at: [-0.16, 0.45, 0], rot: [0, 0, Math.PI / 2], mat: "safety-yellow" }),
-    part(`${id}.CASING`, "Volute casing", "Converts velocity to pressure.", { shape: cyl(0.3, 0.26), at: [0.12, 0.45, 0], rot: [0, 0, Math.PI / 2], mat: "aluminium", model: "M-PUMP-OP" }),
-    part(`${id}.IMPELLER`, "Impeller", "Adds energy to the water (internal).", { shape: cyl(0.22, 0.06), at: [0.12, 0.45, 0], rot: [0, 0, Math.PI / 2], mat: "copper", internal: true, failures: ["Wear reduces head"] }),
-    part(`${id}.SHAFT`, "Shaft and seals", "Carries the impeller; mechanical seal (internal).", { shape: cyl(0.03, 0.5), at: [-0.05, 0.45, 0], rot: [0, 0, Math.PI / 2], mat: "brushed-steel", internal: true, failures: ["Seal leak"], maintenance: "Seal inspection per schedule." }),
-    part(`${id}.SUCTION`, "Suction and discharge flanges", "Connect to the headers.", { shape: cyl(0.1, 0.3), instances: [[0.42, 0.45, 0], [0.12, 0.8, 0]], mat: "brushed-steel" }),
-    part(`${id}.BASE`, "Baseplate", "Common base for motor and pump.", { shape: box(1.3, 0.15, 0.6), at: [-0.15, 0.075, 0], mat: "mild-steel" }),
-  ], { at: [-1.0, 0, z] });
-
-export const PUMP = room("PUMP", "pump-room", "Pump Room", 5, 10, 4, "General water supply, NBL water services and pumping equipment.", [
-  pumpSet("PUMP.P1", -2.5, "Circulation pump P-1 (duty)"),
-  pumpSet("PUMP.P2", -0.5, "Circulation pump P-2 (standby)"),
-  part("PUMP.FILTER", "Sand filter vessel", "Removes suspended solids from the NBS water.", { shape: cyl(0.8, 2.2), at: [1.2, 1.1, 2.6], mat: "plastic-grey", model: "M-PUMP-OP", sensors: ["Filter ΔP"], failures: ["Clogging (raises system resistance)"], maintenance: "Backwash on ΔP alarm." }),
-  part("PUMP.FILTERDOME", "Filter dome", "Top of the vessel.", { shape: sphere(0.8, 0.5), at: [1.2, 2.2, 2.6], mat: "plastic-grey" }),
-  part("PUMP.HEADERS", "Suction and discharge headers", "Pipework between pool, pumps and filter.", { shape: cyl(0.1, 8.5), instances: [[-0.4, 1.4, 0.5], [0.3, 1.9, 0.5]], rot: [Math.PI / 2, 0, 0], mat: "plastic-grey", interfaces: [{ kind: "Fluid", direction: "both", to: "neutral-buoyancy-simulator" }] }),
-  part("PUMP.VALVES", "Isolation valves", "Isolate pumps and filter for maintenance.", { shape: cyl(0.14, 0.18), instances: [[-0.4, 1.4, -2.5], [-0.4, 1.4, -0.5], [0.3, 1.9, 2.6]], mat: "safety-red" }),
-  part("PUMP.GAUGES", "Pressure gauges and flow meter", "Discharge pressure and flow measurement.", { shape: cyl(0.08, 0.04), instances: [[0.3, 2.15, -2.5], [0.3, 2.15, -0.5], [0.3, 2.15, 1.0]], rot: [Math.PI / 2, 0, 0], mat: "white-paint", sensors: ["Discharge pressure", "Flow"], interfaces: [{ kind: "Data", direction: "out", to: "specialized-sensor-arrays" }] }),
-  part("PUMP.PANEL", "Pump control panel", "Duty/standby sequencing and alarms.", { shape: box(1.2, 1.8, 0.4), at: [1.9, 0.9, -4.2], mat: "cladding", interfaces: [{ kind: "Data", direction: "out", to: "iot-frameworks" }] }),
-  part("PUMP.SUPPLY", "General water supply tank", "Facility water supply (EoI: general water supply).", { shape: cyl(0.7, 1.8), at: [-1.4, 0.9, 3.6], mat: "white-paint" }),
-], ["5 m × 10 m, 50 m² (SI-07). Pump and filter selection representative."], { distance: 15, az: 25, el: 45 });
+export const PUMP = room("PUMP", "pump-room", "Pump Room", 5, 10, 4, "General water supply, NBL water services and pumping equipment.", pumpRoomContent(), ["5 m × 10 m, 50 m² (SI-07). Pump and filter selection representative.", "Component-level arrangement (H2): duty/standby end-suction pump sets, PN16 flanged pipework, valves, instruments, sand filter, control panel and motor cabling. Sizes are standard series (engineering estimate); no rating, head or flow is stated by the EoI."], { distance: 15, az: 25, el: 45 });
+// The discharge-gauge pointers rest at zero; the cinematic drives them from M-PUMP-OP.
+// The discharge gauges rest at the M-PUMP-OP duty point (the hero and studio drive them live).
+PUMP.drivers = { gauge: gaugeAngle(operatingPoint().h) };
 
 export const SI_ASSEMBLIES: Assembly[] = [MCC, CREW_QUARTERS, GROUND_CREW, MEDICAL, VISITOR, MACHINE, PUMP];

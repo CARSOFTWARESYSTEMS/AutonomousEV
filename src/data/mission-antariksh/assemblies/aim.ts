@@ -3,7 +3,8 @@
 // Cylindrical BAS modules have their origin on the module axis at mid-length; floor-standing
 // items have their origin at the floor centre.
 import type { Assembly, PartNode, V3 } from "./types";
-import { ALONG_X, ALONG_Z, box, cyl, frameEdges, group, lathe, part, pipe, rbox, ring, row, torus, tube } from "./build";
+import { ALONG_X, ALONG_Z, annulus, box, cyl, frameEdges, group, lathe, part, pipe, rbox, ring, row, torus, tube } from "./build";
+import { boltCircle, fasteners } from "./hardware";
 
 const NS = "Not specified in EoI";
 
@@ -231,6 +232,11 @@ export const BNM: Assembly = {
   root: group("BNM", "BAS Node / Connector Module (BNM)", "Joins the Lab, Utility and Crew Support modules.", [
     part("BNM.SHELL", "Node shell", "Structure at the EoI envelope, clad in shield panels (representative).", { shape: tube(1.25, 3.4), rot: ALONG_X, mat: "mmod", dims: "2.5 m Ø × 3.4 m", fidelity: "EoI envelope", source: "eoi", material: NS }),
     part("BNM.FLANGES", "Axial port flanges", "Interfaces to BLM (−x) and BUM (+x).", { shape: torus(1.22, 0.08), instances: [[-1.7, 0, 0], [1.7, 0, 0]], rot: [0, Math.PI / 2, 0], mat: "brushed-steel", interfaces: [{ kind: "Mechanical", direction: "both", to: "bas-lab-module" }, { kind: "Mechanical", direction: "both", to: "bas-utility-module" }] }),
+    group("BNM.COLLARS", "Port bolting collars", "External collars at each axial port; the mating module flange bolts through them.", [
+      part("BNM.COLLARS.RING", "Collar rings", "Bolting lip outside the shell.", { shape: annulus(1.42, 1.25, 0.04), instances: [[-1.66, 0, 0], [1.66, 0, 0]], rot: [0, 0, Math.PI / 2], mat: "brushed-steel", kind: "structure", detail: 2 }),
+      { ...boltCircle("BNM.COLLARS.BOLTS.A", 1.34, 24, "M16", "x", -1.64), name: "Port A bolts", fn: "24 bolts on the BLM-side collar (count representative)." },
+      { ...boltCircle("BNM.COLLARS.BOLTS.B", 1.34, 24, "M16", "x", 1.64, true), name: "Port B bolts", fn: "24 bolts on the BUM-side collar (count representative)." },
+    ], { kind: "structure", source: "representative" }),
     part("BNM.RADIAL", "Radial port collar", "Interface to the BCM.", { shape: cyl(0.62, 0.35), at: [0, 0, 1.38], rot: ALONG_Z, mat: "brushed-steel", interfaces: [{ kind: "Mechanical", direction: "both", to: "bas-crew-support-module" }], explode: [0, 0, 1] }),
     part("BNM.HATCHES", "Port hatches (×3)", "Close each port; operated per the hatch model.", { shape: cyl(0.55, 0.05), instances: [[-1.62, 0, 0], [1.62, 0, 0]], rot: [0, 0, Math.PI / 2], mat: "white-paint", model: "M-HATCH", internal: true }),
     part("BNM.RADIALHATCH", "Radial hatch", "Closes the BCM port.", { shape: cyl(0.55, 0.05), at: [0, 0, 1.2], rot: ALONG_Z, mat: "white-paint", model: "M-HATCH", internal: true }),
@@ -306,6 +312,22 @@ export const NBS: Assembly = {
 const SSTS_L = 24;
 const colXs = row([-SSTS_L / 2 + 0.6, 0, 0], [SSTS_L / 2 - 0.6, 0, 0], 7).map((p) => p[0]);
 const TOP = 1.0; // top of bearers below the module saddles (module axis at 3.2 m, radius 2 → 1.2 m; bearer top 1.0 m + saddle 0.2 m)
+const COL_TOP = TOP - 0.42; // columns stop under the bearer; a 20 mm cap plate seats the bottom flange
+const BEARER_Z = [-1.6, 1.6];
+const SADDLE_XS = [-12 + 5.9, -12 + 10.8, -12 + 17.2, -12 + 21.8];
+const CROSS_L = 3.2 - 0.016 - 0.03; // between the bearer webs, less two end plates
+const BAY = colXs[1] - colXs[0];
+// Braces run from a column foot (y 0.08) to the next column head (just under the cap), face to face.
+const BRACE = (() => {
+  const dx = BAY - 0.25;
+  const dy = COL_TOP - 0.06 - 0.08;
+  return { length: Math.hypot(dx, dy), angle: Math.atan2(dy, dx), y: 0.08 + dy / 2 };
+})();
+/** Two bolts at each end of every brace, on the cleat face at z. */
+const braceBolts = (z: number): V3[] =>
+  colXs.slice(0, -1).flatMap((x) => [0.16, 0.24, BAY - 0.24, BAY - 0.16].map((d) => [x + d, BRACE.y + (d - BAY / 2) * Math.tan(BRACE.angle), z] as V3));
+/** Four bolts per cross-beam end plate, on the outer face of the bearer web at z. */
+const endBolts = (z: number): V3[] => colXs.flatMap((x) => [-0.07, 0.07].flatMap((dx) => [-0.1, 0.1].map((dy) => [x + dx, TOP - 0.2 + dy, z] as V3)));
 export const SSTS: Assembly = {
   id: "supporting-structural-truss-system",
   system: "supporting-structural-truss-system",
@@ -313,17 +335,32 @@ export const SSTS: Assembly = {
   view: { target: [0, 1.0, 0], distance: 22, az: 30, el: 28 },
   notes: ["Mild-steel frame from AIM-10; members, spacing and sections are representative (RFP-AIM-06)."],
   root: group("SSTS", "Supporting Structural Truss System (SSTS)", "Carries the BAS modules at working height; bolted for reconfiguration (CRF-10).", [
-    part("SSTS.COLUMNS", "Columns", "Carry module loads to the floor.", { shape: box(0.25, TOP, 0.25), instances: colXs.flatMap((x) => [[x, TOP / 2, -1.6] as V3, [x, TOP / 2, 1.6] as V3]), mat: "mild-steel", material: "Mild steel (EoI); section representative", source: "eoi", failures: ["Base-plate anchor loosening"], maintenance: "Torque-check anchors between campaigns." }),
+    part("SSTS.COLUMNS", "Columns", "Carry module loads to the floor.", { shape: box(0.25, COL_TOP, 0.25), instances: colXs.flatMap((x) => [[x, COL_TOP / 2, -1.6] as V3, [x, COL_TOP / 2, 1.6] as V3]), mat: "mild-steel", material: "Mild steel (EoI); section representative", source: "eoi", kind: "structure", failures: ["Base-plate anchor loosening"], maintenance: "Torque-check anchors between campaigns." }),
+    part("SSTS.CAPS", "Column cap plates", "Seat each bearer on its column; the bearer bottom flange bolts down to the cap.", { shape: box(0.32, 0.02, 0.32), instances: colXs.flatMap((x) => [[x, COL_TOP + 0.01, -1.6] as V3, [x, COL_TOP + 0.01, 1.6] as V3]), mat: "mild-steel", kind: "structure", detail: 2 }),
+    { ...fasteners("SSTS.CAPBOLTS", colXs.flatMap((x) => BEARER_Z.flatMap((z) => [-0.07, 0.07].flatMap((dx) => [-0.07, 0.07].map((dz) => [x + dx, TOP - 0.378, z + dz] as V3)))), "M20", "y", false, "galvanised"), name: "Column cap bolts", fn: "Clamp the bearer bottom flange to each column cap (four per joint)." },
     group("SSTS.BEARERS", "Longitudinal bearers", "Span between columns; modelled in M-SSTS-BEAM.", [
-      part("SSTS.BEARERS.WEB", "Bearer webs", "Carry shear between the flanges.", { shape: box(SSTS_L, 0.36, 0.016), instances: [[0, TOP - 0.2, -1.6], [0, TOP - 0.2, 1.6]], mat: "mild-steel" }),
-      part("SSTS.BEARERS.FLANGES", "Bearer flanges", "Carry bending as tension and compression.", { shape: box(SSTS_L, 0.022, 0.2), instances: [[0, TOP - 0.011, -1.6], [0, TOP - 0.389, -1.6], [0, TOP - 0.011, 1.6], [0, TOP - 0.389, 1.6]], mat: "mild-steel" }),
-      part("SSTS.BEARERS.STIFF", "Web stiffeners", "Stiffen the web under each saddle and column.", { shape: box(0.012, 0.34, 0.18), instances: colXs.flatMap((x) => [[x, TOP - 0.2, -1.6] as V3, [x, TOP - 0.2, 1.6] as V3]), mat: "mild-steel" }),
-    ], { model: "M-SSTS-BEAM", dims: "Representative 0.4 m deep I-section (I = 2.04 × 10⁻⁴ m⁴)", source: "assumption" }),
-    part("SSTS.CROSS", "Cross beams", "Tie the two bearer lines.", { shape: box(0.2, 0.3, 3.4), instances: colXs.map((x) => [x, TOP - 0.15, 0] as V3), mat: "mild-steel" }),
-    part("SSTS.BRACING", "Diagonal bracing", "Longitudinal stability.", { shape: box(3.9, 0.08, 0.08), instances: colXs.slice(0, -1).flatMap((x) => [[x + 1.9, TOP / 2, -1.6] as V3, [x + 1.9, TOP / 2, 1.6] as V3]), rot: [0, 0, 0.22], mat: "mild-steel" }),
-    part("SSTS.SADDLES", "Module saddles", "Curved cradles that receive the module saddle pads.", { shape: box(0.5, 0.2, 3.0), instances: [[-12 + 5.9, TOP + 0.1, 0], [-12 + 10.8, TOP + 0.1, 0], [-12 + 17.2, TOP + 0.1, 0], [-12 + 21.8, TOP + 0.1, 0]], mat: "safety-yellow", interfaces: [{ kind: "Mechanical", direction: "in", to: "bas-lab-module" }, { kind: "Mechanical", direction: "in", to: "bas-utility-module" }] }),
-    part("SSTS.BASEPLATES", "Base plates", "Spread column loads into the floor.", { shape: box(0.5, 0.03, 0.5), instances: colXs.flatMap((x) => [[x, 0.015, -1.6] as V3, [x, 0.015, 1.6] as V3]), mat: "mild-steel" }),
-    part("SSTS.BOLTS", "Anchor bolts", "Fix base plates to the floor; removable for relocation.", { shape: cyl(0.02, 0.08), instances: colXs.flatMap((x) => [[x - 0.18, 0.06, -1.78] as V3, [x + 0.18, 0.06, -1.42] as V3, [x - 0.18, 0.06, 1.42] as V3, [x + 0.18, 0.06, 1.78] as V3]), mat: "brushed-steel" }),
+      part("SSTS.BEARERS.WEB", "Bearer webs", "Carry shear between the flanges.", { shape: box(SSTS_L, 0.36, 0.016), instances: [[0, TOP - 0.2, -1.6], [0, TOP - 0.2, 1.6]], mat: "mild-steel", kind: "structure" }),
+      part("SSTS.BEARERS.FLANGES", "Bearer flanges", "Carry bending as tension and compression.", { shape: box(SSTS_L, 0.022, 0.2), instances: [[0, TOP - 0.011, -1.6], [0, TOP - 0.389, -1.6], [0, TOP - 0.011, 1.6], [0, TOP - 0.389, 1.6]], mat: "mild-steel", kind: "structure" }),
+      part("SSTS.BEARERS.STIFF", "Web stiffeners", "Stiffen the web over each column and under each saddle.", { shape: box(0.012, 0.334, 0.18), instances: [...colXs, ...SADDLE_XS].flatMap((x) => [[x, TOP - 0.2, -1.6] as V3, [x, TOP - 0.2, 1.6] as V3]), mat: "mild-steel", kind: "structure", detail: 2 }),
+    ], { model: "M-SSTS-BEAM", dims: "Representative 0.4 m deep I-section (I = 2.04 × 10⁻⁴ m⁴)", source: "assumption", kind: "structure" }),
+    group("SSTS.CROSS", "Cross beams", "Tie the two bearer lines; end plates bolt to the bearer webs.", [
+      part("SSTS.CROSS.BEAM", "Cross-beam sections", "Span between the bearer webs.", { shape: box(0.2, 0.3, CROSS_L), instances: colXs.map((x) => [x, TOP - 0.2, 0] as V3), mat: "mild-steel", kind: "structure" }),
+      part("SSTS.CROSS.ENDPLATES", "End plates", "Welded to each cross-beam end; bolted to the bearer web.", { shape: box(0.24, 0.32, 0.015), instances: colXs.flatMap((x) => [[x, TOP - 0.2, -(CROSS_L / 2 + 0.0075)] as V3, [x, TOP - 0.2, CROSS_L / 2 + 0.0075] as V3]), mat: "mild-steel", kind: "structure", detail: 2 }),
+      { ...fasteners("SSTS.CROSS.BOLTS.N", endBolts(1.608), "M16", "z", false, "galvanised"), name: "End-plate bolts (north bearer)" },
+      { ...fasteners("SSTS.CROSS.BOLTS.S", endBolts(-1.608), "M16", "z", true, "galvanised"), name: "End-plate bolts (south bearer)" },
+    ], { kind: "structure" }),
+    group("SSTS.BRACING", "Diagonal bracing", "Longitudinal stability; each brace laps a cleat on the column face.", [
+      part("SSTS.BRACING.MEMBERS", "Brace members", "Run from one column foot to the next column head.", { shape: box(BRACE.length, 0.08, 0.08), instances: colXs.slice(0, -1).flatMap((x) => [[x + BAY / 2, BRACE.y, -1.6] as V3, [x + BAY / 2, BRACE.y, 1.6] as V3]), rot: [0, 0, BRACE.angle], mat: "mild-steel", kind: "structure" }),
+      part("SSTS.BRACING.CLEATS", "Cleats", "Fin plates welded to the column faces.", { shape: box(0.15, 0.12, 0.01), instances: colXs.slice(0, -1).flatMap((x) => BEARER_Z.flatMap((z) => [[x + 0.2, 0.1, z + Math.sign(z) * 0.045] as V3, [x + BAY - 0.2, COL_TOP - 0.07, z + Math.sign(z) * 0.045] as V3])), mat: "mild-steel", kind: "structure", detail: 2 }),
+      { ...fasteners("SSTS.BRACING.BOLTS.N", braceBolts(1.65), "M16", "z", false, "galvanised"), name: "Brace bolts (north line)" },
+      { ...fasteners("SSTS.BRACING.BOLTS.S", braceBolts(-1.65), "M16", "z", true, "galvanised"), name: "Brace bolts (south line)" },
+    ], { kind: "structure" }),
+    group("SSTS.SADDLES", "Module saddles", "Cradles that receive the module saddle pads; each bolts to both bearer top flanges.", [
+      part("SSTS.SADDLES.BODY", "Saddle bodies", "Bear on both bearer lines.", { shape: box(0.5, 0.2, 3.4), instances: SADDLE_XS.map((x) => [x, TOP + 0.1, 0] as V3), mat: "safety-yellow", kind: "structure" }),
+      { ...fasteners("SSTS.SADDLES.BOLTS", SADDLE_XS.flatMap((x) => BEARER_Z.flatMap((z) => [-0.18, 0.18].flatMap((dx) => [-0.06, 0.06].map((dz) => [x + dx, TOP + 0.2, z + dz] as V3)))), "M20", "y", false, "galvanised"), name: "Saddle bolts", fn: "Fix each saddle to the bearer top flanges (four per bearer)." },
+    ], { kind: "structure", interfaces: [{ kind: "Mechanical", direction: "in", to: "bas-lab-module" }, { kind: "Mechanical", direction: "in", to: "bas-utility-module" }] }),
+    part("SSTS.BASEPLATES", "Base plates", "Spread column loads into the floor.", { shape: box(0.5, 0.03, 0.5), instances: colXs.flatMap((x) => [[x, 0.015, -1.6] as V3, [x, 0.015, 1.6] as V3]), mat: "mild-steel", kind: "structure" }),
+    { ...fasteners("SSTS.BOLTS", colXs.flatMap((x) => [[x - 0.18, 0.03, -1.78] as V3, [x + 0.18, 0.03, -1.42] as V3, [x - 0.18, 0.03, 1.42] as V3, [x + 0.18, 0.03, 1.78] as V3]), "M20", "y", false, "galvanised"), name: "Anchor bolts", fn: "Fix base plates to the floor; removable for relocation.", failures: ["Anchor loosening"], maintenance: "Torque-check between campaigns." },
   ], { fidelity: "Representative", source: "eoi", model: "M-SSTS-BEAM" }),
 };
 

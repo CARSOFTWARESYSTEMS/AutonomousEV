@@ -15,6 +15,11 @@ export type Explode = MutableRefObject<{ k: number }>;
 export const LibraryContext = createContext<Library | null>(null);
 export const DriversContext = createContext<Drivers | null>(null);
 export const ExplodeContext = createContext<Explode | null>(null);
+/**
+ * Explode offsets that replace the registry's own `explode` vectors (the hero's inspector pulls
+ * one picked assembly apart this way). Nodes not in the map stay put while it is provided.
+ */
+export const ExplodeOffsetsContext = createContext<ReadonlyMap<string, V3> | null>(null);
 export const ShadowsContext = createContext(false);
 /** False inside subtrees that should receive but not cast shadows (the hangar shell under diffuse roof lighting). */
 export const CastShadowContext = createContext(true);
@@ -54,6 +59,7 @@ function Joint({ node, children }: { node: PartNode; children: React.ReactNode }
   const ref = useRef<Group>(null);
   const drivers = useContext(DriversContext);
   const explode = useContext(ExplodeContext);
+  const offsets = useContext(ExplodeOffsetsContext);
   const base = useMemo(() => new Quaternion().setFromEuler(new Euler(...(node.rot ?? ZERO))), [node.rot]);
   const tmp = useMemo(() => ({ q: new Quaternion(), axis: new Vector3(), p: new Vector3() }), []);
   useFrame(() => {
@@ -61,7 +67,7 @@ function Joint({ node, children }: { node: PartNode; children: React.ReactNode }
     if (!g) return;
     const at = node.at ?? ZERO;
     const k = explode?.current.k ?? 0;
-    const ex = node.explode ?? ZERO;
+    const ex = offsets ? (offsets.get(node.id) ?? ZERO) : (node.explode ?? ZERO);
     tmp.p.set(at[0] + ex[0] * k, at[1] + ex[1] * k, at[2] + ex[2] * k);
     if (node.joint) {
       const j = node.joint;
@@ -85,6 +91,12 @@ function Joint({ node, children }: { node: PartNode; children: React.ReactNode }
   );
 }
 
+/**
+ * Fine features (bolt heads, fins, pins, LEDs) receive shadows but do not cast them: their shadows
+ * are sub-pixel at hero distance, and the shadow pass would otherwise redraw every one (H6).
+ */
+const castsShadow = (node: PartNode) => !node.feature && (node.detail ?? 0) < 3;
+
 function Instanced({ node, material, onPick, onHover }: { node: PartNode; material: import("three").Material } & Pick) {
   const lib = useContext(LibraryContext)!;
   const shadows = useContext(ShadowsContext);
@@ -99,7 +111,7 @@ function Instanced({ node, material, onPick, onHover }: { node: PartNode; materi
     <instancedMesh
       ref={ref}
       args={[geometry, material, positions.length]}
-      castShadow={shadows && cast}
+      castShadow={shadows && cast && castsShadow(node)}
       receiveShadow={shadows}
       onClick={(e) => {
         if (!onPick || e.delta > 6) return;
@@ -130,6 +142,7 @@ export const PartView = memo(function PartView({ node, state, inSelected = false
   const lib = useContext(LibraryContext)!;
   const shadows = useContext(ShadowsContext);
   const cast = useContext(CastShadowContext);
+  const explodeOffsets = useContext(ExplodeOffsetsContext);
   if (state.hidden.has(node.id) || state.skip?.has(node.id)) return null;
   const selected = inSelected || state.selected === node.id;
   const isolated = inIsolate || state.isolate === node.id;
@@ -146,7 +159,7 @@ export const PartView = memo(function PartView({ node, state, inSelected = false
         <mesh
           geometry={lib.geometry(node.shape)}
           material={lib.material(node.mat, variant, node.shape.kind === "lathe" || (node.shape.kind === "cyl" && !!node.shape.open))}
-          castShadow={shadows && cast}
+          castShadow={shadows && cast && castsShadow(node)}
           receiveShadow={shadows}
           onClick={(e) => {
             if (!onPick || e.delta > 6) return;
@@ -165,7 +178,7 @@ export const PartView = memo(function PartView({ node, state, inSelected = false
   const kids = (node.children ?? []).map((c) => <PartView key={c.id} node={c} state={state} inSelected={selected} inIsolate={isolated} inInternal={internal} inAccent={accented} onPick={onPick} onHover={onHover} />);
   // Instanced parts carry their rotation per instance; everything else rotates as a group.
   const isInstanced = !!(node.instances && node.instances.length > 0);
-  if (node.joint || node.explode) {
+  if (node.joint || (explodeOffsets ? explodeOffsets.has(node.id) : node.explode)) {
     const n = isInstanced ? { ...node, rot: undefined } : node;
     return (
       <Joint node={n}>
