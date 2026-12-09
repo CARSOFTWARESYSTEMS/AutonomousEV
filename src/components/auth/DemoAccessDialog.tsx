@@ -6,7 +6,6 @@ import { createPortal } from "react-dom";
 import { ArrowUpRight, CircleCheck, KeyRound, X } from "lucide-react";
 import { DEMO_ACCESS_WHATSAPP } from "@/config/demoAccess";
 import { trackDemo } from "@/lib/auth/analytics";
-import { markContinued } from "@/lib/auth/demoAccessState";
 import { useAuth } from "./AuthProvider";
 import type { DemoAccessTarget, DemoRequest } from "./useDemoRequest";
 import styles from "./auth.module.css";
@@ -94,7 +93,7 @@ export default function DemoAccessDialog({
   }, [open, mounted]);
 
   // Viewed: each time it opens offering the request, or comes to offer it while open (after a sign-in).
-  const requestShown = open && mode === "request";
+  const requestShown = open && mode === "request" && !request.visit;
   useEffect(() => {
     if (requestShown && site) trackDemo("demo_access_modal_viewed", site, target.name, "demo_required");
   }, [requestShown, site, target.name]);
@@ -231,7 +230,7 @@ export default function DemoAccessDialog({
                 className={styles.primary}
                 onClick={() => {
                   // The request is for a demo, not a gate: the demo pages open for this account from here on.
-                  if (user) markContinued(user.id, Date.now());
+                  request.continueToWebsite();
                   onClose("continue");
                 }}
               >

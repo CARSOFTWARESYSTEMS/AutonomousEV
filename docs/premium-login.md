@@ -63,8 +63,11 @@ link to `cubetwin.ev.engineer`, whose own sign-in decides (`bySite` in
 
 **Who sees the demo pages.** A signed-in visitor whose `/api/auth/session`
 reports any role for the site's Partner (an Active membership, or Platform
-Admin), or who has requested demo access on WhatsApp and chosen **Continue to
-Website** in this browser within 30 days. A visitor signed in without either
+Admin), or `approved: true` (an Admin already approved the email anywhere in
+Intern2026: an Active membership in any Partner, or a Pending invitation), or
+who has requested demo access on WhatsApp and chosen **Continue to Website**
+in this browser within 30 days. The WhatsApp request is only for new people
+(owner, 9 Dec 2026). A visitor signed in without either
 (*Authenticated · No Membership*, `roles: []`) keeps the page's public preview
 and gets the **Request Demo Access** dialog instead. The request is for
 scheduling a demo; it doesn't hold back the pages (owner's decision, 9 Dec 2026).

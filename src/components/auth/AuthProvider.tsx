@@ -39,6 +39,8 @@ interface AuthState {
   user: AuthUser | null;
   /** The session's roles for this site's Partner; empty unless signed in. Demo access reads them. */
   roles: readonly string[];
+  /** An Admin has already approved this person somewhere in Intern2026: no demo-access request for them. */
+  approved: boolean;
 }
 
 export interface StartLoginOptions {
@@ -66,6 +68,7 @@ const AuthContext = createContext<AuthContextValue>({
   site: null,
   user: null,
   roles: [],
+  approved: false,
   workspaceUrl: null,
   justSignedIn: false,
   refresh: async () => "none",
@@ -93,7 +96,7 @@ const sameRoles = (a: readonly string[], b: readonly string[]) => a.length === b
 
 const NO_ROLES: readonly string[] = [];
 
-const INITIAL_STATE: AuthState = { status: "loading", site: null, user: null, roles: NO_ROLES };
+const INITIAL_STATE: AuthState = { status: "loading", site: null, user: null, roles: NO_ROLES, approved: false };
 
 /**
  * A demo-access sign-in that has just come back: the page's own (a
@@ -123,7 +126,7 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
 
   const apply = useCallback((next: AuthState) => {
     const prev = stateRef.current;
-    if (prev.status === next.status && prev.site === next.site && sameUser(prev.user, next.user) && sameRoles(prev.roles, next.roles)) return;
+    if (prev.status === next.status && prev.site === next.site && sameUser(prev.user, next.user) && sameRoles(prev.roles, next.roles) && prev.approved === next.approved) return;
     stateRef.current = next;
     setState(next);
   }, []);
@@ -131,7 +134,7 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
   const refresh = useCallback(async (): Promise<AuthStatus> => {
     const site = authSiteForHost(window.location.hostname);
     if (!site) {
-      apply({ status: "none", site: null, user: null, roles: NO_ROLES });
+      apply({ status: "none", site: null, user: null, roles: NO_ROLES, approved: false });
       return "none";
     }
     const seq = ++checkSeq.current;
@@ -142,24 +145,24 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
     const prev = stateRef.current;
     if (result.kind === "unavailable") {
       // Only the first answer decides that sign-in is unavailable; a failed re-check keeps what the visitor sees.
-      if (prev.status === "loading") apply({ status: "unavailable", site, user: null, roles: NO_ROLES });
+      if (prev.status === "loading") apply({ status: "unavailable", site, user: null, roles: NO_ROLES, approved: false });
       return stateRef.current.status;
     }
 
     // A Login click in this tab that has now come back: signed in, or not (failed or cancelled).
     const trigger = takeLoginPending(Date.now());
     if (result.kind === "authenticated") {
-      apply({ status: "authenticated", site, user: result.user, roles: result.roles });
+      apply({ status: "authenticated", site, user: result.user, roles: result.roles, approved: result.approved });
       if (trigger) {
         setJustSignedIn(true);
         trackAuth("login_success_return", site, { trigger });
         if (trigger === "premium_route_required") trackAuth("premium_route_login_success", site, { trigger });
         const demoTarget = demoSignInTarget();
-        if (demoTarget) trackDemo("demo_login_success", site, demoTarget, hasDemoAccess(result.roles) ? "granted" : "demo_required");
+        if (demoTarget) trackDemo("demo_login_success", site, demoTarget, hasDemoAccess(result.roles, result.approved) ? "granted" : "demo_required");
         announceSessionChange(Date.now());
       }
     } else {
-      apply({ status: "anonymous", site, user: null, roles: NO_ROLES });
+      apply({ status: "anonymous", site, user: null, roles: NO_ROLES, approved: false });
       if (trigger) announce("Sign-in wasn’t completed. You can keep browsing, or log in again from the menu.");
     }
     return stateRef.current.status;
@@ -217,7 +220,7 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
       return;
     }
     checkSeq.current++;
-    apply({ status: "anonymous", site, user: null, roles: NO_ROLES });
+    apply({ status: "anonymous", site, user: null, roles: NO_ROLES, approved: false });
     setJustSignedIn(false);
     quietPromptForSession();
     announceSessionChange(Date.now());

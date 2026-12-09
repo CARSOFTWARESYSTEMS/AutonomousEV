@@ -24,6 +24,8 @@ const EMAIL = "asha.rao@example.com";
 const ANONYMOUS = { authenticated: false };
 const MEMBER = { authenticated: true, user: { id: "u1", name: "Asha Rao", email: EMAIL }, roles: ["Viewer"], domain: HOST };
 const NO_MEMBERSHIP = { ...MEMBER, roles: [] };
+/** No role for this site's Partner, but an Admin approved this email elsewhere in Intern2026. */
+const APPROVED_ELSEWHERE = { ...MEMBER, roles: [], approved: true };
 const PAGE_URL = "https://aerospace.ev.engineer/space/satellite-engineering?mode=advanced#overview";
 const CUBETWIN_URL = "https://cubetwin.ev.engineer/";
 
@@ -132,6 +134,25 @@ describe("demo-access page, signed in", () => {
     expect(openDialog()).toBeNull();
     expect(screen.queryByText("Request Demo Access")).toBeNull();
     expect(demoEvents()).toEqual([]);
+  });
+
+  it("opens straight away for an email approved anywhere in Intern2026: no WhatsApp request, no greeting", async () => {
+    serveSessions(APPROVED_ELSEWHERE);
+    render(page());
+    await settle();
+    expect(content()).not.toBeNull();
+    expect(openDialog()).toBeNull();
+    expect(screen.queryByText("Request Demo Access")).toBeNull();
+    expect(screen.queryByText(/Demo access approved/)).toBeNull();
+    expect(demoEvents()).toEqual([]);
+  });
+
+  it("only `approved: true` counts: any other value keeps the request", async () => {
+    serveSessions({ ...NO_MEMBERSHIP, approved: "true" });
+    render(page());
+    await settle();
+    expect(content()).toBeNull();
+    expect(openDialog()).not.toBeNull();
   });
 
   it("keeps the preview for a visitor without one and offers the request, once, with who, what and where", async () => {
@@ -353,14 +374,46 @@ describe("demo-access page, signed in", () => {
     expect(openDialog()).not.toBeNull();
   });
 
-  it("after a refresh while away in WhatsApp, the page counts the return and shows the status", async () => {
+  it("after a refresh while away in WhatsApp (phones), the dialog reopens with Continue to Website, which shows the page", async () => {
     sessionStorage.setItem(DEMO_STORAGE_KEYS.whatsApp, JSON.stringify({ key: "/space/satellite-engineering", at: Date.now() - 60_000, returned: false }));
     sessionStorage.setItem(DEMO_STORAGE_KEYS.dialogShown, JSON.stringify(["/space/satellite-engineering"]));
     serveSessions(NO_MEMBERSHIP);
     render(page());
     await settle();
     expect(demoEvents().filter((e) => e.name === "demo_website_returned")).toHaveLength(1);
-    expect(screen.getByText("If you have sent your WhatsApp request, our team will review it.")).toBeInTheDocument();
+    // The status after WhatsApp, not the request again: no second "viewed".
+    expect(demoEvents().some((e) => e.name === "demo_access_modal_viewed")).toBe(false);
+    expect(dialog().getByRole("status")).toHaveTextContent("If you have sent your WhatsApp request, our team will review it.");
+    fireEvent.click(dialog().getByRole("button", { name: "Continue to Website" }));
+    await settle();
+    expect(content()).not.toBeNull();
+  });
+
+  it("closing the dialog after WhatsApp leaves Continue to Website on the card", async () => {
+    serveSessions(NO_MEMBERSHIP);
+    allowNewTabs();
+    render(page());
+    await settle();
+    expect(screen.queryByRole("button", { name: "Continue to Website" })).toBeNull();
+    fireEvent.click(dialog().getByRole("button", { name: "Request Demo Access via WhatsApp" }));
+    await leaveAndComeBack();
+    fireEvent.click(dialog().getByRole("button", { name: "Close" }));
+    await settle();
+    expect(openDialog()).toBeNull();
+    expect(content()).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Continue to Website" }));
+    await settle();
+    expect(content()).not.toBeNull();
+  });
+
+  it("a later page load after the visitor already came back doesn't reopen the dialog", async () => {
+    sessionStorage.setItem(DEMO_STORAGE_KEYS.whatsApp, JSON.stringify({ key: "/space/satellite-engineering", at: Date.now() - 60_000, returned: true }));
+    sessionStorage.setItem(DEMO_STORAGE_KEYS.dialogShown, JSON.stringify(["/space/satellite-engineering"]));
+    serveSessions(NO_MEMBERSHIP);
+    render(page());
+    await settle();
+    expect(openDialog()).toBeNull();
+    expect(screen.getByRole("button", { name: "Continue to Website" })).toBeInTheDocument();
   });
 
   it("each tab names its own page", async () => {
@@ -460,6 +513,16 @@ describe("CubeTwin Platform button", () => {
     await settle();
     expect(fireEvent.click(link())).toBe(true);
     expect(openDialog()).toBeNull();
+  });
+
+  it("opens the platform for an email approved elsewhere in Intern2026, with no request", async () => {
+    vi.stubGlobal("location", { ...window.location, ...SPACE });
+    serveSessions(APPROVED_ELSEWHERE);
+    render(button());
+    await settle();
+    expect(fireEvent.click(link())).toBe(true);
+    expect(openDialog()).toBeNull();
+    expect(demoEvents()).toEqual([]);
   });
 
   it("opens as before on a host without sign-in", async () => {

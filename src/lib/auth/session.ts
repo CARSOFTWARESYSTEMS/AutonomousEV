@@ -14,7 +14,8 @@ export interface AuthUser {
 
 export type SessionCheck =
   | { kind: "anonymous" }
-  | { kind: "authenticated"; user: AuthUser; roles: string[] }
+  /** `approved`: an Admin has already approved this person somewhere in Intern2026 (it opens nothing there). */
+  | { kind: "authenticated"; user: AuthUser; roles: string[]; approved: boolean }
   /** No usable answer: the service is not deployed, refused this host, or failed. */
   | { kind: "unavailable" };
 
@@ -34,6 +35,7 @@ export function parseSession(body: unknown, host: string): SessionCheck {
     kind: "authenticated",
     user: { id: text(user.id), name: text(user.name), email: text(user.email) },
     roles: Array.isArray(value.roles) ? value.roles.filter((role): role is string => typeof role === "string") : [],
+    approved: value.approved === true,
   };
 }
 

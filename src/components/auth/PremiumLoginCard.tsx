@@ -31,11 +31,11 @@ export default function PremiumLoginCard({
   showLabel?: boolean;
   showBack?: boolean;
 }) {
-  const { status, site, roles, startLogin, refresh } = useAuth();
+  const { status, site, roles, approved, startLogin, refresh } = useAuth();
   const [retrying, setRetrying] = useState(false);
   const checking = status === "loading";
   const unavailable = status === "unavailable";
-  const demoRequired = route.demoAccess === true && status === "authenticated" && !hasDemoAccess(roles);
+  const demoRequired = route.demoAccess === true && status === "authenticated" && !hasDemoAccess(roles, approved);
   const Heading = heading;
   const home = CATEGORY_HOME[route.category];
 

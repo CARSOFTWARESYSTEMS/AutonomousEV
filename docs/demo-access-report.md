@@ -25,7 +25,7 @@ only. The CubeTwin Platform button on `/space` follows the same flow.
 
 1. Signed out: the existing preview and login card. Login also records `demo_login_started`.
 2. Back from sign-in (the existing exact-URL return), the session's roles decide:
-   - **Has a role:** the full page, as before.
+   - **Has a role, or `approved: true`** (an Admin already approved the email anywhere in Intern2026: an Active membership in any Partner, or a Pending invitation): the full page, with no WhatsApp request. The request is only for new people (owner, 9 Dec).
    - **No role:** the preview stays. The **Request Demo Access** dialog opens by itself, once per page per tab. It shows *Authentication successful*, the email, the platform name and the requested URL.
 3. **Request Demo Access via WhatsApp** opens `https://wa.me/919108206147?text=<encoded predefined message>` in a new tab. The WhatsApp app takes over where installed; WhatsApp Web or its fallback page shows otherwise. The original tab and session stay. If a browser refuses new tabs (some in-app browsers), the link opens in the same tab, and Back or a reload restores the page.
 4. Coming back (visibility, focus, or a `pageshow` from the back/forward cache, or a reload) re-reads the session. The status stays neutral: *If you have sent your WhatsApp request, our team will review it.* and *Our team will reply on WhatsApp to schedule your demo.* The dialog offers **Continue to Website**.

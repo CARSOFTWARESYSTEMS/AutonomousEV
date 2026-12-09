@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, CircleCheck, KeyRound } from "lucide-react";
 import { CATEGORY_HOME, type PremiumAuthRoute } from "@/config/premiumAuthRoutes";
-import { dialogShownFor, markDialogShown } from "@/lib/auth/demoAccessState";
+import { dialogShownFor, markDialogShown, whatsAppVisitFor } from "@/lib/auth/demoAccessState";
 import { useAuth } from "./AuthProvider";
 import DemoAccessDialog from "./DemoAccessDialog";
 import { useDemoRequest, type DemoAccessTarget } from "./useDemoRequest";
@@ -39,13 +39,18 @@ export default function DemoAccessPanel({
   }, []);
   const target = useMemo<DemoAccessTarget>(() => ({ key: route.path, name: route.label, getUrl }), [route.path, route.label, getUrl]);
   const request = useDemoRequest(target);
-  // Rendered only in the browser, once the session is known, so storage can be read here. Opens by itself once per tab.
-  const [open, setOpen] = useState(() => !dialogShownFor(route.path));
+  // Rendered only in the browser, once the session is known, so storage can be read here. Opens by itself once per
+  // tab, and again when this tab comes back from WhatsApp through a reload (phones often reload a background tab,
+  // and some in-app browsers open WhatsApp in this tab), so Continue to Website is in front of the visitor.
+  const [open, setOpen] = useState(() => {
+    const visit = whatsAppVisitFor(route.path);
+    return !dialogShownFor(route.path) || Boolean(visit && !visit.returned);
+  });
   useEffect(() => {
     if (open) markDialogShown(route.path);
   }, [open, route.path]);
 
-  const { visit, checking, notYet, checkAgain } = request;
+  const { visit, checking, notYet, checkAgain, continueToWebsite } = request;
   const status = checking
     ? "Checking your access…"
     : notYet
@@ -84,9 +89,15 @@ export default function DemoAccessPanel({
       {/* Always present, so a status that appears is announced. */}
       <div role="status">{status && <p className={styles.demoStatus}>{status}</p>}</div>
       <div className={`${styles.actions} ${styles.actionsStack}`}>
+        {/* Once WhatsApp has been opened, the pages are the visitor's: the demo itself is arranged on WhatsApp. */}
+        {visit && (
+          <button type="button" className={styles.primary} onClick={continueToWebsite}>
+            Continue to Website
+          </button>
+        )}
         <button
           type="button"
-          className={styles.primary}
+          className={visit ? styles.secondary : styles.primary}
           aria-haspopup="dialog"
           onClick={(event) => {
             // Safari doesn't focus a clicked button; the dialog gives focus back to whatever had it.

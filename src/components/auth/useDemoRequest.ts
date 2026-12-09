@@ -5,6 +5,7 @@ import { trackDemo } from "@/lib/auth/analytics";
 import { demoRequestHref, requestUrlFor } from "@/lib/auth/demoAccess";
 import {
   continuedFor,
+  markContinued,
   markWhatsAppOpened,
   markWhatsAppReturned,
   openWhatsApp,
@@ -54,6 +55,8 @@ export interface DemoRequest {
   openRequest: () => void;
   /** Re-reads the session, for an approval made since. */
   checkAgain: () => Promise<void>;
+  /** Continue to Website after the request: the demo pages open for this account (`markContinued`). */
+  continueToWebsite: () => void;
 }
 
 /**
@@ -153,5 +156,10 @@ export function useDemoRequest(target: DemoAccessTarget): DemoRequest {
     setNotYet(true);
   }, [refresh]);
 
-  return { requestUrl, ready, visit, checking, notYet, openRequest, checkAgain };
+  const continueToWebsite = useCallback(() => {
+    // The request is for a demo, scheduled offline over WhatsApp; it doesn't hold back the pages.
+    if (user) markContinued(user.id, Date.now());
+  }, [user]);
+
+  return { requestUrl, ready, visit, checking, notYet, openRequest, checkAgain, continueToWebsite };
 }

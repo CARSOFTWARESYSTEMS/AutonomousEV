@@ -40,7 +40,7 @@ export default function ProtectedPlatformLink({
   children: ReactNode;
 } & Record<`data-${string}`, string>) {
   const platform = PROTECTED_PLATFORMS[platformId];
-  const { status, site, roles, justSignedIn, startLogin, announce } = useAuth();
+  const { status, site, roles, approved: known, justSignedIn, startLogin, announce } = useAuth();
   const [open, setOpen] = useState(false);
   // A Login started from this button, back in this tab (read on the client's first render; the server has no storage).
   const [continuing, setContinuing] = useState(() => typeof window !== "undefined" && peekContinueTo(Date.now()) === platform.id);
@@ -50,7 +50,7 @@ export default function ProtectedPlatformLink({
   const getUrl = useCallback(() => href, [href]);
   const target = useMemo<DemoAccessTarget>(() => ({ key: platform.id, name: platform.name, getUrl }), [platform.id, platform.name, getUrl]);
   const request = useDemoRequest(target);
-  const approved = status === "authenticated" && hasDemoAccess(roles);
+  const approved = status === "authenticated" && hasDemoAccess(roles, known);
   // Requested and continued to the website: the platform opens too (the request is for a demo, not a gate).
   const continued = useDemoContinued();
   const access = approved || continued;

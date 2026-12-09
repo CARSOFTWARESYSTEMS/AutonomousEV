@@ -15,9 +15,13 @@ import { AUTH_SITES, normalizeHostname, returnPathFor, type AuthSiteId, type Pag
 // never a login, callback or sign-in service address, and without
 // credential-like or ad-click parameters.
 
-/** Whether the session's roles open demo-access pages: any role for this site's Partner. */
-export function hasDemoAccess(roles: readonly string[]): boolean {
-  return roles.length > 0;
+/**
+ * Whether the session opens demo-access pages without a request: any role for this site's Partner, or
+ * someone an Admin has already approved anywhere in Intern2026 (`approved`). The WhatsApp request is only
+ * for people the team doesn't know yet.
+ */
+export function hasDemoAccess(roles: readonly string[], approved: boolean): boolean {
+  return roles.length > 0 || approved;
 }
 
 /** Hosts a request may name: every site host with sign-in, and every protected platform. */

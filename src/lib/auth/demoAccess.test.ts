@@ -29,10 +29,11 @@ Thank you.`;
 const messageOf = (href: string) => new URL(href).searchParams.get("text");
 
 describe("demo access", () => {
-  it("is any role for the site's Partner; signed in without one is not", () => {
-    expect(hasDemoAccess([])).toBe(false);
-    expect(hasDemoAccess(["Viewer"])).toBe(true);
-    expect(hasDemoAccess(["Platform Admin"])).toBe(true);
+  it("is any role for the site's Partner, or approved anywhere in Intern2026; signed in without either is not", () => {
+    expect(hasDemoAccess([], false)).toBe(false);
+    expect(hasDemoAccess(["Viewer"], true)).toBe(true);
+    expect(hasDemoAccess(["Platform Admin"], true)).toBe(true);
+    expect(hasDemoAccess([], true)).toBe(true);
   });
 });
 

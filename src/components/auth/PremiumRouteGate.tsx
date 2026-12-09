@@ -30,10 +30,10 @@ import styles from "./auth.module.css";
  */
 export function usePremiumLock(scrollOnUnlock = true): { route: PremiumAuthRoute | null; locked: boolean; demoLocked: boolean } {
   const route = routeConfigFor(usePathname());
-  const { status, roles } = useAuth();
+  const { status, roles, approved } = useAuth();
   const required = route?.access === "required-login";
   const continued = useDemoContinued();
-  const demoLocked = required && route?.demoAccess === true && status === "authenticated" && !hasDemoAccess(roles) && !continued;
+  const demoLocked = required && route?.demoAccess === true && status === "authenticated" && !hasDemoAccess(roles, approved) && !continued;
   const locked = (required && status !== "authenticated" && status !== "none") || demoLocked;
 
   const wasLocked = useRef(false);
@@ -76,9 +76,9 @@ export default function PremiumRouteGate({ children }: { children: ReactNode }) 
  * only notices it here, in the session's roles.
  */
 function useDemoApprovalGreeting(route: PremiumAuthRoute | null, locked: boolean) {
-  const { status, site, roles, announce } = useAuth();
+  const { status, site, roles, approved: known, announce } = useAuth();
   // An approval only: a page opened by Continue to Website keeps its request for the approval to come.
-  const approved = status === "authenticated" && hasDemoAccess(roles);
+  const approved = status === "authenticated" && hasDemoAccess(roles, known);
   useEffect(() => {
     if (!route?.demoAccess || locked || !approved || !site) return;
     if (!takeRequestFor(route.path, Date.now())) return;
