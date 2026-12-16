@@ -1,0 +1,2567 @@
+{
+  "startedUtc": "2026-12-16T15:16:30.889Z",
+  "base": "http://127.0.0.1:3100",
+  "tests": [
+    {
+      "name": "Experience: 30 scenes render and audit clean at desktop 1440×900",
+      "status": "pass",
+      "ms": 89793
+    },
+    {
+      "name": "Experience: 30 scenes render and audit clean at laptop 1280×800",
+      "status": "pass",
+      "ms": 88943
+    },
+    {
+      "name": "Experience: 30 scenes render and audit clean at phone 390×844",
+      "status": "pass",
+      "ms": 88307
+    },
+    {
+      "name": "Engineering: eight sections, hardware tools and the 11-tab inspector",
+      "status": "pass",
+      "ms": 19569
+    },
+    {
+      "name": "Operate: fault injection drives clients STALE/LOST and recovery resynchronises",
+      "status": "pass",
+      "ms": 11435
+    },
+    {
+      "name": "Operate: recording, JSON and CSV export, replay",
+      "status": "pass",
+      "ms": 5830
+    },
+    {
+      "name": "Display client in its own window joins over BroadcastChannel and follows the mission clock",
+      "status": "pass",
+      "ms": 16811
+    },
+    {
+      "name": "Display client on a separate browser context joins through the local WebSocket relay",
+      "status": "pass",
+      "ms": 8271
+    },
+    {
+      "name": "Executive demo: ten live steps without covering the workspace",
+      "status": "pass",
+      "ms": 30223
+    },
+    {
+      "name": "Opening and light theme",
+      "status": "pass",
+      "ms": 8443
+    },
+    {
+      "name": "Phone: opening, engineering and operate fit the screen",
+      "status": "pass",
+      "ms": 11108
+    },
+    {
+      "name": "Tablet 768×1024: opening, a scene, engineering and operate fit the screen",
+      "status": "pass",
+      "ms": 13718
+    }
+  ],
+  "audits": [
+    {
+      "where": "desktop scene 1",
+      "panels": [
+        "top",
+        "xpRail",
+        "xpCard"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "desktop scene 2",
+      "panels": [
+        "top",
+        "xpRail",
+        "xpCard"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "desktop scene 3",
+      "panels": [
+        "top",
+        "xpRail",
+        "xpCard"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "desktop scene 4",
+      "panels": [
+        "top",
+        "xpRail",
+        "xpInstr",
+        "xpCard"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "desktop scene 5",
+      "panels": [
+        "top",
+        "xpRail",
+        "xpInstr",
+        "xpCard"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "desktop scene 6",
+      "panels": [
+        "top",
+        "xpRail",
+        "xpInstr",
+        "xpCard"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "desktop scene 7",
+      "panels": [
+        "top",
+        "xpRail",
+        "xpCard"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "desktop scene 8",
+      "panels": [
+        "top",
+        "xpRail",
+        "xpInstr",
+        "xpCard"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "desktop scene 9",
+      "panels": [
+        "top",
+        "xpRail",
+        "xpInstr",
+        "xpCard"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "desktop scene 10",
+      "panels": [
+        "top",
+        "xpRail",
+        "xpInstr",
+        "xpCard"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "desktop scene 11",
+      "panels": [
+        "top",
+        "xpRail",
+        "xpInstr",
+        "xpCard"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "desktop scene 12",
+      "panels": [
+        "top",
+        "xpRail",
+        "xpInstr",
+        "xpCard"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "desktop scene 13",
+      "panels": [
+        "top",
+        "xpRail",
+        "xpCard"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "desktop scene 14",
+      "panels": [
+        "top",
+        "xpRail",
+        "xpInstr",
+        "xpCard"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "desktop scene 15",
+      "panels": [
+        "top",
+        "xpRail",
+        "xpInstr",
+        "xpCard"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "desktop scene 16",
+      "panels": [
+        "top",
+        "xpRail",
+        "xpInstr",
+        "xpCard"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "desktop scene 17",
+      "panels": [
+        "top",
+        "xpRail",
+        "xpInstr",
+        "xpCard"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "desktop scene 18",
+      "panels": [
+        "top",
+        "xpRail",
+        "xpInstr",
+        "xpCard"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "desktop scene 19",
+      "panels": [
+        "top",
+        "xpRail",
+        "xpInstr",
+        "xpCard"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "desktop scene 20",
+      "panels": [
+        "top",
+        "xpRail",
+        "xpInstr",
+        "xpCard"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "desktop scene 21",
+      "panels": [
+        "top",
+        "xpRail",
+        "xpInstr",
+        "xpCard"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "desktop scene 22",
+      "panels": [
+        "top",
+        "xpRail",
+        "xpInstr",
+        "xpCard"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "desktop scene 23",
+      "panels": [
+        "top",
+        "xpRail",
+        "xpCard"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "desktop scene 24",
+      "panels": [
+        "top",
+        "xpRail",
+        "xpInstr",
+        "xpCard"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "desktop scene 25",
+      "panels": [
+        "top",
+        "xpRail",
+        "xpInstr",
+        "xpCard"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "desktop scene 26",
+      "panels": [
+        "top",
+        "xpRail",
+        "xpInstr",
+        "xpCard"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "desktop scene 27",
+      "panels": [
+        "top",
+        "xpRail",
+        "xpInstr",
+        "xpCard"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "desktop scene 28",
+      "panels": [
+        "top",
+        "xpRail",
+        "xpInstr",
+        "xpCard"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "desktop scene 29",
+      "panels": [
+        "top",
+        "xpRail",
+        "xpCard"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "desktop scene 30",
+      "panels": [
+        "top",
+        "xpRail",
+        "xpInstr",
+        "xpCard"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "laptop scene 1",
+      "panels": [
+        "top",
+        "xpRail",
+        "xpCard"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "laptop scene 2",
+      "panels": [
+        "top",
+        "xpRail",
+        "xpCard"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "laptop scene 3",
+      "panels": [
+        "top",
+        "xpRail",
+        "xpCard"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "laptop scene 4",
+      "panels": [
+        "top",
+        "xpRail",
+        "xpInstr",
+        "xpCard"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "laptop scene 5",
+      "panels": [
+        "top",
+        "xpRail",
+        "xpInstr",
+        "xpCard"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "laptop scene 6",
+      "panels": [
+        "top",
+        "xpRail",
+        "xpInstr",
+        "xpCard"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "laptop scene 7",
+      "panels": [
+        "top",
+        "xpRail",
+        "xpCard"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "laptop scene 8",
+      "panels": [
+        "top",
+        "xpRail",
+        "xpInstr",
+        "xpCard"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "laptop scene 9",
+      "panels": [
+        "top",
+        "xpRail",
+        "xpInstr",
+        "xpCard"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "laptop scene 10",
+      "panels": [
+        "top",
+        "xpRail",
+        "xpInstr",
+        "xpCard"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "laptop scene 11",
+      "panels": [
+        "top",
+        "xpRail",
+        "xpInstr",
+        "xpCard"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "laptop scene 12",
+      "panels": [
+        "top",
+        "xpRail",
+        "xpInstr",
+        "xpCard"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "laptop scene 13",
+      "panels": [
+        "top",
+        "xpRail",
+        "xpCard"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "laptop scene 14",
+      "panels": [
+        "top",
+        "xpRail",
+        "xpInstr",
+        "xpCard"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "laptop scene 15",
+      "panels": [
+        "top",
+        "xpRail",
+        "xpInstr",
+        "xpCard"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "laptop scene 16",
+      "panels": [
+        "top",
+        "xpRail",
+        "xpInstr",
+        "xpCard"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "laptop scene 17",
+      "panels": [
+        "top",
+        "xpRail",
+        "xpInstr",
+        "xpCard"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "laptop scene 18",
+      "panels": [
+        "top",
+        "xpRail",
+        "xpInstr",
+        "xpCard"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "laptop scene 19",
+      "panels": [
+        "top",
+        "xpRail",
+        "xpInstr",
+        "xpCard"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "laptop scene 20",
+      "panels": [
+        "top",
+        "xpRail",
+        "xpInstr",
+        "xpCard"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "laptop scene 21",
+      "panels": [
+        "top",
+        "xpRail",
+        "xpInstr",
+        "xpCard"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "laptop scene 22",
+      "panels": [
+        "top",
+        "xpRail",
+        "xpInstr",
+        "xpCard"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "laptop scene 23",
+      "panels": [
+        "top",
+        "xpRail",
+        "xpCard"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "laptop scene 24",
+      "panels": [
+        "top",
+        "xpRail",
+        "xpInstr",
+        "xpCard"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "laptop scene 25",
+      "panels": [
+        "top",
+        "xpRail",
+        "xpInstr",
+        "xpCard"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "laptop scene 26",
+      "panels": [
+        "top",
+        "xpRail",
+        "xpInstr",
+        "xpCard"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "laptop scene 27",
+      "panels": [
+        "top",
+        "xpRail",
+        "xpInstr",
+        "xpCard"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "laptop scene 28",
+      "panels": [
+        "top",
+        "xpRail",
+        "xpInstr",
+        "xpCard"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "laptop scene 29",
+      "panels": [
+        "top",
+        "xpRail",
+        "xpCard"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "laptop scene 30",
+      "panels": [
+        "top",
+        "xpRail",
+        "xpInstr",
+        "xpCard"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "phone scene 1",
+      "panels": [
+        "top",
+        "xpCard",
+        "bnav"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "phone scene 2",
+      "panels": [
+        "top",
+        "xpCard",
+        "bnav"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "phone scene 3",
+      "panels": [
+        "top",
+        "xpCard",
+        "bnav"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "phone scene 4",
+      "panels": [
+        "top",
+        "xpCard",
+        "bnav"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "phone scene 5",
+      "panels": [
+        "top",
+        "xpCard",
+        "bnav"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "phone scene 6",
+      "panels": [
+        "top",
+        "xpCard",
+        "bnav"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "phone scene 7",
+      "panels": [
+        "top",
+        "xpCard",
+        "bnav"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "phone scene 8",
+      "panels": [
+        "top",
+        "xpCard",
+        "bnav"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "phone scene 9",
+      "panels": [
+        "top",
+        "xpCard",
+        "bnav"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "phone scene 10",
+      "panels": [
+        "top",
+        "xpCard",
+        "bnav"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "phone scene 11",
+      "panels": [
+        "top",
+        "xpCard",
+        "bnav"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "phone scene 12",
+      "panels": [
+        "top",
+        "xpCard",
+        "bnav"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "phone scene 13",
+      "panels": [
+        "top",
+        "xpCard",
+        "bnav"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "phone scene 14",
+      "panels": [
+        "top",
+        "xpCard",
+        "bnav"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "phone scene 15",
+      "panels": [
+        "top",
+        "xpCard",
+        "bnav"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "phone scene 16",
+      "panels": [
+        "top",
+        "xpCard",
+        "bnav"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "phone scene 17",
+      "panels": [
+        "top",
+        "xpCard",
+        "bnav"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "phone scene 18",
+      "panels": [
+        "top",
+        "xpCard",
+        "bnav"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "phone scene 19",
+      "panels": [
+        "top",
+        "xpCard",
+        "bnav"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "phone scene 20",
+      "panels": [
+        "top",
+        "xpCard",
+        "bnav"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "phone scene 21",
+      "panels": [
+        "top",
+        "xpCard",
+        "bnav"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "phone scene 22",
+      "panels": [
+        "top",
+        "xpCard",
+        "bnav"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "phone scene 23",
+      "panels": [
+        "top",
+        "xpCard",
+        "bnav"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "phone scene 24",
+      "panels": [
+        "top",
+        "xpCard",
+        "bnav"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "phone scene 25",
+      "panels": [
+        "top",
+        "xpCard",
+        "bnav"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "phone scene 26",
+      "panels": [
+        "top",
+        "xpCard",
+        "bnav"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "phone scene 27",
+      "panels": [
+        "top",
+        "xpCard",
+        "bnav"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "phone scene 28",
+      "panels": [
+        "top",
+        "xpCard",
+        "bnav"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "phone scene 29",
+      "panels": [
+        "top",
+        "xpCard",
+        "bnav"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "phone scene 30",
+      "panels": [
+        "top",
+        "xpCard",
+        "bnav"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "engineering Hardware",
+      "panels": [
+        "top",
+        "engTabs",
+        "engSide",
+        "engInspector"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "engineering Facility",
+      "panels": [
+        "top",
+        "engTabs",
+        "engSide",
+        "engInspector"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "engineering Connectivity",
+      "panels": [
+        "top",
+        "engTabs",
+        "engSide",
+        "engInspector"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "engineering Optics lab",
+      "panels": [
+        "top",
+        "engTabs"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "engineering Experiments",
+      "panels": [
+        "top",
+        "engTabs"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "engineering EoI traceability",
+      "panels": [
+        "top",
+        "engTabs"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "engineering Verification",
+      "panels": [
+        "top",
+        "engTabs"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "engineering References",
+      "panels": [
+        "top",
+        "engTabs"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "hardware tools",
+      "panels": [
+        "top",
+        "engTabs",
+        "engSide",
+        "engInspector"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "operate EVA focus",
+      "panels": [
+        "top",
+        "opCol",
+        "wallWrap",
+        "opCol"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "operate Quad",
+      "panels": [
+        "top",
+        "opCol",
+        "wallWrap",
+        "opCol"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "operate fault",
+      "panels": [
+        "top",
+        "opCol",
+        "wallWrap",
+        "opCol"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "operate replay",
+      "panels": [
+        "top",
+        "opCol",
+        "wallWrap",
+        "opCol"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "demo step 1",
+      "panels": [
+        "top",
+        "xpRail",
+        "xpCard",
+        "demo"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "demo step 2",
+      "panels": [
+        "top",
+        "xpRail",
+        "xpInstr",
+        "xpCard",
+        "demo"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "demo step 3",
+      "panels": [
+        "top",
+        "xpRail",
+        "xpCard",
+        "demo"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "demo step 4",
+      "panels": [
+        "top",
+        "xpRail",
+        "xpInstr",
+        "xpCard",
+        "demo"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "demo step 5",
+      "panels": [
+        "top",
+        "xpRail",
+        "xpInstr",
+        "xpCard",
+        "demo"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "demo step 6",
+      "panels": [
+        "top",
+        "engTabs",
+        "engSide",
+        "engInspector",
+        "demo"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "demo step 7",
+      "panels": [
+        "top",
+        "opCol",
+        "wallWrap",
+        "opCol",
+        "demo"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "demo step 8",
+      "panels": [
+        "top",
+        "opCol",
+        "wallWrap",
+        "opCol",
+        "demo"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "demo step 9",
+      "panels": [
+        "top",
+        "opCol",
+        "wallWrap",
+        "opCol",
+        "demo"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "demo step 10",
+      "panels": [
+        "top",
+        "engTabs",
+        "demo"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "opening",
+      "panels": [
+        "top"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "light experience",
+      "panels": [
+        "top",
+        "xpRail",
+        "xpCard"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "light engineering",
+      "panels": [
+        "top",
+        "engTabs",
+        "engSide",
+        "engInspector"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "phone opening",
+      "panels": [
+        "top",
+        "bnav"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "phone #engineering/hardware/PJ",
+      "panels": [
+        "top",
+        "bnav"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "phone #engineering/requirements",
+      "panels": [
+        "top",
+        "bnav"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "phone #operate",
+      "panels": [
+        "top",
+        "bnav"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "tablet opening",
+      "panels": [
+        "top"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "tablet #experience/scene-12",
+      "panels": [
+        "top"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "tablet #engineering/hardware/PJ",
+      "panels": [
+        "top"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "tablet #engineering/requirements",
+      "panels": [
+        "top"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    },
+    {
+      "where": "tablet #operate",
+      "panels": [
+        "top"
+      ],
+      "clipped": [],
+      "overlaps": [],
+      "overflowX": false
+    }
+  ],
+  "scenes": {
+    "desktop": [
+      {
+        "scene": 1,
+        "id": "earth-from-orbit",
+        "fps": 61,
+        "frameMs": 0.45,
+        "calls": 2,
+        "triangles": 1,
+        "views": 1,
+        "pixels": 4838400
+      },
+      {
+        "scene": 2,
+        "id": "reveal-station",
+        "fps": 60,
+        "frameMs": 0.94,
+        "calls": 47,
+        "triangles": 92585,
+        "views": 1,
+        "pixels": 4838400
+      },
+      {
+        "scene": 3,
+        "id": "enter-spacecraft",
+        "fps": 61,
+        "frameMs": 1.53,
+        "calls": 49,
+        "triangles": 147665,
+        "views": 1,
+        "pixels": 4838400
+      },
+      {
+        "scene": 4,
+        "id": "observe-viewport",
+        "fps": 53,
+        "frameMs": 1.47,
+        "calls": 47,
+        "triangles": 146881,
+        "views": 1,
+        "pixels": 4838400
+      },
+      {
+        "scene": 5,
+        "id": "daylight-sunset",
+        "fps": 60,
+        "frameMs": 1.12,
+        "calls": 47,
+        "triangles": 92585,
+        "views": 1,
+        "pixels": 4838400
+      },
+      {
+        "scene": 6,
+        "id": "eclipse-sunrise",
+        "fps": 61,
+        "frameMs": 0.92,
+        "calls": 27,
+        "triangles": 49733,
+        "views": 1,
+        "pixels": 4838400
+      },
+      {
+        "scene": 7,
+        "id": "orbital-geometry",
+        "fps": 60,
+        "frameMs": 1.04,
+        "calls": 39,
+        "triangles": 35769,
+        "views": 1,
+        "pixels": 4838400
+      },
+      {
+        "scene": 8,
+        "id": "orbital-experiments",
+        "fps": 60,
+        "frameMs": 0.85,
+        "calls": 6,
+        "triangles": 11643,
+        "views": 1,
+        "pixels": 4838400
+      },
+      {
+        "scene": 9,
+        "id": "earth-sun-geometry",
+        "fps": 61,
+        "frameMs": 0.87,
+        "calls": 8,
+        "triangles": 10953,
+        "views": 1,
+        "pixels": 4838400
+      },
+      {
+        "scene": 10,
+        "id": "beta-angle",
+        "fps": 61,
+        "frameMs": 0.86,
+        "calls": 9,
+        "triangles": 10959,
+        "views": 1,
+        "pixels": 4838400
+      },
+      {
+        "scene": 11,
+        "id": "viewport-orientations",
+        "fps": 61,
+        "frameMs": 0.73,
+        "calls": 30,
+        "triangles": 80501,
+        "views": 1,
+        "pixels": 4838400
+      },
+      {
+        "scene": 12,
+        "id": "attitude-experiment",
+        "fps": 61,
+        "frameMs": 1.8,
+        "calls": 84,
+        "triangles": 230505,
+        "views": 5,
+        "pixels": 5012640
+      },
+      {
+        "scene": 13,
+        "id": "to-facility",
+        "fps": 61,
+        "frameMs": 2.9,
+        "calls": 221,
+        "triangles": 193450,
+        "views": 1,
+        "pixels": 4838400
+      },
+      {
+        "scene": 14,
+        "id": "explore-facility",
+        "fps": 61,
+        "frameMs": 2.32,
+        "calls": 125,
+        "triangles": 195812,
+        "views": 1,
+        "pixels": 4838400
+      },
+      {
+        "scene": 15,
+        "id": "hardware-architecture",
+        "fps": 60,
+        "frameMs": 2.76,
+        "calls": 194,
+        "triangles": 159268,
+        "views": 1,
+        "pixels": 4838400
+      },
+      {
+        "scene": 16,
+        "id": "internal-construction",
+        "fps": 55,
+        "frameMs": 2.45,
+        "calls": 96,
+        "triangles": 15304,
+        "views": 1,
+        "pixels": 4838400
+      },
+      {
+        "scene": 17,
+        "id": "optical-projection",
+        "fps": 61,
+        "frameMs": 2.27,
+        "calls": 122,
+        "triangles": 128624,
+        "views": 1,
+        "pixels": 4838400
+      },
+      {
+        "scene": 18,
+        "id": "calibration",
+        "fps": 61,
+        "frameMs": 2.24,
+        "calls": 99,
+        "triangles": 137720,
+        "views": 1,
+        "pixels": 4838400
+      },
+      {
+        "scene": 19,
+        "id": "initialise",
+        "fps": 61,
+        "frameMs": 2.53,
+        "calls": 169,
+        "triangles": 158108,
+        "views": 1,
+        "pixels": 4838400
+      },
+      {
+        "scene": 20,
+        "id": "synchronised-viewports",
+        "fps": 61,
+        "frameMs": 2.29,
+        "calls": 98,
+        "triangles": 180252,
+        "views": 1,
+        "pixels": 4838400
+      },
+      {
+        "scene": 21,
+        "id": "eva-environment",
+        "fps": 61,
+        "frameMs": 1.16,
+        "calls": 47,
+        "triangles": 92585,
+        "views": 1,
+        "pixels": 4838400
+      },
+      {
+        "scene": 22,
+        "id": "eva-lighting",
+        "fps": 53,
+        "frameMs": 1.06,
+        "calls": 47,
+        "triangles": 92585,
+        "views": 1,
+        "pixels": 4838400
+      },
+      {
+        "scene": 23,
+        "id": "approaching-spacecraft",
+        "fps": 59,
+        "frameMs": 1.17,
+        "calls": 47,
+        "triangles": 92585,
+        "views": 1,
+        "pixels": 4838400
+      },
+      {
+        "scene": 24,
+        "id": "integrated-environment",
+        "fps": 61,
+        "frameMs": 2.63,
+        "calls": 191,
+        "triangles": 201794,
+        "views": 1,
+        "pixels": 4838400
+      },
+      {
+        "scene": 25,
+        "id": "display-fault",
+        "fps": 61,
+        "frameMs": 2.86,
+        "calls": 178,
+        "triangles": 150412,
+        "views": 1,
+        "pixels": 4838400
+      },
+      {
+        "scene": 26,
+        "id": "diagnose-recover",
+        "fps": 61,
+        "frameMs": 2.55,
+        "calls": 148,
+        "triangles": 137282,
+        "views": 1,
+        "pixels": 4838400
+      },
+      {
+        "scene": 27,
+        "id": "verify-orbital",
+        "fps": 61,
+        "frameMs": 0.87,
+        "calls": 7,
+        "triangles": 10951,
+        "views": 1,
+        "pixels": 4838400
+      },
+      {
+        "scene": 28,
+        "id": "verify-projection",
+        "fps": 61,
+        "frameMs": 0.78,
+        "calls": 30,
+        "triangles": 80501,
+        "views": 1,
+        "pixels": 4838400
+      },
+      {
+        "scene": 29,
+        "id": "complete-facility",
+        "fps": 61,
+        "frameMs": 2.89,
+        "calls": 257,
+        "triangles": 228966,
+        "views": 1,
+        "pixels": 4838400
+      },
+      {
+        "scene": 30,
+        "id": "launch-mission",
+        "fps": 60,
+        "frameMs": 1.11,
+        "calls": 47,
+        "triangles": 92585,
+        "views": 1,
+        "pixels": 4838400
+      }
+    ],
+    "laptop": [
+      {
+        "scene": 1,
+        "id": "earth-from-orbit",
+        "fps": 61,
+        "frameMs": 0.52,
+        "calls": 2,
+        "triangles": 1,
+        "views": 1,
+        "pixels": 3788800
+      },
+      {
+        "scene": 2,
+        "id": "reveal-station",
+        "fps": 60,
+        "frameMs": 1.21,
+        "calls": 47,
+        "triangles": 92585,
+        "views": 1,
+        "pixels": 3788800
+      },
+      {
+        "scene": 3,
+        "id": "enter-spacecraft",
+        "fps": 61,
+        "frameMs": 1.78,
+        "calls": 49,
+        "triangles": 147665,
+        "views": 1,
+        "pixels": 3788800
+      },
+      {
+        "scene": 4,
+        "id": "observe-viewport",
+        "fps": 61,
+        "frameMs": 1.6,
+        "calls": 47,
+        "triangles": 146881,
+        "views": 1,
+        "pixels": 3788800
+      },
+      {
+        "scene": 5,
+        "id": "daylight-sunset",
+        "fps": 61,
+        "frameMs": 1.11,
+        "calls": 47,
+        "triangles": 92585,
+        "views": 1,
+        "pixels": 3788800
+      },
+      {
+        "scene": 6,
+        "id": "eclipse-sunrise",
+        "fps": 61,
+        "frameMs": 0.8,
+        "calls": 27,
+        "triangles": 49733,
+        "views": 1,
+        "pixels": 3788800
+      },
+      {
+        "scene": 7,
+        "id": "orbital-geometry",
+        "fps": 60,
+        "frameMs": 0.94,
+        "calls": 7,
+        "triangles": 11649,
+        "views": 1,
+        "pixels": 3788800
+      },
+      {
+        "scene": 8,
+        "id": "orbital-experiments",
+        "fps": 60,
+        "frameMs": 0.75,
+        "calls": 6,
+        "triangles": 11643,
+        "views": 1,
+        "pixels": 3788800
+      },
+      {
+        "scene": 9,
+        "id": "earth-sun-geometry",
+        "fps": 61,
+        "frameMs": 0.91,
+        "calls": 8,
+        "triangles": 10953,
+        "views": 1,
+        "pixels": 3788800
+      },
+      {
+        "scene": 10,
+        "id": "beta-angle",
+        "fps": 61,
+        "frameMs": 0.96,
+        "calls": 9,
+        "triangles": 10959,
+        "views": 1,
+        "pixels": 3788800
+      },
+      {
+        "scene": 11,
+        "id": "viewport-orientations",
+        "fps": 60,
+        "frameMs": 0.88,
+        "calls": 30,
+        "triangles": 80501,
+        "views": 1,
+        "pixels": 3788800
+      },
+      {
+        "scene": 12,
+        "id": "attitude-experiment",
+        "fps": 61,
+        "frameMs": 1.61,
+        "calls": 84,
+        "triangles": 230505,
+        "views": 5,
+        "pixels": 3963040
+      },
+      {
+        "scene": 13,
+        "id": "to-facility",
+        "fps": 60,
+        "frameMs": 3,
+        "calls": 225,
+        "triangles": 204846,
+        "views": 1,
+        "pixels": 3788800
+      },
+      {
+        "scene": 14,
+        "id": "explore-facility",
+        "fps": 61,
+        "frameMs": 2.29,
+        "calls": 108,
+        "triangles": 184136,
+        "views": 1,
+        "pixels": 3788800
+      },
+      {
+        "scene": 15,
+        "id": "hardware-architecture",
+        "fps": 61,
+        "frameMs": 2.82,
+        "calls": 171,
+        "triangles": 128208,
+        "views": 1,
+        "pixels": 3788800
+      },
+      {
+        "scene": 16,
+        "id": "internal-construction",
+        "fps": 61,
+        "frameMs": 2.58,
+        "calls": 96,
+        "triangles": 15304,
+        "views": 1,
+        "pixels": 3788800
+      },
+      {
+        "scene": 17,
+        "id": "optical-projection",
+        "fps": 61,
+        "frameMs": 2.32,
+        "calls": 134,
+        "triangles": 149176,
+        "views": 1,
+        "pixels": 3788800
+      },
+      {
+        "scene": 18,
+        "id": "calibration",
+        "fps": 61,
+        "frameMs": 2.04,
+        "calls": 82,
+        "triangles": 125636,
+        "views": 1,
+        "pixels": 3788800
+      },
+      {
+        "scene": 19,
+        "id": "initialise",
+        "fps": 61,
+        "frameMs": 2.6,
+        "calls": 142,
+        "triangles": 135552,
+        "views": 1,
+        "pixels": 3788800
+      },
+      {
+        "scene": 20,
+        "id": "synchronised-viewports",
+        "fps": 61,
+        "frameMs": 1.8,
+        "calls": 113,
+        "triangles": 182256,
+        "views": 1,
+        "pixels": 3788800
+      },
+      {
+        "scene": 21,
+        "id": "eva-environment",
+        "fps": 60,
+        "frameMs": 0.87,
+        "calls": 47,
+        "triangles": 92585,
+        "views": 1,
+        "pixels": 3788800
+      },
+      {
+        "scene": 22,
+        "id": "eva-lighting",
+        "fps": 61,
+        "frameMs": 0.93,
+        "calls": 47,
+        "triangles": 92585,
+        "views": 1,
+        "pixels": 3788800
+      },
+      {
+        "scene": 23,
+        "id": "approaching-spacecraft",
+        "fps": 60,
+        "frameMs": 1.1,
+        "calls": 47,
+        "triangles": 92585,
+        "views": 1,
+        "pixels": 3788800
+      },
+      {
+        "scene": 24,
+        "id": "integrated-environment",
+        "fps": 61,
+        "frameMs": 2.58,
+        "calls": 173,
+        "triangles": 189862,
+        "views": 1,
+        "pixels": 3788800
+      },
+      {
+        "scene": 25,
+        "id": "display-fault",
+        "fps": 61,
+        "frameMs": 2.78,
+        "calls": 156,
+        "triangles": 119354,
+        "views": 1,
+        "pixels": 3788800
+      },
+      {
+        "scene": 26,
+        "id": "diagnose-recover",
+        "fps": 61,
+        "frameMs": 2.66,
+        "calls": 180,
+        "triangles": 161402,
+        "views": 1,
+        "pixels": 3788800
+      },
+      {
+        "scene": 27,
+        "id": "verify-orbital",
+        "fps": 60,
+        "frameMs": 0.84,
+        "calls": 7,
+        "triangles": 10951,
+        "views": 1,
+        "pixels": 3788800
+      },
+      {
+        "scene": 28,
+        "id": "verify-projection",
+        "fps": 61,
+        "frameMs": 0.83,
+        "calls": 30,
+        "triangles": 80501,
+        "views": 1,
+        "pixels": 3788800
+      },
+      {
+        "scene": 29,
+        "id": "complete-facility",
+        "fps": 61,
+        "frameMs": 2.8,
+        "calls": 206,
+        "triangles": 191446,
+        "views": 1,
+        "pixels": 3788800
+      },
+      {
+        "scene": 30,
+        "id": "launch-mission",
+        "fps": 60,
+        "frameMs": 1.16,
+        "calls": 47,
+        "triangles": 92585,
+        "views": 1,
+        "pixels": 3788800
+      }
+    ],
+    "phone": [
+      {
+        "scene": 1,
+        "id": "earth-from-orbit",
+        "fps": 61,
+        "frameMs": 0.43,
+        "calls": 2,
+        "triangles": 1,
+        "views": 1,
+        "pixels": 478240
+      },
+      {
+        "scene": 2,
+        "id": "reveal-station",
+        "fps": 60,
+        "frameMs": 1.29,
+        "calls": 47,
+        "triangles": 74697,
+        "views": 1,
+        "pixels": 478240
+      },
+      {
+        "scene": 3,
+        "id": "enter-spacecraft",
+        "fps": 60,
+        "frameMs": 1.62,
+        "calls": 48,
+        "triangles": 126421,
+        "views": 1,
+        "pixels": 478240
+      },
+      {
+        "scene": 4,
+        "id": "observe-viewport",
+        "fps": 60,
+        "frameMs": 1.44,
+        "calls": 46,
+        "triangles": 125637,
+        "views": 1,
+        "pixels": 478240
+      },
+      {
+        "scene": 5,
+        "id": "daylight-sunset",
+        "fps": 61,
+        "frameMs": 1.26,
+        "calls": 47,
+        "triangles": 74697,
+        "views": 1,
+        "pixels": 478240
+      },
+      {
+        "scene": 6,
+        "id": "eclipse-sunrise",
+        "fps": 61,
+        "frameMs": 1.12,
+        "calls": 27,
+        "triangles": 40789,
+        "views": 1,
+        "pixels": 478240
+      },
+      {
+        "scene": 7,
+        "id": "orbital-geometry",
+        "fps": 61,
+        "frameMs": 1.08,
+        "calls": 6,
+        "triangles": 11647,
+        "views": 1,
+        "pixels": 478240
+      },
+      {
+        "scene": 8,
+        "id": "orbital-experiments",
+        "fps": 61,
+        "frameMs": 0.81,
+        "calls": 5,
+        "triangles": 11641,
+        "views": 1,
+        "pixels": 478240
+      },
+      {
+        "scene": 9,
+        "id": "earth-sun-geometry",
+        "fps": 61,
+        "frameMs": 0.94,
+        "calls": 8,
+        "triangles": 10953,
+        "views": 1,
+        "pixels": 478240
+      },
+      {
+        "scene": 10,
+        "id": "beta-angle",
+        "fps": 61,
+        "frameMs": 0.99,
+        "calls": 9,
+        "triangles": 10959,
+        "views": 1,
+        "pixels": 478240
+      },
+      {
+        "scene": 11,
+        "id": "viewport-orientations",
+        "fps": 61,
+        "frameMs": 1.04,
+        "calls": 30,
+        "triangles": 65029,
+        "views": 1,
+        "pixels": 478240
+      },
+      {
+        "scene": 12,
+        "id": "attitude-experiment",
+        "fps": 61,
+        "frameMs": 1.05,
+        "calls": 47,
+        "triangles": 74697,
+        "views": 1,
+        "pixels": 478240
+      },
+      {
+        "scene": 13,
+        "id": "to-facility",
+        "fps": 61,
+        "frameMs": 2.62,
+        "calls": 94,
+        "triangles": 130865,
+        "views": 1,
+        "pixels": 478240
+      },
+      {
+        "scene": 14,
+        "id": "explore-facility",
+        "fps": 61,
+        "frameMs": 2.25,
+        "calls": 64,
+        "triangles": 125887,
+        "views": 1,
+        "pixels": 478240
+      },
+      {
+        "scene": 15,
+        "id": "hardware-architecture",
+        "fps": 60,
+        "frameMs": 2.07,
+        "calls": 84,
+        "triangles": 71881,
+        "views": 1,
+        "pixels": 478240
+      },
+      {
+        "scene": 16,
+        "id": "internal-construction",
+        "fps": 61,
+        "frameMs": 2.56,
+        "calls": 96,
+        "triangles": 15304,
+        "views": 1,
+        "pixels": 478240
+      },
+      {
+        "scene": 17,
+        "id": "optical-projection",
+        "fps": 61,
+        "frameMs": 2.61,
+        "calls": 86,
+        "triangles": 72747,
+        "views": 1,
+        "pixels": 478240
+      },
+      {
+        "scene": 18,
+        "id": "calibration",
+        "fps": 60,
+        "frameMs": 2.11,
+        "calls": 61,
+        "triangles": 70127,
+        "views": 1,
+        "pixels": 478240
+      },
+      {
+        "scene": 19,
+        "id": "initialise",
+        "fps": 61,
+        "frameMs": 1.71,
+        "calls": 77,
+        "triangles": 73181,
+        "views": 1,
+        "pixels": 478240
+      },
+      {
+        "scene": 20,
+        "id": "synchronised-viewports",
+        "fps": 61,
+        "frameMs": 2.39,
+        "calls": 69,
+        "triangles": 127427,
+        "views": 1,
+        "pixels": 478240
+      },
+      {
+        "scene": 21,
+        "id": "eva-environment",
+        "fps": 60,
+        "frameMs": 1.18,
+        "calls": 47,
+        "triangles": 74697,
+        "views": 1,
+        "pixels": 478240
+      },
+      {
+        "scene": 22,
+        "id": "eva-lighting",
+        "fps": 61,
+        "frameMs": 1.26,
+        "calls": 43,
+        "triangles": 74517,
+        "views": 1,
+        "pixels": 478240
+      },
+      {
+        "scene": 23,
+        "id": "approaching-spacecraft",
+        "fps": 61,
+        "frameMs": 1.27,
+        "calls": 45,
+        "triangles": 73065,
+        "views": 1,
+        "pixels": 478240
+      },
+      {
+        "scene": 24,
+        "id": "integrated-environment",
+        "fps": 60,
+        "frameMs": 2.53,
+        "calls": 91,
+        "triangles": 130787,
+        "views": 1,
+        "pixels": 478240
+      },
+      {
+        "scene": 25,
+        "id": "display-fault",
+        "fps": 61,
+        "frameMs": 1.98,
+        "calls": 85,
+        "triangles": 71891,
+        "views": 1,
+        "pixels": 478240
+      },
+      {
+        "scene": 26,
+        "id": "diagnose-recover",
+        "fps": 61,
+        "frameMs": 2.15,
+        "calls": 85,
+        "triangles": 75409,
+        "views": 1,
+        "pixels": 478240
+      },
+      {
+        "scene": 27,
+        "id": "verify-orbital",
+        "fps": 60,
+        "frameMs": 0.81,
+        "calls": 7,
+        "triangles": 10951,
+        "views": 1,
+        "pixels": 478240
+      },
+      {
+        "scene": 28,
+        "id": "verify-projection",
+        "fps": 60,
+        "frameMs": 1.05,
+        "calls": 30,
+        "triangles": 65029,
+        "views": 1,
+        "pixels": 478240
+      },
+      {
+        "scene": 29,
+        "id": "complete-facility",
+        "fps": 60,
+        "frameMs": 2.88,
+        "calls": 141,
+        "triangles": 136799,
+        "views": 1,
+        "pixels": 478240
+      },
+      {
+        "scene": 30,
+        "id": "launch-mission",
+        "fps": 61,
+        "frameMs": 1.29,
+        "calls": 47,
+        "triangles": 74697,
+        "views": 1,
+        "pixels": 478240
+      }
+    ]
+  },
+  "perf": {},
+  "sync": {
+    "faultNetRn3": {
+      "msToStale": 1078,
+      "msToLost": 4081,
+      "msToRecover": 84,
+      "unaffected": "ok"
+    },
+    "recording": {
+      "durationS": 3.32,
+      "samples": 11,
+      "events": 3,
+      "csvRows": 11
+    },
+    "broadcastClient": {
+      "joinMs": 536,
+      "recoverAfterLinkDownMs": 11,
+      "stateAgeWithEmulated300msDelayMs": 323,
+      "closedOnWindowClose": true,
+      "alignmentMs": {
+        "min": 0,
+        "max": 0,
+        "samples": 10
+      },
+      "offsetMs": [
+        0.2,
+        0.2,
+        0.2,
+        0.2,
+        0.2,
+        0.2,
+        0.25,
+        0.25,
+        0.25,
+        0.25
+      ],
+      "rttMs": [
+        0.6,
+        0.6,
+        0.6,
+        0.6,
+        0.6,
+        0.6,
+        0.5,
+        0.5,
+        0.5,
+        0.5
+      ],
+      "updateHz": [
+        20.5,
+        20,
+        20.5,
+        20,
+        20,
+        20.5,
+        20,
+        20.5,
+        20.5,
+        20
+      ],
+      "clientFps": [
+        61,
+        60,
+        60,
+        61,
+        61,
+        61,
+        60,
+        61,
+        61,
+        61
+      ],
+      "clientNotes": [
+        "Impairment: 0 ms, ±0 ms, loss 0 %",
+        "Impairment: 300 ms, ±0 ms, loss 0 %",
+        "Link taken down (emulated)",
+        "No state for 1 s: STALE, dead-reckoning",
+        "No state for 4 s: LOST, holding last state",
+        "Impairment: 0 ms, ±0 ms, loss 0 %",
+        "Resynchronised after LOST: MET jump 0.09 s"
+      ]
+    },
+    "relayClient": {
+      "joinMs": 573,
+      "transport": "socket",
+      "link": "connected",
+      "alignMs": 0.000244140625049738,
+      "offsetMs": -0.5,
+      "rttMs": 1,
+      "hz": 20.5,
+      "steady": [
+        {
+          "hz": 20.5,
+          "rttMs": 1.2,
+          "offsetMs": -0.4,
+          "stateAgeMs": 3,
+          "fps": 51,
+          "link": "ok"
+        },
+        {
+          "hz": 20.5,
+          "rttMs": 1.2,
+          "offsetMs": -0.4,
+          "stateAgeMs": 7,
+          "fps": 48,
+          "link": "ok"
+        },
+        {
+          "hz": 20.5,
+          "rttMs": 1,
+          "offsetMs": -0.5,
+          "stateAgeMs": 10,
+          "fps": 49,
+          "link": "ok"
+        },
+        {
+          "hz": 20,
+          "rttMs": 1,
+          "offsetMs": -0.5,
+          "stateAgeMs": 12,
+          "fps": 49,
+          "link": "ok"
+        },
+        {
+          "hz": 20.5,
+          "rttMs": 1,
+          "offsetMs": -0.5,
+          "stateAgeMs": 16,
+          "fps": 49,
+          "link": "ok"
+        },
+        {
+          "hz": 20.5,
+          "rttMs": 1,
+          "offsetMs": -0.5,
+          "stateAgeMs": 18,
+          "fps": 48,
+          "link": "ok"
+        }
+      ],
+      "relay": {
+        "relay": "sset13-sync",
+        "connected": 2,
+        "messages": 221,
+        "bytes": 84263,
+        "rejected": 0
+      },
+      "note": "Both clients on one machine (loopback); LAN timing not measured here."
+    }
+  },
+  "environment": {
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/151.0.7922.34 Safari/537.36",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+    "dpr": 2,
+    "viewport": [
+      1440,
+      900
+    ]
+  },
+  "finishedUtc": "2026-12-16T15:23:05.771Z",
+  "errors": [],
+  "summary": {
+    "pass": 12,
+    "fail": 0,
+    "pageErrors": 0
+  }
+}

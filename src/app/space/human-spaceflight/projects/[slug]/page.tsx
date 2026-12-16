@@ -18,8 +18,11 @@ import { LAB_PATH, labMetadata } from "../../seo";
 
 export const dynamicParams = false;
 
+/** Systems with a dedicated page of their own are not generated from this template. */
+const DEDICATED = new Set(["orbital-projection-screen"]);
+
 export function generateStaticParams() {
-  return SYSTEMS.map((s) => ({ slug: s.slug }));
+  return SYSTEMS.filter((s) => !DEDICATED.has(s.slug)).map((s) => ({ slug: s.slug }));
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {

@@ -15,7 +15,7 @@ export const dynamicParams = false;
 
 /** Every system with a 3D assembly or a model has a Studio. */
 export function generateStaticParams() {
-  return SYSTEMS.filter((s) => s.assembly || s.models.length).map((s) => ({ slug: s.slug }));
+  return SYSTEMS.filter((s) => (s.assembly || s.models.length) && s.slug !== "orbital-projection-screen").map((s) => ({ slug: s.slug }));
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
